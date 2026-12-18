@@ -22,10 +22,18 @@ In the repository folder:
 pixi run install-driver
 ```
 
-This downloads the pinned ZWO driver (V3.29.0.0), checks its SHA256 and its
-Authenticode signature (signer *SUZHOU ZWO CO., LTD.*, certificate thumbprint
-`E92FD41F…AE8AC`), then starts the installer. **You click through the UAC
-and driver-trust prompts yourself**; nothing is installed silently.
+`pixi run install-driver` downloads the driver below, checks its hash and
+signature, then starts the installer; you click through the UAC and
+driver-trust prompts.
+
+| Pinned driver | |
+|---|---|
+| Version | 3.29.0.0 |
+| File | `ZWO_ASI_Cameras_driver_Setup_V3.29.0.0.exe` |
+| SHA256 | `3b6086a1b0e89fe5f4b5b5b947f2a35fb093b44e577e8b93d3f53f3deff4f72e` |
+| Signer | SUZHOU ZWO CO., LTD. |
+| Certificate thumbprint | `E92FD41FE9C169039F386E5D95483C0E0AEAE8AC` |
+| Source | <https://www.zwoastro.com/software/camera-driver/> |
 
 `pixi run install-driver-check` only reports the state, for example:
 

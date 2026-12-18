@@ -24,3 +24,22 @@ def test_readme_quickstart_matches_example():
 def test_docs_include_the_example_sections():
     assert '--8<-- "examples/quickstart.py:snap"' in (REPO / "docs" / "index.md").read_text(encoding="utf-8")
     assert '--8<-- "examples/quickstart.py:quickstart"' in (REPO / "docs" / "user" / "pymmcore-plus.md").read_text(encoding="utf-8")
+
+
+def test_windows_driver_table_matches_pin():
+    """docs/user/install-windows.md lists the pin of tools/install_driver.py."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("install_driver", REPO / "tools" / "install_driver.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    pin = mod.WIN_DRIVER
+    page = (REPO / "docs" / "user" / "install-windows.md").read_text(encoding="utf-8")
+    for label, value in [
+        ("Version", pin["version"]),
+        ("File", f"`{pin['file']}`"),
+        ("SHA256", f"`{pin['sha256']}`"),
+        ("Signer", pin["signer"]),
+        ("Certificate thumbprint", f"`{pin['thumbprint']}`"),
+    ]:
+        assert f"| {label} | {value} |" in page, f"driver table row {label!r} differs from tools/install_driver.py"
