@@ -91,17 +91,20 @@ plugins:
 nav:
   - Home: index.md
   - User guide:
-      - user/index.md
-      - Install on Windows: user/install-windows.md
-      - Install on Linux: user/install-linux.md
-      - Install on macOS: user/install-macos.md
-      - Micro-Manager GUI: user/micro-manager.md
-      - pymmcore-plus: user/pymmcore-plus.md
-      - Camera facts: user/camera-facts.md
-      - Properties: user/properties.md
-      - Presets: user/presets.md
-      - Cooling: user/cooling.md
-      - Troubleshooting: user/troubleshooting.md
+      - Overview: user/index.md
+      - Install:
+          - Windows: user/install-windows.md
+          - Linux: user/install-linux.md
+          - macOS: user/install-macos.md
+      - Micro-Manager:
+          - Micro-Manager GUI: user/micro-manager.md
+          - pymmcore-plus: user/pymmcore-plus.md
+      - Hardware info:
+          - Camera facts: user/camera-facts.md
+          - Properties: user/properties.md
+          - Presets: user/presets.md
+          - Cooling: user/cooling.md
+  - Troubleshooting: user/troubleshooting.md
   - Developer guide:
       - dev/index.md
       - Architecture: dev/architecture.md
