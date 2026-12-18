@@ -135,6 +135,8 @@ nav:
           - Building per OS: dev/building.md
           - Mock SDK internals: dev/mock-sdk.md
           - Testing and rule → test map: dev/testing.md
-          - Hardware sessions: dev/hw-sessions/index.md
+          - Hardware sessions:
+              - dev/hw-sessions/index.md
+              - 2026-12-18 adapter on the camera: dev/hw-sessions/20261218-asi6200mm-adapter.md
       - Contributing: dev/contributing.md
       - Roadmap: dev/roadmap.md
