@@ -174,3 +174,9 @@ nav:
               - 2026-12-18 official adapter baseline: dev/hw-sessions/20261218-asi6200mm-official-baseline.md
       - Contributing: dev/contributing.md
       - Roadmap: dev/roadmap.md
+
+validation:
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn
+  anchors: warn

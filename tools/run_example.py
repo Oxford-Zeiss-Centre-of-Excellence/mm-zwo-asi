@@ -7,8 +7,9 @@
     pixi run example py-04 -- --frames 32        # arguments after -- go to the example
 
 Python examples get the adapter folder as their first argument: --mm if given,
-else build/<os>-mock/adapter. On the mock, ZWO_MOCK_TIME_SCALE defaults to 0.05
-(20x faster) and ZWO_MOCK_CAP=1 for py-04 (lens cap on: dark frames).
+else build/<os>-mock/adapter. On the mock: ZWO_MOCK_TIME_SCALE 0.05 (20x
+faster; py-02 real time), py-03 gets --warm-up 10, py-04 ZWO_MOCK_CAP=1 (lens
+cap on: dark frames).
 C++ examples are the executables built by `pixi run build` (build/<os>-mock/examples/cpp).
 """
 
@@ -54,9 +55,13 @@ def main(argv: list[str] | None = None) -> int:
         ap.error("name is py-NN or cpp-NN, e.g. py-00")
     path = find(lang, num.zfill(2))
     env = dict(os.environ)
+    num = num.zfill(2)
     if not args.mm:
-        env.setdefault("ZWO_MOCK_TIME_SCALE", "0.05")
-        if lang == "py" and num.zfill(2) == "04":
+        # 02 streams full frames: real time, so popping keeps up as on the camera
+        env.setdefault("ZWO_MOCK_TIME_SCALE", "1" if (lang, num) == ("py", "02") else "0.05")
+        if (lang, num) == ("py", "03") and not any(a.startswith("--warm-up") for a in extra):
+            extra += ["--warm-up", "10"]  # the adapter's warm-up runs in real time
+        if (lang, num) == ("py", "04"):
             env.setdefault("ZWO_MOCK_CAP", "1")
     if lang == "py":
         mm = args.mm or str(MOCK_ADAPTER)

@@ -18,6 +18,15 @@ PY = REPO / "examples" / "python"
 
 # example file -> (extra args, extra env, regexes the output must contain)
 CASES = {
+    "00_hello.py": ([], {}, [r"^ZWO ASI6200MM Pro$", r"image: \(6388, 9576\) uint16 mean \d+\.\d"]),
+    "01_settings.py": ([], {}, [r"after opening: gain 0 offset 20", r"HCG preset:    gain 100 offset 50",
+                                r"ROI applied:      \[1002, 502, 2000, 1000\]", r"image: \(1000, 2000\)",
+                                r"hardware bin 3: \[0, 0, 3176, 2128\]"]),
+    # real time, as `pixi run example py-02` runs it: the rates are the camera's
+    "02_sequence.py": ([], {"ZWO_MOCK_TIME_SCALE": "1"}, [r"20 frames of \(2048, 2048\)",
+                                                          r"live: newest image \(2048, 2048\)"]),
+    "03_cooling.py": (["--warm-up", "5"], {}, [r"^start: 28\.5 C$", r"reached [45]\.\d C \(target 5\.0\)",
+                                               r"closed after a [5-9] s warm-up"]),
     "04_dark_calibration.py": (
         ["--frames", "8", "--roi", "0", "0", "256", "256"],
         {"ZWO_MOCK_CAP": "1"},
@@ -29,7 +38,8 @@ CASES = {
 
 
 def run_example(name: str, adapter_dir: Path, args: list[str], env: dict, tmp: Path) -> str:
-    e = dict(os.environ, ZWO_MOCK_TIME_SCALE="0.05", ZWO_MOCK_MODEL="asi6200mm", **env)
+    e = dict(os.environ, ZWO_MOCK_TIME_SCALE="0.05", ZWO_MOCK_MODEL="asi6200mm")
+    e.update(env)
     e.pop("ZWO_MOCK_FIXTURE", None)
     r = subprocess.run([sys.executable, str(PY / name), str(adapter_dir), *args], cwd=tmp, env=e,
                        capture_output=True, text=True, timeout=600)
@@ -45,7 +55,7 @@ def test_example_runs_on_the_mock(name: str, adapter_dir: Path, build_info: dict
     out = run_example(name, adapter_dir, [*args, "--out", str(tmp_path / "out")] if name.startswith("04") else args,
                       env, tmp_path)
     for p in patterns:
-        assert re.search(p, out), f"{p!r} not in:\n{out}"
+        assert re.search(p, out, re.MULTILINE), f"{p!r} not in:\n{out}"
 
 
 def test_dark_calibration_outputs(adapter_dir: Path, build_info: dict, tmp_path: Path) -> None:

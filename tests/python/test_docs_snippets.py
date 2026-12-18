@@ -66,3 +66,12 @@ def test_readme_site_links_point_at_pages():
     assert pages, "README has no links into the docs site"
     for page in pages:
         assert (REPO / "docs" / f"{page}.md").is_file(), f"README links to {page}.html but docs/{page}.md is missing"
+
+
+def test_python_api_page_lists_every_property(core) -> None:
+    """docs/dev/python/api.md is the one home of the property table: no property missing."""
+    page = (REPO / "docs" / "dev" / "python" / "api.md").read_text(encoding="utf-8")
+    missing = [p for p in core.getDevicePropertyNames("Camera") if f"`{p}`" not in page]
+    # names written as a group ("`TransposeMirrorX/Y`") count too
+    missing = [p for p in missing if not (p.startswith("TransposeMirror") and "TransposeMirrorX/Y" in page)]
+    assert not missing, f"add to docs/dev/python/api.md: {missing}"
