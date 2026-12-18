@@ -29,9 +29,11 @@ vs2022_win-64 = "19.44.*"  # MSVC 14.44 / VS 2022 17.14; the Build Tools themsel
 
 [target.linux-64.dependencies]
 gxx = "15.*"
+libusb = ">=1.0.19"        # libASICamera2.so needs libusb-1.0.so.0 (link + run time)
 
 [target.osx-arm64.dependencies]
 clangxx = "21.*"
+libusb = ">=1.0.19"        # libASICamera2.dylib uses libusb (checked with otool -L in CI)
 
 # Which preset family this OS uses: win-*, linux-*, macos-*
 [target.win-64.activation.env]
