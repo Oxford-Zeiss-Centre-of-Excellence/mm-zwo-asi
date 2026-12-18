@@ -46,10 +46,10 @@ The mock-SDK job never downloads anything from ZWO.
     (`fetch_sdk.py` builds the URL from it). The camera driver is not mirrored.
 
 2. **Pages.** Settings → Pages → Source: *GitHub Actions*.
-3. **Organisation URLs (TBC).** `site_url`/`repo_url` in `mkdocs.yml`, the badge in
-   `README.md` and `HOMEPAGE_URL` in `CMakeLists.txt` assume
-   `github.com/Oxford-Zeiss-Centre-of-Excellence/mm-zwo-asi`. Change all four
-   if the repository lives elsewhere.
+3. **Organisation URLs.** `site_url`/`repo_url` in `mkdocs.yml`, the badge in
+   `README.md`, `docs/_links.md` and `HOMEPAGE_URL` in `CMakeLists.txt` point at
+   `github.com/Oxford-Zeiss-Centre-of-Excellence/mm-zwo-asi`. Change all of them
+   if the repository moves; `tests/python/test_docs_snippets.py` checks they agree.
 
 ## Making a release
 

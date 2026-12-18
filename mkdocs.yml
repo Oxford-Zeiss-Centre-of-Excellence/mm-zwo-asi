@@ -3,7 +3,7 @@
 #   pixi run -e docs docs-serve   # live preview
 #   pixi run -e docs docs-build   # what CI runs: strict build -> site/
 #   (.github/workflows/docs.yml deploys site/ to GitHub Pages from main)
-# site_url / repo_url: GitHub organisation TBC (docs/dev/ci-release.md).
+# site_url / repo_url: github.com/Oxford-Zeiss-Centre-of-Excellence/mm-zwo-asi (moving it: docs/dev/ci-release.md).
 site_name: mm-zwo-asi
 site_description: Portable Micro-Manager adapter for ZWO ASI cameras, and a template for new devices (Oxford-ZEISS Centre of Excellence)
 site_author: Oxford-ZEISS Centre of Excellence
