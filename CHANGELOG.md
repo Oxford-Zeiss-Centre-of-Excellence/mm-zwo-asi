@@ -12,7 +12,7 @@ tested against a loaned ASI6200MM Pro.
 ### Added
 
 - `mmgr_dal_ZWOASI` with one device, `ZWOASI-Camera` (does not clash with the
-  official `ASICam` / `EFW` adapters).
+  official `ZWO` module (`MM_ASICam` / `MM_EFW`)).
 - Builds on Windows x64, Linux x64 and macOS arm64 (best-effort) from one
   `CMakePresets.json`; toolchain pinned by `pixi.lock`.
 - `zwo::Camera` (src/core) with the camera rules of `docs/dev/camera-rules.md`.

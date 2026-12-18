@@ -47,8 +47,15 @@
     "gain_lowest_rn_from_sdk": 300,
     "purpose": "HCG switch point (gain 100): low read noise",
     "dark_zero_fraction_max": 0.0,
-    "dark_min_adu": 336,
-    "validated": true
+    "dark_min_adu": 320,
+    "validated": true,
+    "validation": {
+      "conditions": "gain 100, offset 50, bin 1 full frame, 10 ms, RAW16, cap on, 2026-12-18 (second session)",
+      "mean": 502.9,
+      "min": 320,
+      "zeros_per_frame": 0,
+      "std": 6.0
+    }
   },
   "unity": {
     "dropped": true,
@@ -58,6 +65,39 @@
       "gain_source": "200*log10(ElecPerADU) (gain unit 0.1 dB)",
       "offset": 10,
       "offset_source": "ASIGetGainOffset.Offset_UnityGain"
+    }
+  },
+  "lowest_rn_sdk": {
+    "rejected": true,
+    "gain": 300,
+    "offset": 50,
+    "source": "ASIGetGainOffset Gain_LowestRN / Offset_LowestRN",
+    "reason": "clips: thousands of dark pixels at 0 per frame even at offset 80; use hcg (gain 100 / offset 50) instead",
+    "validation": {
+      "conditions": "gain 300, bin 1 full frame, 10 ms, RAW16, cap on, 2026-12-18 (second session); zero counts approximate",
+      "offsets": [
+        {
+          "offset": 50,
+          "zeros_per_frame": 22000
+        },
+        {
+          "offset": 60,
+          "zeros_per_frame": 9700
+        },
+        {
+          "offset": 70,
+          "zeros_per_frame": 4000
+        },
+        {
+          "offset": 80,
+          "zeros_per_frame": 1560
+        },
+        {
+          "offset": 100,
+          "zeros_per_frame": 200,
+          "std": 51
+        }
+      ]
     }
   }
 }

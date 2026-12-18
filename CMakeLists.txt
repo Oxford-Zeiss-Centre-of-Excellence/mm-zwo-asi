@@ -9,7 +9,7 @@ cmake_minimum_required(VERSION 3.25)
 project(mm_zwo_asi
     VERSION 0.1.0
     DESCRIPTION "Portable Micro-Manager device adapter for ZWO ASI cameras"
-    HOMEPAGE_URL "https://github.com/OWNER/mm-zwo-asi"
+    HOMEPAGE_URL "https://github.com/Oxford-Zeiss-Centre-of-Excellence/mm-zwo-asi"
     LANGUAGES CXX)
 
 option(ZWO_BUILD_MM_ADAPTER "Build the Micro-Manager adapter (mmgr_dal_ZWOASI)" ON)
