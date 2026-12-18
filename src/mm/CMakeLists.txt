@@ -46,15 +46,25 @@ set_target_properties(mmgr_dal_ZWOASI PROPERTIES
 #  * conda's compiler activation puts -Wl,-rpath,$CONDA_PREFIX/lib into
 #    LDFLAGS (-> CMAKE_MODULE_LINKER_FLAGS); strip it for this directory so
 #    only $ORIGIN / @loader_path remains (the adapter is the only MODULE).
-#  * Linux: link libstdc++/libgcc statically (GCC 15 from pixi is newer than
-#    the libstdc++ of a typical Micro-Manager machine), and use DT_RPATH
-#    (--disable-new-dtags) so $ORIGIN also applies to libASICamera2's own
-#    dependencies.
+#  * Linux: DT_RPATH (--disable-new-dtags) so $ORIGIN also applies to
+#    libASICamera2's own dependencies. libstdc++ stays dynamic (a static
+#    copy crashed in std::locale next to pymmcore's libstdc++); instead the
+#    GCC major in pixi.toml is old enough for the target distributions.
 if(NOT WIN32)
     string(REGEX REPLACE "-Wl,-rpath,[^ ]*" "" CMAKE_MODULE_LINKER_FLAGS "${CMAKE_MODULE_LINKER_FLAGS}")
 endif()
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    target_link_options(mmgr_dal_ZWOASI PRIVATE -static-libstdc++ -static-libgcc -Wl,--disable-new-dtags)
+    target_link_options(mmgr_dal_ZWOASI PRIVATE -Wl,--disable-new-dtags)
+    # conda-forge's gcc (conda-gcc-specs) adds -rpath $CONDA_PREFIX/lib by
+    # itself, so reset the rpath after linking (patchelf is pinned in pixi).
+    find_program(ZWO_PATCHELF patchelf)
+    if(ZWO_PATCHELF)
+        add_custom_command(TARGET mmgr_dal_ZWOASI POST_BUILD
+            COMMAND "${ZWO_PATCHELF}" --force-rpath --set-rpath "$ORIGIN" "$<TARGET_FILE:mmgr_dal_ZWOASI>"
+            VERBATIM)
+    else()
+        message(WARNING "patchelf not found: the adapter may carry a build-machine rpath")
+    endif()
 endif()
 
 if(MSVC)

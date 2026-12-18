@@ -20,7 +20,6 @@ requires-pixi = ">=0.50"
 [dependencies]
 cmake = "4.*"
 ninja = "1.13.*"
-cxx-compiler = "2.*"
 nlohmann_json = "3.12.*"
 python = "3.12.*"          # only for the stdlib helper scripts
 
@@ -28,10 +27,12 @@ python = "3.12.*"          # only for the stdlib helper scripts
 vs2022_win-64 = "19.44.*"  # MSVC 14.44 / VS 2022 17.14; the Build Tools themselves: .vsconfig
 
 [target.linux-64.dependencies]
-gxx = "15.*"
+gxx = "12.*"               # GLIBCXX <= 3.4.30: the adapter loads on Ubuntu 22.04+ / Debian 12+
 libusb = ">=1.0.19"        # libASICamera2.so needs libusb-1.0.so.0 (link + run time)
+patchelf = "0.17.*"        # resets the adapter rpath to $ORIGIN (src/mm/CMakeLists.txt)
 
 [target.osx-arm64.dependencies]
+cxx-compiler = "2.*"        # clang/ld64 toolchain metapackage
 clangxx = "21.*"
 libusb = ">=1.0.19"        # libASICamera2.dylib uses libusb (checked with otool -L in CI)
 
