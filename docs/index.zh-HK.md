@@ -24,7 +24,7 @@
 - **明確的速度模式**：`Hardware Bin`、按行設定 ROI、High Speed Mode 只限 RAW8（[相機要點](user/camera-facts.md#speed)）。
 - **逐幀元數據**，包括 SDK 的丟幀計數（[pymmcore-plus](user/pymmcore-plus.md#sequences-and-the-circular-buffer)）。
 - **無需硬件即可測試**：模擬 SDK（mock SDK）重現真實相機的實測行為（[模擬硬件／SDK](dev/mock-sdk.md)）。
-- **固定版本、可重現的依賴項**：`pixi.lock`、CMake presets、經雜湊值核對的 SDK 下載（[編譯系統](dev/build-system.md)）。
+- **固定版本、可重現的依賴項**：`pixi.lock`、CMake presets、經雜湊值核對的 SDK 下載（[建置系統](dev/build-system.md)）。
 - **新裝置範本**：要複製哪些檔案，按甚麼次序（[範本指南](dev/template.md)）。
 
 ## 快速入門 {#quickstart}

@@ -121,6 +121,36 @@ plugins:
             Calibrate your camera: 相機校準
             Troubleshooting: 疑難排解
             Developer guide: 開發者指南
+            Start here: 由此開始
+            00 Hello world: 00 Hello world
+            01 Settings: 01 設定
+            02 Sequence: 02 序列擷取
+            03 Cooling: 03 冷卻
+            04 Dark calibration: 04 暗場校準
+            Python API reference: Python API 參考
+            01 Stream: 01 串流
+            02 Add a property: 02 加入一個屬性
+            C++ API reference: C++ API 參考
+            How it works: 運作原理
+            Architecture: 架構
+            Camera rules: 相機規則
+            Differences from the official adapter: 與官方轉接器的分別
+            A new device: 新增裝置
+            Template guide: 範本指南
+            Porting guide: 移植指南
+            Release: 發佈
+            CI and releasing: CI 及發佈
+            Versioning: 版本編號
+            Reference: 參考資料
+            Build system: 建置系統
+            Building per OS: 各作業系統的編譯
+            Mock SDK internals: 模擬 SDK 內部
+            Testing and rule → test map: 測試及規則對照
+            Hardware sessions: 硬件測試記錄
+            2026-12-18 adapter on the camera: 2026-12-18 轉接器實機測試
+            2026-12-18 official adapter baseline: 2026-12-18 官方轉接器基準
+            Contributing: 參與貢獻
+            Roadmap: 路線圖
 
 nav:
   - Home: index.md

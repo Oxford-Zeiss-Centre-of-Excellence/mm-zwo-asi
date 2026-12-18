@@ -1,7 +1,7 @@
 # zh-HK glossary (繁體中文，香港)
 
 Term list used for the Traditional Chinese (Hong Kong) translation of the
-user guide (`docs/**/*.zh-HK.md`). Follow it on every page.
+user and developer guides (`docs/**/*.zh-HK.md`). Follow it on every page.
 
 Rules:
 
@@ -28,7 +28,8 @@ Rules:
 | bin, binning | 合併像素（binning） | |
 | software bin / hardware bin | 軟件合併像素 / 硬件合併像素 | property `Hardware Bin` stays English |
 | build (verb) / build from source | 編譯 / 從原始碼編譯 | |
-| calibration darks | 校正用暗場 | |
+| calibration, calibrate | 校準 | page *Calibrate your camera* = 相機校準 |
+| calibration darks | 校準用暗場 | |
 | camera | 相機 | |
 | circular buffer / sequence buffer | 循環緩衝區（circular buffer） / 序列緩衝區 | |
 | clip (to 0) | 截斷（clip）為 0 | |
@@ -96,3 +97,49 @@ Rules:
 | warm-up (on close) | 回溫（關閉時） | |
 | wizard | 精靈（wizard） | *Hardware Configuration Wizard* stays English |
 | zoom | 縮放 | |
+
+## Developer guide terms
+
+| English | 繁體中文（香港） | Notes |
+|---|---|---|
+| lesson / track | 課 / 路線 | "Python 00" stays |
+| example | 範例 | |
+| Hello world | Hello world | keep |
+| test-first, test-driven | 先寫測試 | |
+| red / green (test state) | 紅燈（失敗） / 綠燈（通過） | |
+| test case / test suite | 測試案例 / 測試套件 | |
+| fixture (captured camera data) | 測量數據檔（fixture） | pytest fixture: 夾具（fixture） |
+| mock / mock SDK hook | 模擬 / 模擬 SDK 測試接口（hook） | |
+| core (zwo::core) | 核心（core） | |
+| layer | 層 | |
+| callback | 回呼（callback） | |
+| thread / stream thread | 線程 / 串流線程 | |
+| mutex / lock | 互斥鎖（mutex） / 鎖 | |
+| stream, streaming / video mode | 串流 / 影片模式（video mode） | |
+| state machine | 狀態機 | |
+| exception / throw | 例外 / 拋出 | |
+| header (file) | 標頭檔 | |
+| build system / preset (CMake) | 建置系統 / CMake 預設組態（preset） | not 預設方案 (= gain/offset preset) |
+| pin, pinned (version, hash) | 鎖定（pin） | |
+| release / tag | 發佈 / 標籤（tag） | |
+| workflow (CI) | 工作流程（workflow） | |
+| drift (docs vs code) | 偏離 | |
+| hardware session (report) | 硬件測試記錄 | |
+| porting | 移植 | |
+| roadmap | 路線圖 | |
+| contributing | 參與貢獻 | |
+| reference (API) | 參考 | |
+| Rule N (camera rule) | 規則 N | `Rule N` in code comments stays |
+| function / method / type / field / constant | 函式 / 方法 / 型別 / 欄位 / 常數 | |
+| constructor / destructor / declaration | 建構函式 / 解構函式 / 宣告 | |
+| condition variable / flag / poll / block | 條件變數 / 旗標 / 輪詢 / 阻塞 | |
+| SDK control / read-only | 控制項 / 唯讀 | |
+| trigger mode / bit depth / serial number | 觸發模式 / 位元深度 / 序號 | |
+| dropped frames | 丟幀 | |
+| live mode / live view | 即時模式（live mode） / 即時檢視 | |
+| smoke test / baseline | 冒煙測試（smoke test） / 基準 | |
+| upstream / mirror / cache | 上游 / 鏡像 / 快取 | |
+| toolchain / changelog / versioning | 工具鏈 / 更新日誌 / 版本編號 | |
+| hot pixel / zero pixel | 熱像素 / 零值像素 | |
+| row / column (sensor) | 行 / 列 | |
+| commit, pull request, issue, job, artifact | English | |
