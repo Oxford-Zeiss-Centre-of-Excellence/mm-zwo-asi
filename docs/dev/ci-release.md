@@ -1,0 +1,60 @@
+# CI, releases and the docs site
+
+!!! summary "Read this first"
+    Three workflows in `.github/workflows/`. Each build step is a pixi task
+    that calls a CMake preset, so CI runs the same commands you run locally.
+    Before the first push, a maintainer has to upload the SDK mirror once
+    (below).
+
+| Workflow | Trigger | Does |
+|---|---|---|
+| `ci.yml` | push to `main`, pull request, manual | **test**: `pixi run ci` + pytest (fake SDK) on Windows, Ubuntu 24.04, macOS 14 (arm64). **real-sdk**: `fetch-sdk` + `build-release`, check `RPATH`/`otool -L`/signature, upload the zip as an artifact |
+| `release.yml` | tag `v*` | tests, then release zips on all three platforms, then `gh release create` with the zips |
+| `docs.yml` | pull request (build only), push to `main` (build + deploy) | `mkdocs build --strict`, deploy to GitHub Pages |
+
+## Pins
+
+- Actions are pinned to release tags, for example `actions/checkout@v7.0.1`
+  and `prefix-dev/setup-pixi@v0.11.4`.
+- The pixi version is set by `PIXI_VERSION`.
+- `locked: true` makes CI fail if `pixi.lock` is out of date.
+- `permissions: contents: read` everywhere. Two jobs get more: the publish job
+  (`contents: write`) and the Pages deploy (`pages: write`, `id-token: write`).
+- A newer push cancels older runs on the same ref (`concurrency`).
+- The SDK download is cached under the pinned SHA256 (`ZWO_SDK_SHA256` in the
+  workflows). Change it together with the pin in `third_party/fetch_sdk.py`.
+
+The fake-SDK job never downloads anything from ZWO.
+
+## One-time set-up after the first push
+
+1. **SDK mirror.** ZWO's download links always serve the *latest* SDK, so CI
+   downloads the pinned archive from a release of this repository. Upload it once:
+
+    ```
+    pixi run fetch-sdk                      # puts the verified zip in .cache/zwo/
+    mkdir -p .cache/mirror
+    cp .cache/zwo/1.42-ASI_Camera_SDK.zip .cache/mirror/ASI_Camera_SDK.zip
+    cp .cache/zwo/1.8.6-EFW_SDK.zip      .cache/mirror/EFW_SDK.zip   # after: pixi run -e hw fetch-sdk-efw
+    gh release create deps-asi-sdk-1.42 .cache/mirror/ASI_Camera_SDK.zip \
+        --title "Dependency: ZWO ASI Camera SDK 1.42" --notes "Unmodified ZWO SDK (MIT), mirrored for reproducible CI builds. Not a release of mm-zwo-asi." --latest=false
+    gh release create deps-efw-sdk-1.8.6 .cache/mirror/EFW_SDK.zip \
+        --title "Dependency: ZWO EFW SDK 1.8.6" --notes "Unmodified ZWO SDK (MIT), mirrored for reproducible CI builds." --latest=false
+    ```
+
+    The asset **name** must be exactly `ASI_Camera_SDK.zip` / `EFW_SDK.zip`
+    (`fetch_sdk.py` builds the URL from it). The camera driver is not mirrored.
+
+2. **Pages.** Settings → Pages → Source: *GitHub Actions*.
+3. **Organisation URLs (TBC).** `site_url`/`repo_url` in `mkdocs.yml`, the badge in
+   `README.md` and `HOMEPAGE_URL` in `CMakeLists.txt` assume
+   `github.com/Oxford-Zeiss-Centre-of-Excellence/mm-zwo-asi`. Change all four
+   if the repository lives elsewhere.
+
+## Making a release
+
+1. Bump the version in `CMakeLists.txt` (`project(... VERSION x.y.z)`) and `pixi.toml`.
+2. Move the `Unreleased` notes in `CHANGELOG.md` under the new version.
+3. Commit, then `git tag vX.Y.Z && git push origin vX.Y.Z`.
+4. `release.yml` checks that the zip name matches the tag, then publishes
+   `mm-zwo-asi-X.Y.Z-di75-{win-64,linux-64,osx-arm64}.zip`.
