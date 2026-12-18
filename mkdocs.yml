@@ -1,0 +1,115 @@
+# The mm-zwo-asi guide, in the Oxford-ZEISS Centre of Excellence house style
+# (theme, overrides/ and stylesheets/extra.css copied from pySRX, as Wavu and pyHisto).
+#   pixi run -e docs docs-serve   # live preview
+#   pixi run -e docs docs-build   # what CI runs: strict build -> site/
+#   (.github/workflows/docs.yml deploys site/ to GitHub Pages from main)
+# site_url / repo_url: GitHub organisation TBC (docs/dev/ci-release.md).
+site_name: mm-zwo-asi
+site_description: Portable Micro-Manager adapter for ZWO ASI cameras, and a template for new devices (Oxford-ZEISS Centre of Excellence)
+site_author: Oxford-ZEISS Centre of Excellence
+site_url: https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/
+repo_url: https://github.com/Oxford-Zeiss-Centre-of-Excellence/mm-zwo-asi
+repo_name: mm-zwo-asi
+edit_uri: edit/main/docs/
+copyright: mm-zwo-asi · Oxford-ZEISS Centre of Excellence · BSD-3-Clause
+# Relative links only: the site also works opened from disk.
+use_directory_urls: false
+strict: true
+
+theme:
+  name: material
+  custom_dir: overrides   # footer: partner logos + licence (as pySRX, Wavu and pyHisto)
+  language: en
+  logo: assets/img/logo.svg
+  favicon: assets/img/favicon.svg
+  font:
+    text: Noto Sans
+    code: Source Code Pro
+  # Light theme only, as the pySRX, Wavu and pyHisto guides (palette: stylesheets/extra.css).
+  palette:
+    scheme: default
+    primary: custom
+    accent: custom
+  features:
+    - navigation.tracking
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - navigation.footer
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.code.annotate
+    - content.tabs.link
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/Oxford-Zeiss-Centre-of-Excellence/mm-zwo-asi
+
+extra_css:
+  - stylesheets/extra.css
+
+exclude_docs: |
+  assets/img/logos/README.md
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.details
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+
+plugins:
+  - search
+
+nav:
+  - Home: index.md
+  - User guide:
+      - user/index.md
+      - Install on Windows: user/install-windows.md
+      - Install on Linux: user/install-linux.md
+      - Install on macOS: user/install-macos.md
+      - Micro-Manager GUI: user/micro-manager.md
+      - pymmcore-plus: user/pymmcore-plus.md
+      - Camera facts: user/camera-facts.md
+      - Properties: user/properties.md
+      - Presets: user/presets.md
+      - Cooling: user/cooling.md
+      - Troubleshooting: user/troubleshooting.md
+  - Developer guide:
+      - dev/index.md
+      - Architecture: dev/architecture.md
+      - Camera rules: dev/camera-rules.md
+      - Differences from the official adapter: dev/differences-official.md
+      - Build system: dev/build-system.md
+      - Building per OS: dev/building.md
+      - Fake SDK and fixtures: dev/fake-sdk.md
+      - Testing: dev/testing.md
+      - CI and releasing: dev/ci-release.md
+      - Versioning: dev/versioning.md
+      - Template guide: dev/template.md
+      - Porting guide: dev/porting.md
+      - Contributing: dev/contributing.md
+      - Roadmap: dev/roadmap.md
+      - Hardware sessions:
+          - dev/hw-sessions/index.md

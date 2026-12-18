@@ -1,0 +1,27 @@
+{#- Footer centre: partner logos, then one line with the licence and the
+    "Made with" credit (as the pySRX, Wavu and pyHisto guides). Logo paths go
+    through the `url` filter, so they stay relative to the page: the site works
+    on GitHub Pages, under `mkdocs serve`, and opened from disk.
+    ZWO is shown as hardware sponsor with ZWO's permission (logo provenance:
+    docs/assets/img/logos/README.md). -#}
+{% set logos = "assets/img/logos/" %}
+<div class="ph-footer">
+  <div class="ph-logos">
+    <a href="https://www.ox.ac.uk" title="University of Oxford" rel="noopener">
+      <img src="{{ (logos ~ 'university-of-oxford.png') | url }}" alt="University of Oxford" height="44">
+    </a>
+    <a href="https://oxford-zeiss-centre-of-excellence.github.io/" title="Oxford-Zeiss Centre of Excellence" rel="noopener">
+      <img src="{{ (logos ~ 'oxford-zeiss-coe.png') | url }}" alt="Oxford-Zeiss Centre of Excellence" height="40">
+    </a>
+    <a href="https://www.eurobioimaging.eu" title="Euro-BioImaging" rel="noopener">
+      <img src="{{ (logos ~ 'euro-bioimaging.svg') | url }}" alt="Euro-BioImaging" height="40">
+    </a>
+    <a href="https://www.zwoastro.com" title="Hardware sponsor: ZWO" rel="noopener" class="ph-logo--badge">
+      <img src="{{ (logos ~ 'zwo.png') | url }}" alt="ZWO" height="40">
+    </a>
+  </div>
+  <div class="ph-credits">
+    <span>mm-zwo-asi · <a href="https://oxford-zeiss-centre-of-excellence.github.io/" rel="noopener">Oxford-ZEISS Centre of Excellence</a> · BSD-3-Clause</span><span class="ph-dot">·</span>
+    <span class="ph-made">Made with <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">Material for MkDocs</a></span>
+  </div>
+</div>

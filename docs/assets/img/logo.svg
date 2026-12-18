@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="mm-zwo-asi">
+  <title>mm-zwo-asi</title>
+  <!-- A camera sensor: a 4x4 pixel grid in a sensor package, one pixel lit
+       (orange), behind a lens circle. Oxford-blue tile, as the pySRX,
+       pyHisto and Wavu logos. Not ZWO's logo. -->
+  <rect width="512" height="512" rx="112" fill="#002147"/>
+  <rect x="136" y="136" width="240" height="240" rx="18" fill="none" stroke="#5b8fd0" stroke-width="14"/>
+  <g fill="#5b8fd0" fill-opacity=".55">
+    <rect x="164" y="164" width="44" height="44" rx="6"/><rect x="220" y="164" width="44" height="44" rx="6"/>
+    <rect x="276" y="164" width="44" height="44" rx="6"/><rect x="332" y="164" width="16" height="44" rx="4"/>
+    <rect x="164" y="220" width="44" height="44" rx="6"/><rect x="276" y="220" width="44" height="44" rx="6"/>
+    <rect x="332" y="220" width="16" height="44" rx="4"/>
+    <rect x="164" y="276" width="44" height="44" rx="6"/><rect x="220" y="276" width="44" height="44" rx="6"/>
+    <rect x="276" y="276" width="44" height="44" rx="6"/><rect x="332" y="276" width="16" height="44" rx="4"/>
+    <rect x="164" y="332" width="44" height="16" rx="4"/><rect x="220" y="332" width="44" height="16" rx="4"/>
+    <rect x="276" y="332" width="44" height="16" rx="4"/>
+  </g>
+  <rect x="220" y="220" width="44" height="44" rx="6" fill="#ef6c00"/>
+  <circle cx="256" cy="256" r="172" fill="none" stroke="#4fc3f7" stroke-width="10" stroke-opacity=".6"/>
+  <g stroke="#ffffff" stroke-width="14" stroke-linecap="round">
+    <line x1="112" y1="200" x2="136" y2="200"/><line x1="112" y1="256" x2="136" y2="256"/><line x1="112" y1="312" x2="136" y2="312"/>
+    <line x1="376" y1="200" x2="400" y2="200"/><line x1="376" y1="256" x2="400" y2="256"/><line x1="376" y1="312" x2="400" y2="312"/>
+  </g>
+</svg>
