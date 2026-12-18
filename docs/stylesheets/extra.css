@@ -91,3 +91,6 @@
    Oxford-blue footer, at the same height as the other partner logos. */
 .ph-logo--badge { display: block; background: #ffffff; border-radius: .3rem; padding: .15rem .45rem; }
 .ph-logos .ph-logo--badge img { height: 1.7rem; }
+
+/* Long one-line install commands (pixi, PowerShell) wrap instead of scrolling. */
+.md-typeset .language-powershell pre > code { white-space: pre-wrap; overflow-wrap: anywhere; }

@@ -21,7 +21,11 @@
 
 ## 1. Pixi and the repository
 
---8<-- "docs/user/_pixi.md"
+--8<-- "docs/user/_pixi.md:intro"
+
+--8<-- "docs/user/_pixi.md:unix"
+
+--8<-- "docs/user/_pixi.md:common"
 
 ## 2. udev rule and usbfs
 
