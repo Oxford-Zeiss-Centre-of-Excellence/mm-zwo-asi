@@ -126,3 +126,128 @@ def test_hw_bin4_mode_is_explicit(hw_core):
         if hw == "off":
             assert 195 < mean < 210, mean  # software bin keeps the 1x1 level (~202)
     hw_core.setProperty(CAM, "Hardware Bin", "off")
+
+
+# --------------------------------------------------------------------------- #
+# Camera rules on the real camera
+# --------------------------------------------------------------------------- #
+
+
+def _say(key: str, value) -> None:
+    print(f"HW-RESULT {key} = {value}", flush=True)
+
+
+def test_hw_rule8_high_speed_only_with_raw8(hw_core):
+    assert hw_core.getProperty(CAM, "PixelType") == "RAW16"
+    with pytest.raises(RuntimeError):
+        hw_core.setProperty(CAM, "High Speed Mode", "on")
+    hw_core.setProperty(CAM, "PixelType", "RAW8")
+    hw_core.setProperty(CAM, "High Speed Mode", "on")
+    hw_core.setExposure(1)
+    mds = _run_sequence(hw_core, 10, 60)
+    assert len(mds) == 10
+    hw_core.setProperty(CAM, "PixelType", "RAW16")
+    assert hw_core.getProperty(CAM, "High Speed Mode") == "off"
+    hw_core.snapImage()
+    assert hw_core.getImage().dtype == np.uint16
+
+
+def test_hw_rule9_hw_bin3_width_and_start_readback(hw_core):
+    hw_core.setProperty(CAM, "Gain", 0)
+    hw_core.setProperty(CAM, "Offset", 20)
+    hw_core.setExposure(10)
+    hw_core.setProperty(CAM, "Binning", "3")
+    hw_core.setProperty(CAM, "Hardware Bin", "on")
+    try:
+        assert hw_core.getImageWidth() == 3176
+        hw_core.snapImage()
+        img = hw_core.getImage()
+        _say("hwbin3_full_shape", img.shape)
+        _say("hwbin3_right16_max", int(img[:, -16:].max()))
+        assert img.shape == (2128, 3176)
+        assert img[:, -16:].max() < 2000, "edge stripe inside the image"
+        hw_core.setROI(1592, 0, 1576, 2128)
+        x, y, w, h = hw_core.getROI()
+        _say("hwbin3_roi_requested", (1592, 0, 1576, 2128))
+        _say("hwbin3_roi_readback", (x, y, w, h))
+        assert x + w <= 3176
+        hw_core.snapImage()
+        img = hw_core.getImage()
+        assert img.shape == (h, w)
+        assert img.max() < 2000
+    finally:
+        hw_core.clearROI()
+        hw_core.setProperty(CAM, "Hardware Bin", "off")
+
+
+def test_hw_hardware_bin2_is_faster(hw_core):
+    hw_core.setCircularBufferMemoryFootprint(2048)
+    hw_core.setProperty(CAM, "Binning", "2")
+    hw_core.setExposure(1)
+    rates = {}
+    for hw in ("off", "on"):
+        hw_core.setProperty(CAM, "Hardware Bin", hw)
+        t0 = time.perf_counter()
+        mds = _run_sequence(hw_core, 30, 60)
+        rates[hw] = 30 / (time.perf_counter() - t0)
+        assert int(mds[-1]["ZWOASI-SDKDroppedFrames"]) == 0
+    hw_core.setProperty(CAM, "Hardware Bin", "off")
+    _say("bin2_fps_software", round(rates["off"], 2))
+    _say("bin2_fps_hardware", round(rates["on"], 2))
+    assert rates["on"] > 2 * rates["off"]
+
+
+def test_hw_rule3_long_exposure_live(hw_core):
+    # 2 s exposures, full frame: 2*exp + max(500, 2*readout) must not time out
+    hw_core.setCircularBufferMemoryFootprint(2048)
+    hw_core.setExposure(2000)
+    t0 = time.perf_counter()
+    mds = _run_sequence(hw_core, 3, 60)
+    _say("live_2s_x3_seconds", round(time.perf_counter() - t0, 2))
+    assert len(mds) == 3
+
+
+def test_hw_rule10_reopen_resets_leftover_state(hw_core):
+    from conftest import DEVICE, MODULE, _make_core
+
+    hw_core.setProperty(CAM, "PixelType", "RAW8")
+    hw_core.setProperty(CAM, "High Speed Mode", "on")
+    hw_core.setProperty(CAM, "Hardware Bin", "on")
+    hw_core.setProperty(CAM, "Binning", "2")
+    hw_core.setExposure(1)
+    adapter_dir = hw_core.getDeviceAdapterSearchPaths()[0]
+    hw_core.unloadAllDevices()
+    core = _make_core(adapter_dir)
+    core.loadDevice(CAM, MODULE, DEVICE)
+    core.initializeDevice(CAM)
+    core.setCameraDevice(CAM)
+    try:
+        assert core.getProperty(CAM, "PixelType") == "RAW16"
+        assert core.getProperty(CAM, "High Speed Mode") == "off"
+        assert core.getProperty(CAM, "Hardware Bin") == "off"
+        assert core.getProperty(CAM, "Binning") == "1"
+        assert (core.getImageWidth(), core.getImageHeight()) == (9576, 6388)
+    finally:
+        core.unloadAllDevices()
+
+
+def test_hw_zz_cooling_and_warm_up_on_close(hw_core):
+    # Last test (zz): cool for a while, then let Shutdown() ramp the target up.
+    t0 = float(hw_core.getProperty(CAM, "CCDTemperature"))
+    target = int(round(t0 - 15))
+    hw_core.setProperty(CAM, "Target Temperature", target)
+    hw_core.setProperty(CAM, "Cooler Switch", "on")
+    start = time.monotonic()
+    while time.monotonic() - start < 180:
+        time.sleep(10)
+    t1 = float(hw_core.getProperty(CAM, "CCDTemperature"))
+    p1 = int(hw_core.getProperty(CAM, "Cooler Power Percentage"))
+    _say("cool_start_c", t0)
+    _say("cool_target_c", target)
+    _say("cool_after_180s_c", t1)
+    _say("cool_power_after_180s", p1)
+    assert t1 < t0 - 8
+    hw_core.setProperty(CAM, "Cooler warm-up on close (s)", 180)
+    w0 = time.monotonic()
+    hw_core.unloadAllDevices()  # Shutdown(): warm-up ramp, then cooler off, then close
+    _say("warm_up_seconds", round(time.monotonic() - w0, 1))

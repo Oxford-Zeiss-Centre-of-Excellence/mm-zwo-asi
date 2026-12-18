@@ -42,6 +42,21 @@ set_target_properties(mmgr_dal_ZWOASI PROPERTIES
     INSTALL_RPATH "${_rpath}"
     BUILD_WITH_INSTALL_RPATH ON)
 
+# The adapter is shipped, so it must not depend on the build machine:
+#  * conda's compiler activation puts -Wl,-rpath,$CONDA_PREFIX/lib into
+#    LDFLAGS (-> CMAKE_MODULE_LINKER_FLAGS); strip it for this directory so
+#    only $ORIGIN / @loader_path remains (the adapter is the only MODULE).
+#  * Linux: link libstdc++/libgcc statically (GCC 15 from pixi is newer than
+#    the libstdc++ of a typical Micro-Manager machine), and use DT_RPATH
+#    (--disable-new-dtags) so $ORIGIN also applies to libASICamera2's own
+#    dependencies.
+if(NOT WIN32)
+    string(REGEX REPLACE "-Wl,-rpath,[^ ]*" "" CMAKE_MODULE_LINKER_FLAGS "${CMAKE_MODULE_LINKER_FLAGS}")
+endif()
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    target_link_options(mmgr_dal_ZWOASI PRIVATE -static-libstdc++ -static-libgcc -Wl,--disable-new-dtags)
+endif()
+
 if(MSVC)
     target_compile_options(mmgr_dal_ZWOASI PRIVATE /W4 /permissive-)
 else()
