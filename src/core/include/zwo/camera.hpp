@@ -154,6 +154,12 @@ struct ModelQuirks {
     /// start_x + width <= this value. ASI6200MM Pro bin 3: columns 3184-3191
     /// are a ~24600 ADU stripe, so 3176 (2026-12-18).
     std::map<int, int> hw_bin_max_width;
+    /// Gain/offset set on open, when measured for this model; otherwise the
+    /// SDK defaults are used. ASI6200MM Pro: the SDK defaults (gain 200,
+    /// offset 1) clip dark pixels, so open with the validated highest-DR
+    /// preset gain 0 / offset 20 (tests/fixtures/asi6200mm/presets.json).
+    int default_gain = -1;    // -1: SDK DefaultValue
+    int default_offset = -1;  // -1: SDK DefaultValue
 };
 ModelQuirks quirks_for(const std::string& camera_name);
 

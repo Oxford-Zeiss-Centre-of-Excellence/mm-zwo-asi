@@ -223,7 +223,11 @@ bool is_16bit(PixelFormat f) noexcept { return f == PixelFormat::RAW16 || f == P
 ModelQuirks quirks_for(const std::string& camera_name) {
     ModelQuirks q;
     // Measured 2026-12-18 (tests/fixtures/asi6200mm/speed_matrix.json).
-    if (camera_name.find("ASI6200") != std::string::npos) q.hw_bin_max_width = {{3, 3176}};
+    if (camera_name.find("ASI6200") != std::string::npos) {
+        q.hw_bin_max_width = {{3, 3176}};
+        q.default_gain = 0;     // highest dynamic range preset, validated on darks
+        q.default_offset = 20;  // offset 10 (ZWO's HighestDR) clips; 20 leaves ~90 ADU
+    }
     return q;
 }
 
@@ -284,8 +288,10 @@ void Camera::apply_safe_defaults() {
     // (measured: 1.6 vs 3.2 fps full frame); use the maximum on a USB3 host.
     if (const ASI_CONTROL_CAPS* bw = caps(ASI_BANDWIDTHOVERLOAD))
         set(ASI_BANDWIDTHOVERLOAD, info_.IsUSB3Host ? bw->MaxValue : bw->DefaultValue);
-    set_default(ASI_GAIN);
-    set_default(ASI_OFFSET);
+    if (quirks_.default_gain >= 0 && caps(ASI_GAIN)) set(ASI_GAIN, quirks_.default_gain);
+    else set_default(ASI_GAIN);
+    if (quirks_.default_offset >= 0 && caps(ASI_OFFSET)) set(ASI_OFFSET, quirks_.default_offset);
+    else set_default(ASI_OFFSET);
     set_default(ASI_EXPOSURE);
     long exp = 0;
     ASI_BOOL a = ASI_FALSE;

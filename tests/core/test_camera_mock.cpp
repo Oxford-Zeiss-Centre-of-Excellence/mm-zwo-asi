@@ -637,6 +637,14 @@ TEST(mock_frame_rates_match_measurements) {
 
 // ---- Rule 10: never trust the state left by the previous session ------------------
 
+TEST(rule10_asi6200_opens_with_the_highest_dr_preset) {
+    Camera cam(0);
+    if (std::string(cam.info().Name).find("ASI6200") == std::string::npos) SKIP("ASI6200 only");
+    // SDK defaults (gain 200, offset 1) clip dark pixels; open with gain 0 / offset 20.
+    CHECK_EQ(cam.get_control(ASI_GAIN), 0L);
+    CHECK_EQ(cam.get_control(ASI_OFFSET), 20L);
+}
+
 TEST(rule10_open_resets_leftover_state) {
     {
         Camera cam(0);
@@ -666,7 +674,8 @@ TEST(rule10_open_resets_leftover_state) {
     if (cam.has_control(ASI_HIGH_SPEED_MODE)) CHECK_EQ(cam.get_control(ASI_HIGH_SPEED_MODE), 0);
     if (cam.has_control(ASI_HARDWARE_BIN)) CHECK_EQ(cam.get_control(ASI_HARDWARE_BIN), 0);
     if (cam.has_control(ASI_FLIP)) CHECK_EQ(cam.get_control(ASI_FLIP), 0);
-    CHECK_EQ(cam.get_control(ASI_GAIN), cam.caps(ASI_GAIN)->DefaultValue);
+    const zwo::ModelQuirks q = zwo::quirks_for(cam.info().Name);
+    CHECK_EQ(cam.get_control(ASI_GAIN), q.default_gain >= 0 ? q.default_gain : cam.caps(ASI_GAIN)->DefaultValue);
     CHECK_EQ(cam.exposure_us(), cam.caps(ASI_EXPOSURE)->DefaultValue);
     expect_no_violations(cam);
 }

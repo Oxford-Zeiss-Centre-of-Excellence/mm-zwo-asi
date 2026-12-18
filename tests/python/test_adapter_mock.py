@@ -348,7 +348,7 @@ def test_reopen_ignores_leftover_camera_state(load_camera, mock_env):
     core = load_camera()
     assert core.getProperty(CAM, "PixelType") == "RAW16"
     assert core.getProperty(CAM, "High Speed Mode") == "off"
-    assert core.getProperty(CAM, "Gain") == "200"  # SDK DefaultValue
+    assert core.getProperty(CAM, "Gain") == "0"  # ASI6200 opens with the highest-DR preset (SDK default: 200)
     assert (core.getImageWidth(), core.getImageHeight()) == (W, H)
 
 
@@ -376,3 +376,9 @@ def test_sequence_metadata_counts_drops_and_mode(core):
     assert [int(md["ImageNumber"]) for md in mds] == list(range(5))
     assert all(md["ZWOASI-SDKDroppedFrames"] == "0" for md in mds)
     assert all(md["ZWOASI-HardwareBin"] == "0" and md["ZWOASI-PixelType"] == "RAW16" for md in mds)
+
+
+def test_asi6200_opens_with_highest_dr_preset(core):
+    # the SDK defaults (gain 200 / offset 1) clip darks; the adapter opens with 0 / 20
+    assert core.getProperty(CAM, "Gain") == "0"
+    assert core.getProperty(CAM, "Offset") == "20"
