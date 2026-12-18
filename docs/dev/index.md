@@ -51,20 +51,28 @@ Micro-Manager folder instead of the mock build folder.
 
 | Track | For you if… | Starts with |
 |---|---|---|
-| [Python](python/index.md) | you script a microscope with pymmcore-plus | [00 Hello world](python/00-hello.md) |
-| [C++](cpp/index.md) | you change the adapter or its core | [00 Hello world](cpp/00-hello.md) |
+| Python | you script a microscope with pymmcore-plus | [00 Hello world](python/00-hello.md) |
+| C++ | you change the adapter or its core | [00 Hello world](cpp/00-hello.md) |
 
-Both tracks run on the mock SDK; each lesson ends with the one change needed
-for a real camera.
+Each lesson is one runnable file in `examples/`, run in CI on the mock SDK,
+and ends with the one change needed for a real camera.
+
+| # | Python lesson | Run | C++ lesson | Run |
+|---|---|---|---|---|
+| 00 | [Hello world](python/00-hello.md) | `pixi run example py-00` | [Hello world](cpp/00-hello.md) | `pixi run example cpp-00` |
+| 01 | [Settings](python/01-settings.md) | `pixi run example py-01` | [Stream](cpp/01-stream.md) | `pixi run example cpp-01` |
+| 02 | [Sequence](python/02-sequence.md) | `pixi run example py-02` | [Add a property end to end](cpp/02-add-property.md) | worked diff |
+| 03 | [Cooling](python/03-cooling.md) | `pixi run example py-03` | | |
+| API | [Python API reference](python/api.md) | | [C++ API reference](cpp/api.md) | |
 
 ## Where next
 
 | I want to… | Page |
 |---|---|
-| use the camera from Python | [Python track](python/index.md), then [Python API reference](python/api.md) |
-| change the adapter | [C++ track](cpp/index.md), then [C++ API reference](cpp/api.md) |
+| use the camera from Python | [Python lessons](python/00-hello.md), then [Python API reference](python/api.md) |
+| change the adapter | [C++ lessons](cpp/00-hello.md), then [C++ API reference](cpp/api.md) |
 | understand a behaviour | [Camera rules](camera-rules.md), [Architecture](architecture.md) |
 | release a version | [CI and releasing](ci-release.md) |
 | add a new device | [Template guide](template.md) (after C++ lessons 00–02) |
 
-Next: [Python track](python/index.md) or [C++ track](cpp/index.md).
+Next: [Python 00 Hello world](python/00-hello.md) or [C++ 00 Hello world](cpp/00-hello.md).
