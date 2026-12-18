@@ -73,6 +73,7 @@ install-driver = { cmd = "python tools/install_driver.py macos", description = "
 [feature.test.dependencies]
 pytest = "8.*"
 numpy = "2.*"
+matplotlib-base = "3.10.*"   # tests/python/test_docs_figures.py
 
 [feature.test.pypi-dependencies]
 pymmcore = "==12.5.1.75.*"   # device interface 75 == the pinned MMDevice
@@ -106,6 +107,8 @@ fetch-sdk-efw = { cmd = "python third_party/fetch_sdk.py --with-efw", descriptio
 [feature.docs.dependencies]
 mkdocs-material = "9.*"
 jieba = ">=0.42"          # Chinese word segmentation for the zh-HK search index
+matplotlib-base = "3.10.*" # tools/docs_figures.py (PNGs are committed; the build does not run it)
+numpy = "2.*"
 
 [feature.docs.pypi-dependencies]
 mkdocs-static-i18n = ">=1.2,<2"  # not on conda-forge
@@ -113,6 +116,7 @@ mkdocs-static-i18n = ">=1.2,<2"  # not on conda-forge
 [feature.docs.tasks]
 docs-serve = { cmd = "mkdocs serve", description = "Live preview of the docs" }
 docs-build = { cmd = "mkdocs build --strict", description = "Build the docs into site/" }
+docs-figures = { cmd = "python tools/docs_figures.py", description = "Redraw the measured-data plots in docs/assets/img/plots/ (EN + zh-HK)" }
 
 [environments]
 default = { solve-group = "default" }

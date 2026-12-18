@@ -19,6 +19,12 @@
 | After closing with the cooler on | the cooler switched off by itself and the sensor warmed to 40.7 °C |
 | Warm-up 5 → 20 °C in 5 °C / 60 s steps | sensor at 11.6 °C when the cooler went off |
 
+![Three panels. Left: sensor temperature falls from about 42 to 8.1 degrees C in 300 s towards a 5 degree target, for this adapter and the official adapter, the two curves overlapping. Middle: cooler power rises to 89 and 85 percent. Right: during a stepped warm-up the sensor follows the target from 7.0 to 11.6 degrees C in 180 s](../assets/img/plots/cooling.png)
+
+*Measured on the ASI6200MM Pro, 2026-12-18, cap on, 12 V supply
+(`tests/fixtures/asi6200mm/cooling_curve.json`, from the two
+[hardware session reports](../dev/hw-sessions/index.md)).*
+
 ## Practice
 
 1. Turn on `Cooler Switch`, set `Target Temperature` to ambient − 20 °C.
