@@ -27,7 +27,7 @@ pixi run -e test pytest tests/python
 ```
 
 ```
-46 passed, 17 skipped
+66 passed, 17 skipped
 ```
 
 The 17 skipped tests need a real camera ([Testing](testing.md)).

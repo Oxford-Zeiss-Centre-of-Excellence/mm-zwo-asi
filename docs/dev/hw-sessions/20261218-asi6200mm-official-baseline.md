@@ -143,5 +143,3 @@
 [13:32:10] cooler at end: stepped up to 20 C, then cooler off
 [13:32:11] devices unloaded (camera closed)
 ```
-
-Copy this file to `D:\Projects\TIRF-SIM-Labview\Docs\hw-sessions\zwo-phase0-<timestamp>.md`.

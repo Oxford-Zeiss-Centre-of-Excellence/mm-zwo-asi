@@ -14,6 +14,7 @@
 | `zwo::Camera` against the mock SDK | `tests/core/test_camera_mock.cpp` | `ctest` (`core.mock.asi6200mm.*`, `core.mock.synthetic12.*`) | mock build |
 | Lesson examples | `examples/cpp/*.cpp`, `examples/python/*.py` | `ctest` (`example.cpp.*`), pytest (`test_examples.py`) | mock build |
 | Docs drift | `tests/python/test_docs_snippets.py` | pytest | |
+| Helper scripts | `tests/python/test_tools.py` | pytest | nothing: no network, no camera, no installer run |
 | Adapter in pymmcore-plus, mock SDK | `tests/python/test_adapter_mock.py` | `pixi run -e test pytest tests/python` | mock build |
 | Adapter in pymmcore-plus, real camera | `tests/python/test_hardware.py` | `--run-hardware` | release build + camera |
 

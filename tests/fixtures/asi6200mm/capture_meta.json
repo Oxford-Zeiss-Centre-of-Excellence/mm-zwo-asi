@@ -23,7 +23,7 @@
     "camera_index": 0,
     "simulate": false,
     "model_slug": null,
-    "out_root": "D:\\Projects\\mm-zwo-asi\\tests\\fixtures",
+    "out_root": "tests/fixtures",
     "force": false,
     "keep_serial": false,
     "no_darks": false,
