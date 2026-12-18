@@ -9,4 +9,4 @@
 
     Target Temperature, Cooler Switch, CCDTemperature, Cooler Power Percentage, Cooler warm-up on close (s). Why closing switches the cooler off ([Camera rules](../camera-rules.md#cooler-on-close)).
 
-Next: [Python API reference](api.md)
+Next: [04 Dark calibration](04-dark-calibration.md)

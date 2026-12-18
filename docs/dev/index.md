@@ -63,6 +63,7 @@ and ends with the one change needed for a real camera.
 | 01 | [Settings](python/01-settings.md) | `pixi run example py-01` | [Stream](cpp/01-stream.md) | `pixi run example cpp-01` |
 | 02 | [Sequence](python/02-sequence.md) | `pixi run example py-02` | [Add a property end to end](cpp/02-add-property.md) | worked diff |
 | 03 | [Cooling](python/03-cooling.md) | `pixi run example py-03` | | |
+| 04 | [Dark calibration](python/04-dark-calibration.md) | `pixi run example py-04` | | |
 | API | [Python API reference](python/api.md) | | [C++ API reference](cpp/api.md) | |
 
 ## Where next

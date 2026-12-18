@@ -118,6 +118,7 @@ plugins:
             Camera properties: 相機屬性
             Presets: 預設方案
             Cooling: 冷卻
+            Calibrate your camera: 相機校準
             Troubleshooting: 疑難排解
             Developer guide: 開發者指南
 
@@ -135,6 +136,7 @@ nav:
           - Camera facts: user/camera-facts.md
           - Presets: user/presets.md
           - Cooling: user/cooling.md
+          - Calibrate your camera: user/calibration.md
           - Camera properties: user/properties.md
   - Troubleshooting: user/troubleshooting.md
   - Developer guide:
@@ -144,6 +146,7 @@ nav:
           - 01 Settings: dev/python/01-settings.md
           - 02 Sequence: dev/python/02-sequence.md
           - 03 Cooling: dev/python/03-cooling.md
+          - 04 Dark calibration: dev/python/04-dark-calibration.md
           - Python API reference: dev/python/api.md
       - C++:
           - 00 Hello world: dev/cpp/00-hello.md

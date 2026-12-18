@@ -21,7 +21,9 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
+import matplotlib.colors  # noqa: E402
 import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
 from matplotlib import font_manager  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
@@ -63,10 +65,37 @@ T = {
     "warm_y": {"en": "Temperature (°C)", "zh-HK": "溫度（°C）"},
 }
 
+T.update({
+    "p_highest_dr": {"en": "Highest DR", "zh-HK": "最高動態範圍"},
+    "p_hcg": {"en": "HCG", "zh-HK": "高轉換增益（HCG）"},
+    "p_lowest_rn": {"en": "ZWO LowestRN", "zh-HK": "ZWO LowestRN"},
+    "p_clip_0_10": {"en": "Offset 10 (ZWO HighestDR)", "zh-HK": "偏置 10（ZWO HighestDR）"},
+    "go": {"en": "gain {g} / offset {o}", "zh-HK": "增益 {g} / 偏置 {o}"},
+    "mean_sd": {"en": "{m:.1f} ± {s:.1f} ADU", "zh-HK": "{m:.1f} ± {s:.1f} ADU"},
+    "zeros": {"en": "{n:,} pixels at 0", "zh-HK": "{n:,} 個像素為 0"},
+    "zero1": {"en": "1 pixel at 0", "zh-HK": "1 個像素為 0"},
+    "adu": {"en": "ADU", "zh-HK": "ADU"},
+    "adu_value": {"en": "Pixel value (ADU)", "zh-HK": "像素值（ADU）"},
+    "pixels_log": {"en": "Pixels (log scale)", "zh-HK": "像素數目（對數刻度）"},
+    "full_view": {"en": "full frame, 8 × 8 mean", "zh-HK": "全幅，8 × 8 平均"},
+    "crop_view": {"en": "centre 256 × 256, 1:1", "zh-HK": "中央 256 × 256，1:1"},
+    "row_stretch": {"en": "ADU (shared, {lo:.0f}–{hi:.0f})", "zh-HK": "ADU（共用，{lo:.0f}–{hi:.0f}）"},
+    "pct_stretch": {"en": "ADU (1st–99.9th percentile)", "zh-HK": "ADU（第 1 至 99.9 百分位）"},
+    "long_title": {"en": "10 s dark, gain 100 / offset 50", "zh-HK": "10 秒暗場，增益 100 / 偏置 50"},
+    "long_sub": {"en": "centre 256 × 256, 1:1", "zh-HK": "中央 256 × 256，1:1"},
+    "offset_map": {"en": "Offset map (16 × 16 mean)", "zh-HK": "偏置圖（16 × 16 平均）"},
+    "rn_map": {"en": "Read-noise map σ (16 × 16 mean)", "zh-HK": "讀出噪聲圖 σ（16 × 16 平均）"},
+    "rn_hist": {"en": "Per-pixel read noise", "zh-HK": "逐像素讀出噪聲"},
+    "sigma_adu": {"en": "σ (ADU)", "zh-HK": "σ（ADU）"},
+    "median": {"en": "median {v:.2f}", "zh-HK": "中位數 {v:.2f}"},
+})
+
 CJK_FONTS = ("Microsoft JhengHei", "Noto Sans CJK TC", "Noto Sans TC", "Noto Sans CJK HK")
 
 
 def tr(key: str, lang: str, **kw) -> str:
+    if key == "zeros" and kw.get("n") == 1:
+        key = "zero1"
     return T[key][lang].format(**kw)
 
 
@@ -235,7 +264,148 @@ def fig_cooling(out: Path, lang: str) -> Path:
     return save(fig, out, "cooling", lang)
 
 
-FIGURES = {"speed": fig_speed, "cooling": fig_cooling}
+# --------------------------------------------------------------------------- darks
+DARKS = FIX / "darks"
+PRESET_PANELS = ("highest_dr", "hcg", "lowest_rn", "clip_0_10")
+
+
+def _views() -> tuple[dict, dict]:
+    meta = load("darks/dark_views.json")
+    return meta, {n: np.load(DARKS / f"view_{n}.npz") for n in meta["shots"]}
+
+
+def _zero_overlay(ax, mask) -> None:
+    """Zero-value pixels as small dots, so even one is visible at print size."""
+    ys, xs = np.nonzero(mask)
+    if xs.size > 500:  # dense: paint the pixels themselves
+        rgba = np.zeros(mask.shape + (4,))
+        rgba[mask] = matplotlib.colors.to_rgba(CLIP)
+        ax.imshow(rgba, interpolation="nearest")
+    elif xs.size:
+        ax.scatter(xs, ys, s=6, marker="o", color=CLIP, linewidths=0)
+        ax.set_xlim(-0.5, mask.shape[1] - 0.5)
+        ax.set_ylim(mask.shape[0] - 0.5, -0.5)
+
+
+def _shot_title(name: str, shot: dict, lang: str) -> str:
+    f = shot["frame"]
+    return (f"{tr('p_' + name, lang)}\n{tr('go', lang, g=shot['gain'], o=shot['offset'])}, "
+            f"{tr('mean_sd', lang, m=f['mean'], s=f['std'])}")
+
+
+def fig_dark_frames(out: Path, lang: str) -> Path:
+    meta, v = _views()
+    fig, axes = plt.subplots(2, len(PRESET_PANELS), figsize=(PANEL * len(PRESET_PANELS) + 1.2, 2 * PANEL + 0.6),
+                             layout="constrained")
+    views = [v[n]["view"] for n in PRESET_PANELS]
+    lo = min(float(np.percentile(a, 0.1)) for a in views)
+    hi = max(float(np.percentile(a, 99.9)) for a in views)
+    for j, name in enumerate(PRESET_PANELS):
+        shot = meta["shots"][name]
+        d = v[name]
+        ax = axes[0, j]
+        im0 = ax.imshow(d["view"], cmap="gray", vmin=lo, vmax=hi, interpolation="nearest")
+        _zero_overlay(ax, d["view_zero"])
+        ax.set_title(_shot_title(name, shot, lang) + "\n" + tr("zeros", lang, n=shot["frame"]["zeros"]),
+                     fontsize=9.5, loc="left")
+        ax.set_xlabel(tr("full_view", lang), color=INK2, fontsize=9)
+        crop = d["crop"]
+        ax = axes[1, j]
+        c_lo, c_hi = np.percentile(crop, [1, 99.9])
+        im1 = ax.imshow(crop, cmap="gray", vmin=c_lo, vmax=c_hi, interpolation="nearest")
+        _zero_overlay(ax, crop == 0)
+        ax.set_title(tr("zeros", lang, n=shot["crop_zeros"]), fontsize=9.5, loc="left")
+        ax.set_xlabel(tr("crop_view", lang), color=INK2, fontsize=9)
+        fig.colorbar(im1, ax=ax, location="right", shrink=0.8, pad=0.02).ax.tick_params(labelsize=8)
+    for ax in axes.ravel():
+        ax.set_xticks([])
+        ax.set_yticks([])
+        ax.grid(False)
+        for sp in ax.spines.values():
+            sp.set_visible(False)
+    cb = fig.colorbar(im0, ax=axes[0, :], location="right", shrink=0.8, pad=0.01)
+    cb.set_label(tr("row_stretch", lang, lo=lo, hi=hi))
+    cb.ax.tick_params(labelsize=8)
+    axes[1, -1].images[0].colorbar.set_label(tr("pct_stretch", lang), fontsize=9)
+    return save(fig, out, "dark_frames", lang)
+
+
+def fig_dark_hist(out: Path, lang: str) -> Path:
+    meta, v = _views()
+    n = len(PRESET_PANELS)
+    fig, axes = plt.subplots(1, n, figsize=(PANEL * n, PANEL), layout="constrained", sharex=True, sharey=True)
+    for ax, name in zip(axes, PRESET_PANELS):
+        shot = meta["shots"][name]
+        h = v[name]["hist"]
+        x = np.arange(h.size)
+        ax.fill_between(x, np.where(h > 0, h, np.nan), step="mid", color=C1, alpha=0.35, linewidth=0)
+        ax.step(x, np.where(h > 0, h, np.nan), where="mid", color=C1, linewidth=1.2)
+        ax.axvline(0, color=CLIP, linewidth=1.5)
+        ax.set_yscale("log")
+        ax.set_xlim(-20, 1000)
+        ax.set_ylim(0.5, 5e7)
+        ax.set_title(f"{tr('p_' + name, lang)}, {shot['gain']}/{shot['offset']}\n"
+                     f"{tr('zeros', lang, n=shot['frame']['zeros'])}", fontsize=10, loc="left")
+        ax.set_xlabel(tr("adu_value", lang))
+    axes[0].set_ylabel(tr("pixels_log", lang))
+    return save(fig, out, "dark_hist", lang)
+
+
+def fig_dark_long(out: Path, lang: str) -> Path:
+    meta, v = _views()
+    shot = meta["shots"]["long_10s"]
+    crop = v["long_10s"]["crop"]
+    fig, ax = plt.subplots(figsize=(PANEL, PANEL), layout="constrained")
+    lo, hi = np.percentile(crop, [1, 99.9])
+    im = ax.imshow(crop, cmap="gray", vmin=lo, vmax=hi, interpolation="nearest")
+    ax.set_title(tr("long_title", lang) + "\n" + tr("mean_sd", lang, m=shot["frame"]["mean"], s=shot["frame"]["std"]),
+                 fontsize=10, loc="left")
+    ax.set_xlabel(tr("long_sub", lang), color=INK2, fontsize=9)
+    ax.set_xticks([])
+    ax.set_yticks([])
+    ax.grid(False)
+    for sp in ax.spines.values():
+        sp.set_visible(False)
+    cb = fig.colorbar(im, ax=ax, shrink=0.8, pad=0.02)
+    cb.set_label(tr("pct_stretch", lang), fontsize=9)
+    cb.ax.tick_params(labelsize=8)
+    return save(fig, out, "dark_long", lang)
+
+
+def fig_calibration(out: Path, lang: str, name: str = "highest_dr") -> Path:
+    meta, _ = _views()
+    shot = meta["shots"][name]
+    c = np.load(DARKS / f"cal_{name}.npz")
+    fig, axes = plt.subplots(1, 3, figsize=(3 * PANEL + 1.0, PANEL), layout="constrained")
+    for ax, key, title in ((axes[0], "offset_view", "offset_map"), (axes[1], "sigma_view", "rn_map")):
+        a = c[key]
+        lo, hi = np.percentile(a, [0.5, 99.5])
+        im = ax.imshow(a, cmap="gray", vmin=lo, vmax=hi, interpolation="nearest")
+        ax.set_title(tr(title, lang), fontsize=10, loc="left")
+        ax.set_xticks([])
+        ax.set_yticks([])
+        ax.grid(False)
+        for sp in ax.spines.values():
+            sp.set_visible(False)
+        cb = fig.colorbar(im, ax=ax, shrink=0.8, pad=0.02)
+        cb.set_label(tr("adu", lang), fontsize=9)
+        cb.ax.tick_params(labelsize=8)
+    ax = axes[2]
+    h, e = c["sigma_hist"], c["sigma_edges"]
+    centres = e + (e[1] - e[0]) / 2
+    ax.step(centres[:-1], np.where(h[:-1] > 0, h[:-1], np.nan), where="mid", color=C1, linewidth=1.5)
+    med = shot["calibration"]["summary"]["median_read_noise_adu"]
+    ax.axvline(med, color=INK2, linestyle="--", linewidth=1.2)
+    ax.text(med + 5, 2e6, tr("median", lang, v=med), color=INK2, ha="left", va="top", fontsize=9)
+    ax.set_yscale("log")
+    ax.set_xlim(0, 40)
+    ax.set(xlabel=tr("sigma_adu", lang), ylabel=tr("pixels_log", lang))
+    ax.set_title(tr("rn_hist", lang), fontsize=10, loc="left")
+    return save(fig, out, "calibration", lang)
+
+
+FIGURES = {"speed": fig_speed, "cooling": fig_cooling, "dark_frames": fig_dark_frames, "dark_hist": fig_dark_hist,
+           "dark_long": fig_dark_long, "calibration": fig_calibration}
 
 
 def main(argv: list[str] | None = None) -> int:
