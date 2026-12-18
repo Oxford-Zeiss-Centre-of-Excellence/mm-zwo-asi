@@ -26,7 +26,6 @@ Read only as far as you need; each layer links to the next.
 - **Tested without hardware**: a fake SDK replays the real camera's measured behaviour ([Fake SDK](dev/fake-sdk.md)).
 - **Pinned, reproducible dependencies**: `pixi.lock`, CMake presets, hash-checked SDK download ([Build system](dev/build-system.md)).
 - **A template for new devices**: which files to copy and in which order ([Template guide](dev/template.md)).
-- Not yet: EFW filter wheel, Raspberry Pi ([Roadmap](dev/roadmap.md)).
 
 ## Quickstart
 
