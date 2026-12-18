@@ -55,3 +55,14 @@ def test_org_urls_agree():
     readme = (REPO / "README.md").read_text(encoding="utf-8")
     for url in re.findall(r"https://github\.com/[\w.-]+/mm-zwo-asi[\w/.-]*", readme):
         assert url.startswith(repo_url), f"README URL {url} does not match repo_url {repo_url}"
+
+
+def test_readme_site_links_point_at_pages():
+    """README links into the rendered docs site; each must map to a docs/ page."""
+    mk = (REPO / "mkdocs.yml").read_text(encoding="utf-8")
+    site = re.search(r"^site_url:\s*(\S+)", mk, re.M).group(1).rstrip("/") + "/"
+    readme = (REPO / "README.md").read_text(encoding="utf-8")
+    pages = re.findall(re.escape(site) + r"([\w/.-]+)\.html", readme)
+    assert pages, "README has no links into the docs site"
+    for page in pages:
+        assert (REPO / "docs" / f"{page}.md").is_file(), f"README links to {page}.html but docs/{page}.md is missing"

@@ -3,26 +3,28 @@
 A portable [Micro-Manager](https://micro-manager.org) device adapter for [ZWO ASI cameras](https://www.zwoastro.com/product-category/cameras/), and a worked
 template for adding new devices to Micro-Manager and pymmcore-plus.
 
-[![CI](https://github.com/Oxford-Zeiss-Centre-of-Excellence/mm-zwo-asi/actions/workflows/ci.yml/badge.svg)](https://github.com/Oxford-Zeiss-Centre-of-Excellence/mm-zwo-asi/actions/workflows/ci.yml)
+**Documentation:** [https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/) · [繁體中文](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/zh-HK/)
+
+[![CI](https://github.com/Oxford-Zeiss-Centre-of-Excellence/mm-zwo-asi/actions/workflows/ci.yml/badge.svg)](https://github.com/Oxford-Zeiss-Centre-of-Excellence/mm-zwo-asi/actions/workflows/ci.yml) [![Docs](https://github.com/Oxford-Zeiss-Centre-of-Excellence/mm-zwo-asi/actions/workflows/docs.yml/badge.svg)](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/)
 · Micro-Manager device interface **75**
 · win-64 · linux-64 · osx-arm64 (best-effort)
-· Raspberry Pi / astronomy use: [reserved for later](docs/dev/roadmap.md)
+· Raspberry Pi / astronomy use: [reserved for later](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/dev/roadmap.html)
 
 Read only as far as you need. Each section ends with where to go next.
 
 ## Features
 
-- **Windows, Linux and macOS** from one CMake-presets + pixi build; CI builds and tests all three ([Building](docs/dev/building.md)). macOS is not yet tested with a camera.
-- **Micro-Manager GUI**: device `ZWOASI-Camera`, installs next to the official adapter ([Micro-Manager](docs/user/micro-manager.md)).
-- **pymmcore-plus**: snaps and sequences from Python, sequence length honoured ([pymmcore-plus](docs/user/pymmcore-plus.md)).
-- **Cooling** with a bounded warm-up on close, plus fan speed ([Cooling](docs/user/cooling.md)).
-- **Gain/offset presets** checked on real dark frames ([Presets](docs/user/presets.md)).
-- **Binning and ROI**: software and hardware bin; ROI aligned to the camera's steps and read back ([Properties](docs/user/properties.md)).
-- **Explicit speed modes**: `Hardware Bin`, row ROI, High Speed Mode only with RAW8 ([Camera facts](docs/user/camera-facts.md#speed)).
-- **Per-frame metadata**, including the SDK's dropped-frame count ([pymmcore-plus](docs/user/pymmcore-plus.md#sequences-and-the-circular-buffer)).
-- **Tested without hardware**: a mock SDK replays the real camera's measured behaviour ([Mock hardware/SDK](docs/dev/mock-sdk.md)).
-- **Pinned, reproducible dependencies**: `pixi.lock`, CMake presets, hash-checked SDK download ([Build system](docs/dev/build-system.md)).
-- **A template for new devices**: which files to copy and in which order ([Template guide](docs/dev/template.md)).
+- **Windows, Linux and macOS** from one CMake-presets + pixi build; CI builds and tests all three ([Building](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/dev/building.html)). macOS is not yet tested with a camera.
+- **Micro-Manager GUI**: device `ZWOASI-Camera`, installs next to the official adapter ([Micro-Manager](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/user/micro-manager.html)).
+- **pymmcore-plus**: snaps and sequences from Python, sequence length honoured ([pymmcore-plus](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/user/pymmcore-plus.html)).
+- **Cooling** with a bounded warm-up on close, plus fan speed ([Cooling](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/user/cooling.html)).
+- **Gain/offset presets** checked on real dark frames ([Presets](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/user/presets.html)).
+- **Binning and ROI**: software and hardware bin; ROI aligned to the camera's steps and read back ([Properties](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/user/properties.html)).
+- **Explicit speed modes**: `Hardware Bin`, row ROI, High Speed Mode only with RAW8 ([Camera facts](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/user/camera-facts.html#speed)).
+- **Per-frame metadata**, including the SDK's dropped-frame count ([pymmcore-plus](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/user/pymmcore-plus.html#sequences-and-the-circular-buffer)).
+- **Tested without hardware**: a mock SDK replays the real camera's measured behaviour ([Mock hardware/SDK](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/dev/mock-sdk.html)).
+- **Pinned, reproducible dependencies**: `pixi.lock`, CMake presets, hash-checked SDK download ([Build system](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/dev/build-system.html)).
+- **A template for new devices**: which files to copy and in which order ([Template guide](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/dev/template.html)).
 
 ---
 
@@ -30,9 +32,9 @@ Read only as far as you need. Each section ends with where to go next.
 
 | You are… | First step | Then read |
 |---|---|---|
-| **A microscope user** | Windows: `pixi run install-driver`, then unzip the release into your Micro-Manager folder. Linux/macOS: no driver, see the install page. | Install: [Windows](docs/user/install-windows.md) · [Linux](docs/user/install-linux.md) · [macOS](docs/user/install-macos.md) |
-| **A developer** | `pixi run ci` — the same as `cmake --workflow --preset ci-<os>`: configure, build, test with the mock SDK. | [Developer guide](docs/dev/index.md) |
-| **Adding a new device** | Read how this repo is laid out, then copy it. | [Template guide](docs/dev/template.md) |
+| **A microscope user** | Windows: `pixi run install-driver`, then unzip the release into your Micro-Manager folder. Linux/macOS: no driver, see the install page. | Install: [Windows](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/user/install-windows.html) · [Linux](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/user/install-linux.html) · [macOS](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/user/install-macos.html) |
+| **A developer** | `pixi run ci` — the same as `cmake --workflow --preset ci-<os>`: configure, build, test with the mock SDK. | [Developer guide](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/dev/index.html) |
+| **Adding a new device** | Read how this repo is laid out, then copy it. | [Template guide](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/dev/template.html) |
 
 Next: if you use Python, the quickstart below gets a frame in a minute.
 
@@ -41,7 +43,7 @@ Next: if you use Python, the quickstart below gets a frame in a minute.
 ## 2. Sixty-second quickstart (pymmcore-plus)
 
 After installing the [release zip](https://github.com/Oxford-Zeiss-Centre-of-Excellence/mm-zwo-asi/releases/latest) into a Micro-Manager folder
-(install: [Windows](docs/user/install-windows.md) · [Linux](docs/user/install-linux.md) · [macOS](docs/user/install-macos.md)), snap a frame from Python:
+(install: [Windows](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/user/install-windows.html) · [Linux](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/user/install-linux.html) · [macOS](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/user/install-macos.html)), snap a frame from Python:
 
 ```python
 import sys
@@ -64,7 +66,7 @@ print("snap:", img.shape, img.dtype, f"mean {img.mean():.1f}")
 ```
 
 Next: the full example (sequence, cooler, closing safely) is
-[examples/quickstart.py](examples/quickstart.py), explained on the [pymmcore-plus page](docs/user/pymmcore-plus.md); or
+[examples/quickstart.py](examples/quickstart.py), explained on the [pymmcore-plus page](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/user/pymmcore-plus.html); or
 read on for what surprises people about this camera.
 
 ---
@@ -75,14 +77,14 @@ Measured on a real ASI6200MM Pro on 2026-12-18.
 
 | Fact | What to do | Details |
 |---|---|---|
-| A full frame is **122 MB** | Set the circular buffer to 2–4 GB or sequences overflow at once | [pymmcore-plus](docs/user/pymmcore-plus.md) |
-| **Software binning does not raise the frame rate** (~3.2 fps at every bin) | For speed use `Hardware Bin` on (bin 2: 13 fps) or fewer rows (1000 rows: 20 fps) | [Camera facts](docs/user/camera-facts.md) |
-| **High Speed Mode only works with RAW8** | Leave it off with RAW16; the adapter refuses the combination | [Properties](docs/user/properties.md) |
-| **Cooling reaches about 27 °C below ambient**, and closing the camera switches the cooler off | Aim for ambient − 20 °C; keep Micro-Manager open while cooled | [Cooling](docs/user/cooling.md) |
-| **Offset 10 at gain 0 clips dark pixels to 0** | Use offset 20 or more at gain 0 | [Presets](docs/user/presets.md) |
-| **Hardware bin 3 has a bright stripe at the right edge** | The adapter limits the width to 3176 at hardware bin 3 | [Camera facts](docs/user/camera-facts.md) |
+| A full frame is **122 MB** | Set the circular buffer to 2–4 GB or sequences overflow at once | [pymmcore-plus](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/user/pymmcore-plus.html) |
+| **Software binning does not raise the frame rate** (~3.2 fps at every bin) | For speed use `Hardware Bin` on (bin 2: 13 fps) or fewer rows (1000 rows: 20 fps) | [Camera facts](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/user/camera-facts.html) |
+| **High Speed Mode only works with RAW8** | Leave it off with RAW16; the adapter refuses the combination | [Properties](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/user/properties.html) |
+| **Cooling reaches about 27 °C below ambient**, and closing the camera switches the cooler off | Aim for ambient − 20 °C; keep Micro-Manager open while cooled | [Cooling](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/user/cooling.html) |
+| **Offset 10 at gain 0 clips dark pixels to 0** | Use offset 20 or more at gain 0 | [Presets](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/user/presets.html) |
+| **Hardware bin 3 has a bright stripe at the right edge** | The adapter limits the width to 3176 at hardware bin 3 | [Camera facts](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/user/camera-facts.html) |
 
-Next: the user guide ([install on Windows](docs/user/install-windows.md)) covers install, all properties
+Next: the user guide ([install on Windows](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/user/install-windows.html)) covers install, all properties
 and troubleshooting.
 
 ---
@@ -109,4 +111,4 @@ and troubleshooting.
 - ZWO ASI Camera SDK: MIT, © ZWO — [third_party/ZWO_SDK_LICENSE.txt](third_party/ZWO_SDK_LICENSE.txt).
   The SDK binaries are downloaded at build time, not stored in git.
 - Changes: [CHANGELOG.md](CHANGELOG.md), including the differences from the official adapter.
-- Contributing and upstreaming to Micro-Manager: [docs/dev/contributing.md](docs/dev/contributing.md).
+- Contributing and upstreaming to Micro-Manager: [docs/dev/contributing.md](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/dev/contributing.html).
