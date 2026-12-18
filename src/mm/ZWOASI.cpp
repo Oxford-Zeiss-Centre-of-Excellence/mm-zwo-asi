@@ -11,6 +11,7 @@
 #include "ModuleInterface.h"
 
 #include <algorithm>
+#include <chrono>
 #include <climits>
 #include <cmath>
 #include <cstdio>
@@ -32,6 +33,8 @@ const char* const kPropFlip = "Flip";
 const char* const kPropTriggerMode = "TriggerMode";
 const char* const kPropDropped = "DroppedFrames";
 const char* const kPropUsbfs = "usbfs_memory_mb";
+const char* const kPropHighSpeed = "High Speed Mode";
+const char* const kPropWarmUp = "Cooler warm-up on close (s)";
 const char* const kOn = "on";
 const char* const kOff = "off";
 const char* const kNoCamera = "no ASI camera connected";
@@ -221,12 +224,24 @@ int ZwoAsiCamera::Initialize() {
             CreateIntegerProperty("Preset Gain LowestRN", p.gain_lowest_rn, true);
             CreateIntegerProperty("Preset Offset LowestRN", p.offset_lowest_rn, true);
             CreateIntegerProperty("Preset Offset HighestDR", p.offset_highest_dr, true);
-            CreateIntegerProperty("Preset Offset UnityGain", p.offset_unity_gain, true);
+            // No "UnityGain" preset: on the ASI6200 e-/ADU is 0.078 even at
+            // gain 0, so unity gain is unreachable (docs/user/presets.md).
         } catch (const zwo::SdkError&) {
             // not all cameras implement ASIGetGainOffset
         }
 
         CreateIntegerProperty(kPropDropped, 0, true, new CPropertyAction(this, &ZwoAsiCamera::OnDroppedFrames));
+
+        // ASICloseCamera switches the TEC off; Shutdown() warms up first.
+        if (cam_->has_control(ASI_COOLER_ON)) {
+            CreateIntegerProperty(kPropWarmUp, warmUpSeconds_, false,
+                                  new MM::ActionLambda([this](MM::PropertyBase* p, MM::ActionType a) {
+                                      if (a == MM::AfterSet) p->Get(warmUpSeconds_);
+                                      else if (a == MM::BeforeGet) p->Set(warmUpSeconds_);
+                                      return DEVICE_OK;
+                                  }));
+            SetPropertyLimits(kPropWarmUp, 0, 1800);
+        }
 
         // Rule 6: Linux needs usbfs_memory_mb >= 200 for large frames.
         if (auto mb = zwo::usbfs_memory_mb()) {
@@ -286,8 +301,26 @@ void ZwoAsiCamera::CreateControlProperties() {
 }
 
 int ZwoAsiCamera::Shutdown() {
+    // ASICloseCamera switches the cooler off and the sensor then warms up
+    // abruptly (measured: 1.6 C -> 40.7 C soak). Ramp the target up first,
+    // bounded by "Cooler warm-up on close (s)" (0 = switch off at once).
+    if (cam_) {
+        try {
+            if (IsCapturing()) cam_->stop_video();
+            zwo::WarmUpOptions o;
+            o.max_total = std::chrono::seconds(std::max(0L, warmUpSeconds_));
+            const bool idle = cam_->warm_up_and_cooler_off(o, [this](double target, double temp, int power) {
+                std::ostringstream s;
+                s << "cooler warm-up: target " << target << " C, sensor " << temp << " C, power " << power << " %";
+                LogMessage(s.str(), true);
+            });
+            if (!idle) LogMessage("cooler warm-up: time limit reached, switching the cooler off", false);
+        } catch (const std::exception& e) {
+            LogMessage(std::string("cooler warm-up failed: ") + e.what(), false);
+        }
+    }
     // zwo::Camera's destructor stops the stream (joining its thread) and
-    // closes the camera. It never switches the cooler off.
+    // closes the camera.
     cam_.reset();
     initialized_ = false;
     return DEVICE_OK;
@@ -497,9 +530,11 @@ int ZwoAsiCamera::OnPixelType(MM::PropertyBase* p, MM::ActionType a) {
         try {
             for (auto f : cam_->supported_formats())
                 if (PixelTypeName(f) == v) {
-                    cam_->set_pixel_format(f);
+                    cam_->set_pixel_format(f);  // Rule 8: RAW16 switches High Speed Mode off
                     roi_ = cam_->roi();
                     snapCopy_.clear();
+                    if (HasProperty(kPropHighSpeed))
+                        OnPropertyChanged(kPropHighSpeed, cam_->get_control(ASI_HIGH_SPEED_MODE) ? kOn : kOff);
                     return DEVICE_OK;
                 }
         } catch (const std::exception& e) {
@@ -618,6 +653,11 @@ int ZwoAsiCamera::SwitchControl(MM::PropertyBase* p, MM::ActionType a, ASI_CONTR
             std::string v;
             p->Get(v);
             cam_->set_control(type, v == kOn ? 1 : 0);
+            if (type == ASI_HARDWARE_BIN) {
+                // Rule 9: hardware bin can narrow the ROI (ASI6200 bin 3: 3176 wide)
+                roi_ = cam_->roi();
+                snapCopy_.clear();
+            }
         } else if (a == MM::BeforeGet) {
             p->Set(cam_->get_control(type) ? kOn : kOff);
         }
@@ -660,6 +700,8 @@ int ZwoAsiCamera::StartSequenceAcquisition(long numImages, double /*unused*/, bo
     if (ret != DEVICE_OK) return ret;
     try {
         roi_ = cam_->roi();
+        seqHardwareBin_ = cam_->has_control(ASI_HARDWARE_BIN) && cam_->get_control(ASI_HARDWARE_BIN) != 0;
+        seqHighSpeed_ = cam_->has_control(ASI_HIGH_SPEED_MODE) && cam_->get_control(ASI_HIGH_SPEED_MODE) != 0;
         const long maxFrames = (numImages <= 0 || numImages == LONG_MAX) ? 0 : numImages;
         cam_->start_video([this](const zwo::FrameView& f) { return InsertFrame(f) == DEVICE_OK; }, maxFrames,
                           [this](int code) { OnStreamFinished(code); });
@@ -675,7 +717,17 @@ int ZwoAsiCamera::InsertFrame(const zwo::FrameView& f) {
     MM::CameraImageMetadata md;
     md.AddTag(MM::g_Keyword_Metadata_CameraLabel, label);
     md.AddTag(MM::g_Keyword_Binning, std::to_string(roi_.bin).c_str());
+    md.AddTag(MM::g_Keyword_Metadata_ImageNumber, std::to_string(f.index).c_str());
     md.AddTag("ZWOASI-FrameIndex", std::to_string(f.index).c_str());
+    // SDK-reported drops since the start of this sequence: count them, don't
+    // guess from arrival-time gaps.
+    md.AddTag("ZWOASI-SDKDroppedFrames", std::to_string(f.sdk_dropped).c_str());
+    md.AddTag("ZWOASI-ElapsedMs", std::to_string(f.elapsed_ms).c_str());
+    // The readout mode is explicit and recorded (the official adapter changes
+    // hardware-bin/speed settings at bin 4 on its own).
+    md.AddTag("ZWOASI-HardwareBin", seqHardwareBin_ ? "1" : "0");
+    md.AddTag("ZWOASI-HighSpeedMode", seqHighSpeed_ ? "1" : "0");
+    md.AddTag("ZWOASI-PixelType", PixelTypeName(cam_->pixel_format()).c_str());
     const unsigned char* data = ToMMLayout(f.data, f.size_bytes);
     // Any error (incl. buffer overflow) ends the acquisition, as MMDevice requires.
     return GetCoreCallback()->InsertImage(this, data, static_cast<unsigned>(f.width), static_cast<unsigned>(f.height),

@@ -86,6 +86,9 @@ private:
     int selectedIndex_ = -1;
     std::vector<std::string> cameraChoices_;
     bool initialized_ = false;
+    long warmUpSeconds_ = 180;
+    bool seqHardwareBin_ = false;  // readout mode of the running sequence (metadata)
+    bool seqHighSpeed_ = false;  // "Cooler warm-up on close (s)"
     zwo::Roi roi_{};                       // last applied ROI (binned, unflipped)
     std::vector<unsigned char> rgbaBuffer_;  // RGB24 -> BGRA conversion
     std::vector<unsigned char> snapCopy_;    // what GetImageBuffer() returns
