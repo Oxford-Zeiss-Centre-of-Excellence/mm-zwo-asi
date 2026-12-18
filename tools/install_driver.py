@@ -12,8 +12,12 @@ windows   Download the pinned ZWO camera driver installer, verify its SHA256
           and Authenticode signature (signer + certificate thumbprint), then
           launch it *interactively*: you click through UAC and the driver-trust
           prompt yourself. Nothing is installed silently.
+          --from <exe> uses an installer you downloaded yourself (e.g. when
+          ZWO's URL has moved on to a newer driver): the hash pin is skipped
+          but the Authenticode signer and certificate thumbprint must match.
 linux     No kernel driver is needed. Installs ZWO's udev rule (camera access
-          without root) and raises usbfs_memory_mb to 200 now and at boot.
+          without root; it also raises usbfs_memory_mb to 200 whenever a ZWO
+          camera is plugged in) and raises usbfs_memory_mb to 200 right now.
           Shows every sudo command and asks before running it.
           --print-only just prints the commands.
 macos     Nothing to install; checks that the camera enumerates.
@@ -54,22 +58,23 @@ WIN_DRIVER = {
 UDEV_RULE_SRC = REPO / "packaging" / "linux" / "asi.rules"
 UDEV_RULE_DST = Path("/etc/udev/rules.d/99-zwo-asi.rules")
 USBFS_PARAM = Path("/sys/module/usbcore/parameters/usbfs_memory_mb")
-GRUB_DROPIN = Path("/etc/default/grub.d/99-zwo-usbfs.cfg")
-GRUB_LINE = f'GRUB_CMDLINE_LINUX_DEFAULT="$GRUB_CMDLINE_LINUX_DEFAULT usbcore.usbfs_memory_mb={USBFS_MB}"\n'
 
 BUMP_HINT = ("If ZWO published a new driver on purpose, review it and update WIN_DRIVER in "
              "tools/install_driver.py (see docs/dev/build-system.md, 'Bumping the driver pin').")
 
 
 def say(msg: str = "") -> None:
-    print(msg, flush=True)
+    enc = getattr(sys.stdout, "encoding", None) or "utf-8"
+    print(msg.encode(enc, "replace").decode(enc), flush=True)  # e.g. a cp1252 console
 
 
 def run(cmd: list[str], check: bool = False) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(cmd, capture_output=True, text=True, check=check)
+    return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", check=check)
 
 
 def powershell(script: str) -> str:
+    # UTF-8 out: the ZWO certificate subject is not plain ASCII.
+    script = "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; " + script
     r = run(["powershell", "-NoProfile", "-NonInteractive", "-Command", script])
     if r.returncode != 0:
         raise RuntimeError(r.stderr.strip() or f"powershell exited {r.returncode}")
@@ -137,7 +142,13 @@ def win_verify_signature(exe: Path) -> None:
     say(f"  signature: Valid, {sig['Subject']}, thumbprint {sig['Thumbprint']}")
 
 
-def win_obtain_installer() -> Path:
+def win_obtain_installer(from_file: Path | None = None) -> Path:
+    if from_file is not None:
+        exe = from_file.resolve()
+        if not exe.is_file():
+            raise SystemExit(f"--from: {exe} not found")
+        say(f"  using {exe} (sha256 {sha256_file(exe)}; not pinned, the signature check decides)")
+        return exe
     exe = CACHE / WIN_DRIVER["file"]
     if not exe.is_file():
         CACHE.mkdir(parents=True, exist_ok=True)
@@ -152,7 +163,10 @@ def win_obtain_installer() -> Path:
         bad = exe.with_suffix(".rejected")
         exe.replace(bad)
         raise SystemExit(f"REFUSING: {exe.name} sha256 {got} != pinned {WIN_DRIVER['sha256']} "
-                         f"(moved to {bad.name}). ZWO's URL always serves the latest driver. " + BUMP_HINT)
+                         f"(moved to {bad.name}). ZWO's URL always serves the latest driver.\n"
+                         "Download the driver yourself from https://www.zwoastro.com/software/camera-driver/ "
+                         "and run:\n    pixi run python tools/install_driver.py windows --from <downloaded .exe>\n"
+                         "(the ZWO signature is still checked). " + BUMP_HINT)
     say(f"  sha256 ok: {got}")
     return exe
 
@@ -162,7 +176,7 @@ def cmd_windows(args: argparse.Namespace) -> int:
     already_ok = win_report()
     if args.check:
         return 0 if already_ok else 1
-    exe = win_obtain_installer()
+    exe = win_obtain_installer(args.from_file)
     win_verify_signature(exe)
     say("\nLaunching the installer. Approve the UAC prompt and the driver-trust prompt yourself;")
     say("finish the wizard, then come back here.")
@@ -197,8 +211,6 @@ def linux_report() -> bool:
                                               ("/etc/udev/rules.d/asi.rules", "/lib/udev/rules.d/asi.rules"))
     say(f"  udev rule: {'installed' if has_rule else 'missing'}")
     ok &= has_rule
-    grub = GRUB_DROPIN.is_file()
-    say(f"  boot setting ({GRUB_DROPIN}): {'present' if grub else 'missing'}")
     if shutil.which("lsusb"):
         r = run(["lsusb", "-d", f"{ZWO_VID.lower()}:"])
         say("  lsusb: " + (r.stdout.strip() or "no ZWO device connected"))
@@ -214,8 +226,6 @@ def linux_commands() -> list[list[str]]:
         ["udevadm", "control", "--reload-rules"],
         ["udevadm", "trigger", "--subsystem-match=usb", f"--attr-match=idVendor={ZWO_VID.lower()}"],
         ["sh", "-c", f"echo {USBFS_MB} > {USBFS_PARAM}"],
-        ["install", "-D", "-m", "0644", str(CACHE / GRUB_DROPIN.name), str(GRUB_DROPIN)],
-        ["update-grub"],
     ]
 
 
@@ -227,16 +237,13 @@ def cmd_linux(args: argparse.Namespace) -> int:
     # Stage the files with LF endings in the cache, then copy them with sudo.
     CACHE.mkdir(parents=True, exist_ok=True)
     (CACHE / "asi.rules").write_text(UDEV_RULE_SRC.read_text().replace("\r\n", "\n"))
-    (CACHE / GRUB_DROPIN.name).write_text(
-        "# Added by mm-zwo-asi tools/install_driver.py: large USB transfers for ZWO cameras.\n" + GRUB_LINE)
     cmds = [["sudo", *c] for c in linux_commands()]
-    say("\nThese commands set up the camera (udev rule, usbfs_memory_mb now, and at every boot):")
+    say("\nThese commands set up the camera (udev rule, and usbfs_memory_mb right now):")
     for c in cmds:
         say("  " + shlex.join(c))
-    say("\nWhy GRUB: on Ubuntu usbcore is built into the kernel, so a modprobe.d option is ignored;\n"
-        "the kernel command line is the setting that always applies. (asi.rules also raises the value\n"
-        "whenever a ZWO device is plugged in.) Non-GRUB systems: add usbcore.usbfs_memory_mb=200 to\n"
-        "the kernel command line by hand.")
+    say("\nAfter a reboot the udev rule raises usbfs_memory_mb again whenever a ZWO camera is plugged\n"
+        "in, so no boot setting is needed. Alternative (not done here): add\n"
+        f"usbcore.usbfs_memory_mb={USBFS_MB} to the kernel command line, e.g. in GRUB_CMDLINE_LINUX_DEFAULT.")
     if args.print_only:
         return 0
     if input("\nRun them now with sudo? [y/N] ").strip().lower() not in ("y", "yes"):
@@ -276,6 +283,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("os", nargs="?", choices=["windows", "linux", "macos"], help="default: this OS")
     ap.add_argument("--check", action="store_true", help="report only, change nothing")
     ap.add_argument("--print-only", action="store_true", help="linux: print the sudo commands and exit")
+    ap.add_argument("--from", dest="from_file", type=Path, default=None,
+                    help="windows: use this installer instead of downloading the pinned one "
+                         "(signature still verified)")
     args = ap.parse_args(argv)
     target = args.os or ("windows" if sys.platform.startswith("win") else
                          "macos" if sys.platform == "darwin" else "linux")
