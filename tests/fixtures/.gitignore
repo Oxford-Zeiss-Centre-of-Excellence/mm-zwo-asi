@@ -1,0 +1,5 @@
+# Full-size dark frames are large (bin1 16-bit = 122 MB, bin2 = 30 MB).
+# Commit the JSON + bin-4 darks; keep these local (or move them to Git LFS).
+*/darks/*_bin1.npy
+*/darks/*_bin2.npy
+*/darks/*_bin3.npy
