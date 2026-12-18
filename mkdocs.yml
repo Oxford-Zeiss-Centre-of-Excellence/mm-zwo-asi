@@ -86,7 +86,41 @@ markdown_extensions:
       emoji_generator: !!python/name:material.extensions.emoji.to_svg
 
 plugins:
-  - search
+  - search:
+      lang: [en, zh]  # zh: lunr Chinese support; jieba (docs env) segments the zh-HK text
+  # i18n: suffix layout, page.md (English, default) + page.zh-HK.md side by side.
+  # Untranslated pages fall back to English. Terms: tools/i18n/glossary-zh-HK.md.
+  # Simplified Chinese (zh-CN) later = one more entry here + *.zh-CN.md files.
+  - i18n:
+      docs_structure: suffix
+      fallback_to_default: true
+      reconfigure_material: true
+      reconfigure_search: true
+      languages:
+        - locale: en
+          default: true
+          name: English
+          build: true
+        - locale: zh-HK
+          name: 繁體中文
+          build: true
+          # Material has no zh-HK UI strings; use its Traditional Chinese set.
+          theme:
+            language: zh-Hant
+          site_description: ZWO ASI 相機的跨平台 Micro-Manager 裝置轉接器，以及新增裝置的範本。
+          nav_translations:
+            Home: 首頁
+            User guide: 用戶指南
+            Overview: 概覽
+            Install: 安裝
+            Micro-Manager GUI: Micro-Manager GUI
+            Hardware info: 硬件資料
+            Camera facts: 相機要點
+            Properties: 屬性
+            Presets: 預設方案
+            Cooling: 冷卻
+            Troubleshooting: 疑難排解
+            Developer guide: 開發者指南
 
 nav:
   - Home: index.md

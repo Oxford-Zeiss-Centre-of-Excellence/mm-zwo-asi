@@ -105,6 +105,10 @@ fetch-sdk-efw = { cmd = "python third_party/fetch_sdk.py --with-efw", descriptio
 # ---------------------------------------------------------------------------
 [feature.docs.dependencies]
 mkdocs-material = "9.*"
+jieba = ">=0.42"          # Chinese word segmentation for the zh-HK search index
+
+[feature.docs.pypi-dependencies]
+mkdocs-static-i18n = ">=1.2,<2"  # not on conda-forge
 
 [feature.docs.tasks]
 docs-serve = { cmd = "mkdocs serve", description = "Live preview of the docs" }
