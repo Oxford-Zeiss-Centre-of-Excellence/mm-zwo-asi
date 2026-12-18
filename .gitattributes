@@ -1,0 +1,16 @@
+# Normalise line endings in the repository; check out LF everywhere so that
+# shell scripts, udev rules and YAML behave the same on every OS.
+* text=auto eol=lf
+
+# Windows-only files keep CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Vendored SDK header: keep byte-identical to the ZWO download so its
+# SHA256 can be compared with the archive (see third_party/fetch_sdk.py).
+third_party/zwo_sdk_include/ASICamera2.h -text
+
+*.npy binary
+*.png binary
+*.zip binary

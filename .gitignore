@@ -1,0 +1,17 @@
+# build trees (one per preset) and downloads
+/build/
+/.cache/
+/site/
+/.pixi/
+# fetched ZWO SDK runtime (third_party/fetch_sdk.py) — binaries are not committed
+/third_party/zwo_sdk/
+# personal CMake overrides (see docs/dev/build-system.md)
+CMakeUserPresets.json
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+# editors
+.vscode/
+.idea/
+*.swp
