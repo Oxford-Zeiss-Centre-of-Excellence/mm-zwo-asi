@@ -164,7 +164,7 @@ class Report:
         if d.get("notes"):
             lines += ["## Notes", ""] + [f"- {n}" for n in d["notes"]] + [""]
         lines += ["## Session log", "", "```", *self.log_lines, "```", "",
-                  f"Copy this file to `{SP.HW_SESSIONS_HINT}\\zwo-phase0-<timestamp>.md`.", ""]
+                  f"Copy this file to `{SP.HW_SESSIONS_HINT}/zwo-phase0-<timestamp>.md`.", ""]
         return "\n".join(lines)
 
 
@@ -520,7 +520,7 @@ def run(args: argparse.Namespace) -> int:
             except OSError as exc:
                 print(f"Could not copy to {dst}: {exc}")
         else:
-            print(f"Copy results.md to {SP.HW_SESSIONS_HINT}\\zwo-phase0-{ts}.md "
+            print(f"Copy results.md to {SP.HW_SESSIONS_HINT}/zwo-phase0-{ts}.md "
                   "(or pass --hw-sessions-dir).")
     return exit_code
 

@@ -43,8 +43,9 @@ OUT_DIR: Path = PHASE0_DIR / "out"
 #: USB vendor id of ZWO (all ASI cameras / EFW / EAF).
 ZWO_USB_VID = "03C3"
 
-#: Where the operator should copy the summary report in the main project.
-HW_SESSIONS_HINT = r"D:\Projects\TIRF-SIM-Labview\Docs\hw-sessions"
+#: Where the operator should copy the summary report: the hardware-session folder of the project that
+#: uses the camera. Set ZWO_HW_SESSIONS_DIR to name it; the default is this repo's own docs folder.
+HW_SESSIONS_HINT = os.environ.get("ZWO_HW_SESSIONS_DIR", "docs/dev/hw-sessions")
 
 ZWO_DRIVER_URL = "https://www.zwoastro.com/software/camera-driver/"
 ZWO_SDK_URL = "https://www.zwoastro.com/software/"  # "For Developers" section

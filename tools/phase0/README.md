@@ -100,7 +100,7 @@ destination to copy.
 ```powershell
 pixi run -e hw smoke-official
 # options: --frames 100 --buffer-mb 4096 --target-temp -10 --cool-seconds 180
-#          --exposure-ms 10 --hw-sessions-dir D:\Projects\TIRF-SIM-Labview\Docs\hw-sessions
+#          --exposure-ms 10 --hw-sessions-dir <your project's hw-sessions folder>
 ```
 
 What it does, in order:
@@ -133,12 +133,9 @@ What it does, in order:
 9. **Unloads all devices**, which closes the camera.
 
 Output goes to `tools/phase0/out/<timestamp>/results.json` and
-`results.md`. The `.md` file uses the same layout as the TIRF-SIM hardware
-session reports. Copy it to:
-
-```
-D:\Projects\TIRF-SIM-Labview\Docs\hw-sessions\zwo-phase0-<timestamp>.md
-```
+`results.md`. The `.md` file uses the hardware-session report layout. Copy it to
+`docs/dev/hw-sessions/zwo-phase0-<timestamp>.md`, or to the folder named by
+`ZWO_HW_SESSIONS_DIR` (your own project's hardware-session folder).
 
 `--hw-sessions-dir <that folder>` does the copy for you. Fill in the
 "Operator" line.
