@@ -66,21 +66,40 @@ warning when it is below 200.
 
 ## 3. Adapter
 
-Copy `libmmgr_dal_ZWOASI.so.0`, `libASICamera2.so` and
-`libASICamera2.so.1.42` from the zip into the folder Micro-Manager loads
-adapters from (for pymmcore-plus: the folder `mmcore find` prints). The
-adapter finds the SDK next to itself (`RPATH=$ORIGIN`).
-
-Or build and copy it:
-
-```bash
-pixi run build-release                         # fetches the pinned ZWO SDK, builds, tests, zips
-pixi run -e hw install-adapter --mm /path/to/Micro-Manager
-```
-
 `mmcore install` downloads Windows and macOS builds only; on Linux,
 Micro-Manager is built from source (see micro-manager.org), and the adapter
 folder is wherever your MMCore looks.
+
+=== "Release zip"
+
+    1. Download [`mm-zwo-asi-<version>-di75-linux-64.zip`][releases page] from the [releases page].
+    2. Unzip, then copy `libmmgr_dal_ZWOASI.so.0`, `libASICamera2.so.1.42`
+       and the `libASICamera2.so` link into the folder Micro-Manager loads
+       adapters from. The adapter finds the SDK next to itself
+       (`RPATH=$ORIGIN`). `linux/asi.rules` is the udev rule of step 2.
+
+
+=== "Build from source"
+
+    ```
+    pixi run build-release                       # fetch-sdk + cmake --workflow --preset release-linux
+    pixi run -e hw install-adapter --mm "/path/to/Micro-Manager"
+    ```
+
+    `build-release` downloads the pinned ZWO SDK (hash-checked), builds, runs
+    the tests and writes `build/linux-release/adapter/` (the files to
+    install) and `build/linux-release/dist/*.zip`. `install-adapter`
+    copies the adapter folder into Micro-Manager. Details:
+    [Building per OS](../dev/building.md).
+
+Check that Micro-Manager can see it (no camera needed):
+
+```
+pixi run -e test python -c "import sys; from pymmcore_plus import CMMCorePlus; print(CMMCorePlus(mm_path=sys.argv[1]).getAvailableDevices('ZWOASI'))" "/path/to/Micro-Manager"
+```
+
+It prints `('ZWOASI-Camera',)`. In the Micro-Manager GUI, the Hardware
+Configuration Wizard lists **ZWOASI**.
 
 ## 4. First test
 

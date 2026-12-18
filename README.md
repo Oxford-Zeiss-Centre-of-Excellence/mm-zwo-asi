@@ -40,7 +40,7 @@ Next: if you use Python, the quickstart below gets a frame in a minute.
 
 ## 2. Sixty-second quickstart (pymmcore-plus)
 
-After installing the release zip into a Micro-Manager folder
+After installing the [release zip](https://github.com/Oxford-Zeiss-Centre-of-Excellence/mm-zwo-asi/releases/latest) into a Micro-Manager folder
 ([install guide](docs/user/index.md)), snap a frame from Python:
 
 ```python

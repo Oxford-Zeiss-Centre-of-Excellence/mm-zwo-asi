@@ -42,9 +42,38 @@ looks for it next to itself (`@loader_path`).
 
 ```bash
 pixi run -e hw mmcore install                  # Micro-Manager build for pymmcore-plus
-pixi run build-release                         # or download the osx-arm64 release zip
-pixi run -e hw install-adapter                 # copies into the folder `mmcore find` prints
 ```
+
+=== "Release zip"
+
+    1. Download [`mm-zwo-asi-<version>-di75-osx-arm64.zip`][releases page] from the [releases page].
+    2. Unzip, then copy `libmmgr_dal_ZWOASI` (no extension) and
+       `libASICamera2.dylib` into the folder `pixi run -e hw mmcore find`
+       prints. If macOS blocks them, run
+       `xattr -d com.apple.quarantine libmmgr_dal_ZWOASI libASICamera2.dylib`.
+
+
+=== "Build from source"
+
+    ```
+    pixi run build-release                       # fetch-sdk + cmake --workflow --preset release-macos
+    pixi run -e hw install-adapter --mm "$(pixi run -e hw mmcore find)"
+    ```
+
+    `build-release` downloads the pinned ZWO SDK (hash-checked), builds, runs
+    the tests and writes `build/macos-release/adapter/` (the files to
+    install) and `build/macos-release/dist/*.zip`. `install-adapter`
+    copies the adapter folder into Micro-Manager. Details:
+    [Building per OS](../dev/building.md).
+
+Check that Micro-Manager can see it (no camera needed):
+
+```
+pixi run -e test python -c "import sys; from pymmcore_plus import CMMCorePlus; print(CMMCorePlus(mm_path=sys.argv[1]).getAvailableDevices('ZWOASI'))" "$(pixi run -e hw mmcore find)"
+```
+
+It prints `('ZWOASI-Camera',)`. In the Micro-Manager GUI, the Hardware
+Configuration Wizard lists **ZWOASI**.
 
 ## 4. First test
 

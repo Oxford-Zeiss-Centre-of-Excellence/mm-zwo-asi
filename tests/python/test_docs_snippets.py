@@ -43,3 +43,15 @@ def test_windows_driver_table_matches_pin():
         ("Certificate thumbprint", f"`{pin['thumbprint']}`"),
     ]:
         assert f"| {label} | {value} |" in page, f"driver table row {label!r} differs from tools/install_driver.py"
+
+
+def test_org_urls_agree():
+    """The GitHub org is TBC: mkdocs.yml repo_url, docs/_links.md and README.md must agree."""
+    mk = (REPO / "mkdocs.yml").read_text(encoding="utf-8")
+    repo_url = re.search(r"^repo_url:\s*(\S+)", mk, re.M).group(1).rstrip("/")
+    links = (REPO / "docs" / "_links.md").read_text(encoding="utf-8")
+    releases = re.search(r"^\[releases page\]:\s*(\S+)", links, re.M).group(1)
+    assert releases == f"{repo_url}/releases/latest"
+    readme = (REPO / "README.md").read_text(encoding="utf-8")
+    for url in re.findall(r"https://github\.com/[\w.-]+/mm-zwo-asi[\w/.-]*", readme):
+        assert url.startswith(repo_url), f"README URL {url} does not match repo_url {repo_url}"

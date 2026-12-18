@@ -66,24 +66,41 @@ pixi run -e hw mmcore find        # prints that folder
 
 ## 4. Adapter
 
-**From the release zip** (no build tools needed):
+For the release zip, pixi is only needed for `install-driver` (step 2) and
+the check below. Building needs the Visual Studio 2022 Build Tools.
 
-1. Download `mm-zwo-asi-<version>-di75-win-64.zip` from the releases page.
-2. Check that **di75** matches your Micro-Manager: *Help → About* shows the
-   device interface version; pymmcore 12.5.1.75 is interface 75.
-3. Close Micro-Manager. Copy `mmgr_dal_ZWOASI.dll` **and** `ASICamera2.dll`
-   into the Micro-Manager folder (the one with `ImageJ.exe`).
-   Micro-Manager's own `ASICamera2.dll` may already be there; ours is the
-   same SDK version (1.42). Keep only one.
+=== "Release zip"
 
-**Or build it** (needs the Visual Studio 2022 Build Tools, see
-[Building per OS](../dev/building.md)):
+    1. Download [`mm-zwo-asi-<version>-di75-win-64.zip`][releases page] from the [releases page].
+    2. Check that **di75** matches your Micro-Manager: *Help → About* shows
+       the device interface version; pymmcore 12.5.1.75 is interface 75.
+    3. Close Micro-Manager. Unzip, then copy `mmgr_dal_ZWOASI.dll` **and**
+       `ASICamera2.dll` into the Micro-Manager folder (the one with
+       `ImageJ.exe`). Micro-Manager's own `ASICamera2.dll` may already be
+       there; ours is the same SDK version (1.42). Keep only one.
 
-```powershell
-pixi run build-release                    # fetches the pinned ZWO SDK, builds, tests, zips
-pixi run -e hw install-adapter            # copies into the folder `mmcore find` prints
-pixi run -e hw install-adapter --mm "C:\Program Files\Micro-Manager-2.0"
+
+=== "Build from source"
+
+    ```
+    pixi run build-release                       # fetch-sdk + cmake --workflow --preset release-win
+    pixi run -e hw install-adapter --mm "C:\Program Files\Micro-Manager-2.0"
+    ```
+
+    `build-release` downloads the pinned ZWO SDK (hash-checked), builds, runs
+    the tests and writes `build/win-release/adapter/` (the files to
+    install) and `build/win-release/dist/*.zip`. `install-adapter`
+    copies the adapter folder into Micro-Manager. Details:
+    [Building per OS](../dev/building.md).
+
+Check that Micro-Manager can see it (no camera needed):
+
 ```
+pixi run -e test python -c "import sys; from pymmcore_plus import CMMCorePlus; print(CMMCorePlus(mm_path=sys.argv[1]).getAvailableDevices('ZWOASI'))" "C:\Program Files\Micro-Manager-2.0"
+```
+
+It prints `('ZWOASI-Camera',)`. In the Micro-Manager GUI, the Hardware
+Configuration Wizard lists **ZWOASI**.
 
 The official ZWO adapter (`mmgr_dal_ZWO.dll`, device `MM_ASICam`) can stay
 installed: the names do not clash. Do not open the camera from both at once.
