@@ -18,9 +18,11 @@
 #include "ASICamera2.h"
 
 #include <atomic>
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <functional>
+#include <map>
 #include <mutex>
 #include <optional>
 #include <stdexcept>
@@ -85,9 +87,17 @@ Roi align_roi(const Roi& requested, long max_width, long max_height, bool strict
 /// the mapping is its own inverse. `flip` is an ASI_FLIP_STATUS value.
 Roi unflip_roi(const Roi& roi, int flip, long max_width, long max_height);
 
-/// Rule 3 — the ASIGetVideoData wait time for a given exposure.
-/// ZWO recommends 2 * exposure + 500 ms.
-int video_timeout_ms(long exposure_us) noexcept;
+/// Readout time assumed for the first frame after ASIStartVideoCapture,
+/// before any frame period has been measured. The ASI6200MM Pro needs
+/// ~0.75 s for its first full frame (measured 2026-12-18).
+inline constexpr int kFirstFrameReadoutMs = 1000;
+
+/// Rule 3 — the ASIGetVideoData wait time:
+///     2 * exposure_ms + max(500, 2 * readout_ms)
+/// ZWO's rule of thumb (2 * exposure + 500) is too short for the first frame
+/// of a full-frame sensor; readout_ms is kFirstFrameReadoutMs for the first
+/// frame, then the measured frame period minus the exposure.
+int video_timeout_ms(long exposure_us, int readout_ms = kFirstFrameReadoutMs) noexcept;
 
 /// Output pixel formats offered by the core. RAW16_LSB is RAW16 shifted right
 /// so values are 0..2^BitDepth-1; it only exists for sensors with BitDepth < 16
@@ -95,6 +105,8 @@ int video_timeout_ms(long exposure_us) noexcept;
 enum class PixelFormat { RAW8, RAW16, RAW16_LSB, Y8, RGB24 };
 
 const char* to_string(PixelFormat f) noexcept;
+/// True for the RAW16 container formats (RAW16, RAW16_LSB).
+bool is_16bit(PixelFormat f) noexcept;
 ASI_IMG_TYPE sdk_image_type(PixelFormat f) noexcept;
 int bytes_per_pixel(PixelFormat f) noexcept;
 
@@ -116,6 +128,10 @@ struct FrameView {
     int bit_depth = 0;
     PixelFormat format = PixelFormat::RAW16;
     std::uint64_t index = 0;   ///< 0-based count of frames delivered this run
+    /// ASIGetDroppedFrames since start_video (SDK-reported, not guessed from
+    /// arrival times). -1 if the SDK call failed.
+    int sdk_dropped = 0;
+    double elapsed_ms = 0;     ///< since start_video
 };
 
 /// Return false from the callback to stop the stream.
@@ -131,6 +147,26 @@ struct GainOffsetPresets {
     int offset_lowest_rn = 0;
 };
 
+/// Rule 9 — measured model quirks, looked up by CameraInfo.Name.
+struct ModelQuirks {
+    /// Usable binned width per hardware bin (ASI_HARDWARE_BIN = 1): columns
+    /// beyond it carry a fixed artifact. ROIs are limited to
+    /// start_x + width <= this value. ASI6200MM Pro bin 3: columns 3184-3191
+    /// are a ~24600 ADU stripe, so 3176 (2026-12-18).
+    std::map<int, int> hw_bin_max_width;
+};
+ModelQuirks quirks_for(const std::string& camera_name);
+
+/// Options for Camera::warm_up_and_cooler_off().
+struct WarmUpOptions {
+    std::chrono::milliseconds max_total{std::chrono::seconds(180)};  ///< hard bound
+    double step_c = 5.0;                                              ///< target raise per step
+    /// 5 C per 60 s: the profile used with the official adapter on the
+    /// ASI6200 (5 -> 20 C left the sensor at 11.6 C, 2026-12-18).
+    std::chrono::milliseconds step_interval{std::chrono::seconds(60)};
+    int idle_power_percent = 5;  ///< done once the TEC power falls to this
+};
+
 /// Enumerate connected cameras without opening them.
 int camera_count();
 ASI_CAMERA_INFO camera_info(int index);
@@ -143,12 +179,13 @@ inline constexpr int kRecommendedUsbfsMemoryMb = 200;
 
 class Camera {
 public:
-    /// Open and initialise the camera at enumeration `index`. Sets the format
-    /// to full frame, bin 1, RAW16 if the camera supports it (else RAW8).
+    /// Open and initialise the camera at enumeration `index`, then
+    /// apply_safe_defaults() (Rule 10): the SDK keeps the previous session's
+    /// format and controls, so nothing is trusted.
     explicit Camera(int index);
     /// Stops any stream (joins the thread), stops any exposure, closes the
-    /// camera. Deliberately does NOT switch the cooler off: an abrupt stop
-    /// stresses the TEC and can cause condensation. See docs/user/cooling.md.
+    /// camera. NOTE: ASICloseCamera itself switches the TEC off (measured), so
+    /// call warm_up_and_cooler_off() first for a gentle stop.
     ~Camera();
 
     Camera(const Camera&) = delete;
@@ -165,18 +202,42 @@ public:
     const ASI_CONTROL_CAPS* caps(ASI_CONTROL_TYPE type) const noexcept;
     bool has_control(ASI_CONTROL_TYPE type) const noexcept { return caps(type) != nullptr; }
     GainOffsetPresets gain_offset_presets() const;
+    const ModelQuirks& quirks() const noexcept { return quirks_; }
+
+    /// Rule 10 — set every mode-relevant control explicitly: HighSpeedMode 0,
+    /// HardwareBin 0, Flip 0, BandWidth / exposure / gain / offset to the SDK
+    /// DefaultValue (auto off), camera mode NORMAL, RAW16 (else RAW8) full
+    /// frame bin 1. Called by the constructor.
+    void apply_safe_defaults();
+
+    /// Rule 9 — widest binned frame usable at `bin` with the current
+    /// ASI_HARDWARE_BIN setting (quirks().hw_bin_max_width applies).
+    int max_binned_width(int bin) const;
+
+    /// Cooler shutdown: if the cooler is on, raise the target in steps until
+    /// the TEC power falls to idle_power_percent (or max_total passes), then
+    /// switch the cooler off. Returns true if the sensor reached idle power in
+    /// time. Blocks; call from the thread that closes the camera.
+    bool warm_up_and_cooler_off(const WarmUpOptions& options = {},
+                                const std::function<void(double target_c, double temp_c, int power)>& progress = {});
 
     // ---- controls ---------------------------------------------------------
     long get_control(ASI_CONTROL_TYPE type, bool* is_auto = nullptr) const;
     /// Scalar controls (gain, offset, cooler, ...) may change while streaming,
     /// as the SDK supports. Controls that change the readout format
     /// (ASI_HARDWARE_BIN, ASI_HIGH_SPEED_MODE) stop the stream first (Rule 2).
+    /// Rule 8: ASI_HIGH_SPEED_MODE = 1 is refused (UsageError) in a 16-bit
+    /// format. Rule 9: switching ASI_HARDWARE_BIN on narrows the ROI to
+    /// quirks().hw_bin_max_width at the current bin.
     void set_control(ASI_CONTROL_TYPE type, long value, bool is_auto = false);
 
     /// Exposure in microseconds. Changing it recomputes the video wait (Rule 3).
     long exposure_us() const;
     void set_exposure_us(long us);
+    /// The wait the next ASIGetVideoData call will use (Rule 3).
     int current_video_timeout_ms() const noexcept { return video_timeout_ms_.load(); }
+    /// Current readout estimate (kFirstFrameReadoutMs until measured).
+    int readout_estimate_ms() const noexcept { return readout_ms_.load(); }
 
     /// Sensor temperature in degrees C (ASI_TEMPERATURE / 10).
     double temperature_c() const;
@@ -192,6 +253,7 @@ public:
     Roi roi() const;
 
     PixelFormat pixel_format() const noexcept { return format_; }
+    /// Rule 8: switching to a 16-bit format switches HighSpeedMode off first.
     void set_pixel_format(PixelFormat f);
     /// Bit depth of the *output* data in the current pixel format (Rule 4).
     int output_bit_depth() const noexcept;
@@ -229,15 +291,20 @@ public:
 private:
     void stop_video_locked(std::unique_lock<std::mutex>& lock);
     void apply_format_locked(const Roi& roi);
+    long control_locked(ASI_CONTROL_TYPE type) const;
+    long max_width_locked(int bin, bool hardware_bin) const;  // unbinned, for align_roi
     void stream_loop(FrameCallback on_frame, long max_frames, StreamFinishedCallback on_finished);
     void post_process(std::uint8_t* data, std::size_t bytes) const noexcept;
     void check(int code, const char* call) const;
 
     ASI_CAMERA_INFO info_{};
     std::vector<ASI_CONTROL_CAPS> caps_;
+    ModelQuirks quirks_;
     PixelFormat format_ = PixelFormat::RAW16;
     std::atomic<Mode> mode_{Mode::Idle};
-    std::atomic<int> video_timeout_ms_{500};
+    std::atomic<long> exposure_us_{0};
+    std::atomic<int> readout_ms_{kFirstFrameReadoutMs};
+    std::atomic<int> video_timeout_ms_{2 * kFirstFrameReadoutMs};
     std::atomic<bool> stop_requested_{false};
 
     // Guards every SDK call that changes state or mode. The stream thread

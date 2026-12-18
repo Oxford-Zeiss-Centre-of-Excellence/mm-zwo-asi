@@ -8,7 +8,8 @@
 //    no <Windows.h>, no _WINDOWS-only code paths (builds on Linux and macOS).
 //  * Micro-Manager specifics moved to src/mm; this file only talks to the SDK.
 //  * Snap/video state machine, binning-before-ROI alignment, the
-//    2*exposure+500 ms video wait and BitDepth handling are explicit rules
+//    readout-aware video wait, HighSpeedMode/HardwareBin quirks and BitDepth
+//    handling are explicit rules
 //    (docs/dev/camera-rules.md), tested against the fake SDK.
 
 #include "zwo/camera.hpp"
@@ -17,6 +18,7 @@
 #include <chrono>
 #include <climits>
 #include <cstdio>
+#include <cmath>
 #include <fstream>
 #include <sstream>
 
@@ -138,10 +140,11 @@ Roi unflip_roi(const Roi& roi, int flip, long max_width, long max_height) {
     return out;
 }
 
-int video_timeout_ms(long exposure_us) noexcept {
-    // Rule 3: ZWO's recommended wait is 2 * exposure + 500 ms.
+int video_timeout_ms(long exposure_us, int readout_ms) noexcept {
+    // Rule 3: 2 * exposure + max(500, 2 * readout). ZWO's 2 * exposure + 500
+    // timed out on the first frame of every ASI6200 burst (2026-12-18).
     const long long exp_ms = (static_cast<long long>(std::max(0L, exposure_us)) + 999) / 1000;
-    const long long t = 2 * exp_ms + 500;
+    const long long t = 2 * exp_ms + std::max<long long>(500, 2LL * std::max(0, readout_ms));
     return static_cast<int>(std::min<long long>(t, INT_MAX));
 }
 
@@ -215,6 +218,15 @@ std::optional<int> usbfs_memory_mb() {
 // Camera
 // ---------------------------------------------------------------------------
 
+bool is_16bit(PixelFormat f) noexcept { return f == PixelFormat::RAW16 || f == PixelFormat::RAW16_LSB; }
+
+ModelQuirks quirks_for(const std::string& camera_name) {
+    ModelQuirks q;
+    // Measured 2026-12-18 (tests/fixtures/asi6200mm/speed_matrix.json).
+    if (camera_name.find("ASI6200") != std::string::npos) q.hw_bin_max_width = {{3, 3176}};
+    return q;
+}
+
 Camera::Camera(int index) {
     const int n = ASIGetNumOfConnectedCameras();
     if (index < 0 || index >= n)
@@ -230,19 +242,98 @@ Camera::Camera(int index) {
             check(ASIGetControlCaps(info_.CameraID, i, &caps_[static_cast<std::size_t>(i)]),
                   "ASIGetControlCaps");
 
-        const auto formats = supported_formats();
-        format_ = std::find(formats.begin(), formats.end(), PixelFormat::RAW16) != formats.end()
-                      ? PixelFormat::RAW16
-                      : PixelFormat::RAW8;
-        {
-            std::unique_lock<std::mutex> lock(mutex_);
-            apply_format_locked(align_roi(Roi{0, 0, 0, 0, 1}, info_.MaxWidth, info_.MaxHeight));
-        }
-        video_timeout_ms_ = video_timeout_ms(exposure_us());
+        quirks_ = quirks_for(info_.Name);
+        apply_safe_defaults();
     } catch (...) {
         ASICloseCamera(info_.CameraID);
         throw;
     }
+}
+
+void Camera::apply_safe_defaults() {
+    std::unique_lock<std::mutex> lock(mutex_);
+    if (mode_.load() == Mode::Snap) throw UsageError("exposure in progress");
+    stop_video_locked(lock);
+    auto set = [&](ASI_CONTROL_TYPE type, long value) {
+        const ASI_CONTROL_CAPS* c = caps(type);
+        if (c && c->IsWritable) check(ASISetControlValue(info_.CameraID, type, value, ASI_FALSE), c->Name);
+    };
+    auto set_default = [&](ASI_CONTROL_TYPE type) {
+        if (const ASI_CONTROL_CAPS* c = caps(type)) set(type, c->DefaultValue);
+    };
+    // Rule 10: the SDK remembers the previous session (RAW8 + HighSpeedMode
+    // survived close/open on the ASI6200), so set everything explicitly.
+    // Readout-format controls first, then the image format, then the rest.
+    set(ASI_HIGH_SPEED_MODE, 0);
+    set(ASI_HARDWARE_BIN, 0);
+    if (is_trigger_camera()) check(ASISetCameraMode(info_.CameraID, ASI_MODE_NORMAL), "ASISetCameraMode");
+    const auto formats = supported_formats();
+    format_ = std::find(formats.begin(), formats.end(), PixelFormat::RAW16) != formats.end() ? PixelFormat::RAW16
+                                                                                             : PixelFormat::RAW8;
+    apply_format_locked(align_roi(Roi{0, 0, 0, 0, 1}, info_.MaxWidth, info_.MaxHeight));
+    set(ASI_FLIP, ASI_FLIP_NONE);
+    set_default(ASI_BANDWIDTHOVERLOAD);
+    set_default(ASI_GAIN);
+    set_default(ASI_OFFSET);
+    set_default(ASI_EXPOSURE);
+    long exp = 0;
+    ASI_BOOL a = ASI_FALSE;
+    check(ASIGetControlValue(info_.CameraID, ASI_EXPOSURE, &exp, &a), "ASIGetControlValue");
+    exposure_us_ = exp;
+    readout_ms_ = kFirstFrameReadoutMs;
+    video_timeout_ms_ = video_timeout_ms(exp, kFirstFrameReadoutMs);
+}
+
+long Camera::control_locked(ASI_CONTROL_TYPE type) const {
+    if (!caps(type)) return 0;
+    long v = 0;
+    ASI_BOOL a = ASI_FALSE;
+    check(ASIGetControlValue(info_.CameraID, type, &v, &a), "ASIGetControlValue");
+    return v;
+}
+
+long Camera::max_width_locked(int bin, bool hardware_bin) const {
+    // Rule 9: a hardware bin with an edge artifact gets a narrower frame.
+    if (hardware_bin) {
+        auto it = quirks_.hw_bin_max_width.find(bin);
+        if (it != quirks_.hw_bin_max_width.end())
+            return std::min<long>(info_.MaxWidth, static_cast<long>(it->second) * bin);
+    }
+    return info_.MaxWidth;
+}
+
+int Camera::max_binned_width(int bin) const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    return static_cast<int>(max_width_locked(bin, control_locked(ASI_HARDWARE_BIN) != 0) / std::max(1, bin));
+}
+
+bool Camera::warm_up_and_cooler_off(const WarmUpOptions& options,
+                                    const std::function<void(double, double, int)>& progress) {
+    if (!has_control(ASI_COOLER_ON) || get_control(ASI_COOLER_ON) == 0) return true;
+    const auto start = Clock::now();
+    const ASI_CONTROL_CAPS* tc = caps(ASI_TARGET_TEMP);
+    double target = tc ? static_cast<double>(get_control(ASI_TARGET_TEMP)) : 0.0;
+    bool done = false;
+    for (;;) {
+        const double temp = temperature_c();
+        const int power = has_control(ASI_COOLER_POWER_PERC) ? static_cast<int>(get_control(ASI_COOLER_POWER_PERC)) : 0;
+        if (progress) progress(target, temp, power);
+        if (power <= options.idle_power_percent) {
+            done = true;
+            break;
+        }
+        const auto elapsed = Clock::now() - start;
+        if (elapsed >= options.max_total || !tc) break;
+        // Step from wherever the sensor is now, never downwards.
+        target = std::max(target, std::floor(temp)) + options.step_c;
+        target = std::min(target, static_cast<double>(tc->MaxValue));
+        set_control(ASI_TARGET_TEMP, static_cast<long>(std::lround(target)));
+        const auto wait = std::min<Clock::duration>(options.step_interval, options.max_total - elapsed);
+        const auto until = Clock::now() + wait;
+        while (Clock::now() < until) std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    set_control(ASI_COOLER_ON, 0);
+    return done;
 }
 
 Camera::~Camera() {
@@ -252,7 +343,8 @@ Camera::~Camera() {
     } catch (...) {
         // never throw from a destructor
     }
-    // NOTE: the cooler is intentionally left as it is (see header).
+    // NOTE: ASICloseCamera switches the cooler off by itself (see header and
+    // warm_up_and_cooler_off()).
     ASICloseCamera(info_.CameraID);
 }
 
@@ -313,17 +405,30 @@ long Camera::get_control(ASI_CONTROL_TYPE type, bool* is_auto) const {
 void Camera::set_control(ASI_CONTROL_TYPE type, long value, bool is_auto) {
     std::unique_lock<std::mutex> lock(mutex_);
     const bool changes_readout = (type == ASI_HARDWARE_BIN || type == ASI_HIGH_SPEED_MODE);
+    if (type == ASI_HIGH_SPEED_MODE && value != 0 && is_16bit(format_))
+        throw UsageError(std::string("High Speed Mode is RAW8-only: with RAW16 the ") + info_.Name +
+                         " times out or shifts the dark level (Rule 8)");
     if (changes_readout) {
         if (mode_.load() == Mode::Snap) throw UsageError("exposure in progress");
         stop_video_locked(lock);  // Rule 2
     }
     check(ASISetControlValue(info_.CameraID, type, value, is_auto ? ASI_TRUE : ASI_FALSE),
           "ASISetControlValue");
+    if (type == ASI_HARDWARE_BIN && value != 0) {
+        // Rule 9: keep the ROI inside the usable width of this hardware bin.
+        Roi r;
+        ASI_IMG_TYPE t = ASI_IMG_RAW8;
+        check(ASIGetROIFormat(info_.CameraID, &r.width, &r.height, &r.bin, &t), "ASIGetROIFormat");
+        check(ASIGetStartPos(info_.CameraID, &r.x, &r.y), "ASIGetStartPos");
+        const long limit = max_width_locked(r.bin, true) / r.bin;
+        if (r.x + r.width > limit) apply_format_locked(align_roi(r, limit * r.bin, info_.MaxHeight));
+    }
     if (type == ASI_EXPOSURE) {
         long applied = value;
         ASI_BOOL a = ASI_FALSE;
         if (ASIGetControlValue(info_.CameraID, ASI_EXPOSURE, &applied, &a) != ASI_SUCCESS) applied = value;
-        video_timeout_ms_ = video_timeout_ms(applied);  // Rule 3
+        exposure_us_ = applied;
+        video_timeout_ms_ = video_timeout_ms(applied, readout_ms_.load());  // Rule 3
     }
 }
 
@@ -353,7 +458,9 @@ Roi Camera::set_roi(const Roi& requested, bool strict) {
     if (mode_.load() == Mode::Snap) throw UsageError("exposure in progress");
     stop_video_locked(lock);  // Rule 2: never change the format while streaming
     // Rule 1: binning first (it defines the legal range), then align, then apply.
-    Roi aligned = align_roi(requested, info_.MaxWidth, info_.MaxHeight, strict);
+    // Rule 9: a quirky hardware bin narrows the legal range.
+    const long max_w = max_width_locked(requested.bin, control_locked(ASI_HARDWARE_BIN) != 0);
+    Roi aligned = align_roi(requested, max_w, info_.MaxHeight, strict);
     // Some models accept slightly less than MaxWidth/bin at higher binnings
     // (the SDK has no query for the limit). Unless strict, step the size
     // down on ASI_ERROR_INVALID_SIZE; captured fixtures (roi_limits.json)
@@ -393,6 +500,9 @@ void Camera::set_pixel_format(PixelFormat f) {
     std::unique_lock<std::mutex> lock(mutex_);
     if (mode_.load() == Mode::Snap) throw UsageError("exposure in progress");
     stop_video_locked(lock);
+    // Rule 8: RAW16 + HighSpeedMode times out (ASI6200, bin 1/3) — switch it off first.
+    if (is_16bit(f) && control_locked(ASI_HIGH_SPEED_MODE) != 0)
+        check(ASISetControlValue(info_.CameraID, ASI_HIGH_SPEED_MODE, 0, ASI_FALSE), "ASISetControlValue");
     format_ = f;
     apply_format_locked(current);
 }
@@ -524,6 +634,9 @@ void Camera::start_video(FrameCallback on_frame, long max_frames, StreamFinished
     }
     check(ASIStartVideoCapture(info_.CameraID), "ASIStartVideoCapture");
     mode_ = Mode::Video;
+    // Rule 3: the first frame needs the start-up readout allowance.
+    readout_ms_ = kFirstFrameReadoutMs;
+    video_timeout_ms_ = video_timeout_ms(exposure_us_.load(), kFirstFrameReadoutMs);
     stop_requested_ = false;
     // The new thread blocks on mutex_ (in frame_bytes()/roi()) until this
     // function returns, so stream_thread_id_ is set before it can matter.
@@ -540,16 +653,35 @@ void Camera::stream_loop(FrameCallback on_frame, long max_frames, StreamFinished
     int result = ASI_SUCCESS;
     std::uint64_t delivered = 0;
 
+    Clock::time_point last_frame{};
+    const auto started = Clock::now();
+    int dropped_base = 0;
+    if (ASIGetDroppedFrames(info_.CameraID, &dropped_base) != ASI_SUCCESS) dropped_base = 0;
     while (!stop_requested_.load()) {
         if (max_frames > 0 && delivered >= static_cast<std::uint64_t>(max_frames)) break;
         // Rule 3: re-read every iteration so exposure changes take effect.
         const int wait_ms = video_timeout_ms_.load();
         const int rc = ASIGetVideoData(info_.CameraID, buffer.data(), static_cast<long>(buffer.size()), wait_ms);
-        if (rc == ASI_ERROR_TIMEOUT) continue;  // e.g. waiting for an external trigger
+        // A timeout is not an error: the first frame can be late, and in
+        // trigger modes frames only come when triggered. Just wait again.
+        if (rc == ASI_ERROR_TIMEOUT) continue;
         if (rc != ASI_SUCCESS) {
             result = rc;
             break;
         }
+        const auto now = Clock::now();
+        if (delivered > 0) {
+            // Measured readout = frame period - exposure (smoothed).
+            const long long period_ms =
+                std::chrono::duration_cast<std::chrono::milliseconds>(now - last_frame).count();
+            const long long est = std::max<long long>(0, period_ms - exposure_us_.load() / 1000);
+            const int prev = readout_ms_.load();
+            const int next = delivered == 1 ? static_cast<int>(std::min<long long>(est, INT_MAX / 4))
+                                            : static_cast<int>((3LL * prev + std::min<long long>(est, INT_MAX / 4)) / 4);
+            readout_ms_ = next;
+            video_timeout_ms_ = video_timeout_ms(exposure_us_.load(), next);
+        }
+        last_frame = now;
         post_process(buffer.data(), buffer.size());
         FrameView v;
         v.data = buffer.data();
@@ -560,6 +692,9 @@ void Camera::stream_loop(FrameCallback on_frame, long max_frames, StreamFinished
         v.bit_depth = output_bit_depth();
         v.format = format_;
         v.index = delivered;
+        v.elapsed_ms = std::chrono::duration<double, std::milli>(now - started).count();
+        int dropped = 0;
+        v.sdk_dropped = ASIGetDroppedFrames(info_.CameraID, &dropped) == ASI_SUCCESS ? dropped - dropped_base : -1;
         bool keep_going = false;
         try {
             keep_going = on_frame(v);
