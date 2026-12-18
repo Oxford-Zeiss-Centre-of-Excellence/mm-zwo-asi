@@ -20,7 +20,7 @@ Read only as far as you need. Each section ends with where to go next.
 - **Binning and ROI**: software and hardware bin; ROI aligned to the camera's steps and read back ([Properties](docs/user/properties.md)).
 - **Explicit speed modes**: `Hardware Bin`, row ROI, High Speed Mode only with RAW8 ([Camera facts](docs/user/camera-facts.md#speed)).
 - **Per-frame metadata**, including the SDK's dropped-frame count ([pymmcore-plus](docs/user/pymmcore-plus.md#sequences-and-the-circular-buffer)).
-- **Tested without hardware**: a mock SDK replays the real camera's measured behaviour ([Mock hardware/SDK](docs/dev/fake-sdk.md)).
+- **Tested without hardware**: a mock SDK replays the real camera's measured behaviour ([Mock hardware/SDK](docs/dev/mock-sdk.md)).
 - **Pinned, reproducible dependencies**: `pixi.lock`, CMake presets, hash-checked SDK download ([Build system](docs/dev/build-system.md)).
 - **A template for new devices**: which files to copy and in which order ([Template guide](docs/dev/template.md)).
 
@@ -93,7 +93,7 @@ and troubleshooting.
 |---|---|
 | `src/core/` | `zwo::Camera`: portable C++17 wrapper over the ZWO SDK; enforces the camera rules |
 | `src/mm/` | The Micro-Manager adapter `mmgr_dal_ZWOASI` (device `ZWOASI-Camera`) |
-| `src/fake_sdk/` | A mock `ASICamera2` library driven by measured data, so CI needs no camera |
+| `src/mock_sdk/` | A mock `ASICamera2` library driven by measured data, so CI needs no camera |
 | `tests/` | C++ tests (ctest), Python tests through pymmcore-plus, hardware tests, fixtures |
 | `cmake/`, `CMakePresets.json` | Build configuration; presets are the only entry point |
 | `pixi.toml`, `pixi.lock` | Pinned toolchain and tasks |

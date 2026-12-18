@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Copyright (c) 2026, the mm-zwo-asi contributors
 //
-// zwo::Camera against the fake SDK. ctest runs this executable twice:
-//   ZWO_FAKE_MODEL=asi6200mm   (16-bit, cooled, no trigger)
-//   ZWO_FAKE_MODEL=synthetic12 (12-bit, trigger camera)
-// with ZWO_FAKE_TIME_SCALE=0.01 so a "10 s" exposure takes 100 ms.
-// Every test ends by asserting the fake saw zero protocol violations.
+// zwo::Camera against the mock SDK. ctest runs this executable twice:
+//   ZWO_MOCK_MODEL=asi6200mm   (16-bit, cooled, no trigger)
+//   ZWO_MOCK_MODEL=synthetic12 (12-bit, trigger camera)
+// with ZWO_MOCK_TIME_SCALE=0.01 so a "10 s" exposure takes 100 ms.
+// Every test ends by asserting the mock saw zero protocol violations.
 
 #include "mini_test.hpp"
 #include "zwo/camera.hpp"
-#include "zwo_fake.h"
+#include "zwo_mock.h"
 
 #include <atomic>
 #include <chrono>
@@ -26,8 +26,8 @@ using zwo::Roi;
 namespace {
 
 void expect_no_violations(const Camera& cam) {
-    const int n = ZWOFake_ViolationCount(cam.id());
-    if (n != 0) std::printf("  fake SDK violation: %s\n", ZWOFake_LastViolation(cam.id()));
+    const int n = ZWOMock_ViolationCount(cam.id());
+    if (n != 0) std::printf("  mock SDK violation: %s\n", ZWOMock_LastViolation(cam.id()));
     CHECK_EQ(n, 0);
 }
 
@@ -43,7 +43,7 @@ void wait_until(const std::function<bool()>& done, int max_ms) {
 
 }  // namespace
 
-TEST(fake_is_linked) { CHECK_EQ(ZWOFake_IsFake(), 1); }
+TEST(mock_is_linked) { CHECK_EQ(ZWOMock_IsMock(), 1); }
 
 TEST(open_defaults) {
     CHECK(zwo::camera_count() >= 1);
@@ -88,7 +88,7 @@ TEST(rule1_full_frame_after_bin_round_trip) {
     expect_no_violations(cam);
 }
 
-TEST(rule1_fake_rejects_illegal_roi) {
+TEST(rule1_mock_rejects_illegal_roi) {
     Camera cam(0);
     CHECK_EQ(ASISetROIFormat(cam.id(), 100, 50, 1, ASI_IMG_RAW16), ASI_ERROR_INVALID_SIZE);  // 100 % 8
     CHECK_EQ(ASISetROIFormat(cam.id(), 96, 51, 1, ASI_IMG_RAW16), ASI_ERROR_INVALID_SIZE);   // 51 % 2
@@ -106,7 +106,7 @@ TEST(roi_start_is_visible_in_pixels) {
     CHECK_EQ(buf.size(), static_cast<std::size_t>(64 * 8 * 2));
     const long offset = cam.get_control(ASI_OFFSET);
     const int depth = cam.sensor_bit_depth();
-    const unsigned expected = ZWOFake_PatternValue(r.x, r.y, 0, static_cast<int>(offset), depth) << (16 - depth);
+    const unsigned expected = ZWOMock_PatternValue(r.x, r.y, 0, static_cast<int>(offset), depth) << (16 - depth);
     CHECK_EQ(px16(buf, r.width, 0, 0), expected);
     expect_no_violations(cam);
 }
@@ -144,14 +144,14 @@ TEST(rule2_format_change_while_streaming_stops_video_first) {
     expect_no_violations(cam);
 }
 
-TEST(rule2_fake_rejects_mode_mixing) {
+TEST(rule2_mock_rejects_mode_mixing) {
     Camera cam(0);
     cam.set_roi(Roi{0, 0, 64, 32, 1});
     CHECK_EQ(ASIStartVideoCapture(cam.id()), ASI_SUCCESS);
     CHECK_EQ(ASIStartExposure(cam.id(), ASI_FALSE), ASI_ERROR_VIDEO_MODE_ACTIVE);
     CHECK_EQ(ASISetROIFormat(cam.id(), 64, 32, 1, ASI_IMG_RAW16), ASI_ERROR_VIDEO_MODE_ACTIVE);
     CHECK_EQ(ASIStopVideoCapture(cam.id()), ASI_SUCCESS);
-    CHECK(ZWOFake_ViolationCount(cam.id()) >= 2);  // the fake noticed
+    CHECK(ZWOMock_ViolationCount(cam.id()) >= 2);  // the mock noticed
 }
 
 TEST(rule2_max_frames_and_restart) {
@@ -212,7 +212,7 @@ TEST(rule3_long_exposure_video_wait) {
     CHECK_EQ(frames.load(), 3);
     // The first wait carried the start-up allowance; later waits use the
     // measured readout, which never drops below ZWO's +500 floor.
-    const int last = ZWOFake_LastVideoWaitMs(cam.id());
+    const int last = ZWOMock_LastVideoWaitMs(cam.id());
     CHECK(last >= 20500);
     CHECK(last <= 22000);
     cam.set_exposure_us(1000000L);
@@ -220,8 +220,8 @@ TEST(rule3_long_exposure_video_wait) {
     expect_no_violations(cam);
 }
 
-TEST(rule3_fake_times_out_with_a_too_short_wait) {
-    // Shows the fake catches the classic bug (a fixed 1000 ms wait).
+TEST(rule3_mock_times_out_with_a_too_short_wait) {
+    // Shows the mock catches the classic bug (a fixed 1000 ms wait).
     Camera cam(0);
     cam.set_roi(Roi{0, 0, 64, 32, 1});
     cam.set_exposure_us(10000000L);
@@ -245,10 +245,10 @@ TEST(rule3_first_full_frame_needs_readout_allowance) {
     // Measured 2026-12-18 on the ASI6200MM Pro: the first full frame after
     // ASIStartVideoCapture arrives ~0.75 s later even at 1 ms exposure, so
     // ZWO's 2*exposure+500 wait times out. Real time (scale 1) for this test.
-    const char* old = std::getenv("ZWO_FAKE_TIME_SCALE");
+    const char* old = std::getenv("ZWO_MOCK_TIME_SCALE");
     const std::string saved = old ? old : "";
-    set_env("ZWO_FAKE_TIME_SCALE", "1");
-    ZWOFake_Reset();
+    set_env("ZWO_MOCK_TIME_SCALE", "1");
+    ZWOMock_Reset();
     {
         Camera cam(0);
         if (cam.info().MaxHeight >= 4000) {  // the ASI6200 model; skip the small synthetic one
@@ -266,16 +266,16 @@ TEST(rule3_first_full_frame_needs_readout_allowance) {
             CHECK_EQ(ASIStopVideoCapture(cam.id()), ASI_SUCCESS);
         }
     }
-    set_env("ZWO_FAKE_TIME_SCALE", saved.c_str());
-    ZWOFake_Reset();
+    set_env("ZWO_MOCK_TIME_SCALE", saved.c_str());
+    ZWOMock_Reset();
 }
 
 TEST(rule3_streaming_survives_the_first_frame_latency) {
     // Full frame, real time: the core's first wait (2*exp + 2000) must cover it.
-    const char* old = std::getenv("ZWO_FAKE_TIME_SCALE");
+    const char* old = std::getenv("ZWO_MOCK_TIME_SCALE");
     const std::string saved = old ? old : "";
-    set_env("ZWO_FAKE_TIME_SCALE", "1");
-    ZWOFake_Reset();
+    set_env("ZWO_MOCK_TIME_SCALE", "1");
+    ZWOMock_Reset();
     {
         Camera cam(0);
         if (cam.info().MaxHeight >= 4000) {
@@ -289,8 +289,8 @@ TEST(rule3_streaming_survives_the_first_frame_latency) {
             expect_no_violations(cam);
         }
     }
-    set_env("ZWO_FAKE_TIME_SCALE", saved.c_str());
-    ZWOFake_Reset();
+    set_env("ZWO_MOCK_TIME_SCALE", saved.c_str());
+    ZWOMock_Reset();
 }
 
 // ---- Rule 4 -------------------------------------------------------------------
@@ -307,14 +307,14 @@ TEST(rule4_bit_depth_reported_as_is) {
     if (depth == 16) {
         // ASI6200: native 16-bit, nothing to shift, no RAW16_LSB format offered
         for (auto f : cam.supported_formats()) CHECK(f != zwo::PixelFormat::RAW16_LSB);
-        CHECK_EQ(v0, ZWOFake_PatternValue(5, 3, 0, static_cast<int>(offset), 16));
+        CHECK_EQ(v0, ZWOMock_PatternValue(5, 3, 0, static_cast<int>(offset), 16));
     } else {
         // < 16-bit sensor: SDK data is MSB-aligned; RAW16_LSB shifts it down
         CHECK_EQ(v0 & ((1u << (16 - depth)) - 1u), 0u);
         cam.set_pixel_format(zwo::PixelFormat::RAW16_LSB);
         CHECK_EQ(cam.output_bit_depth(), depth);
         const auto& lsb = cam.snap();
-        CHECK_EQ(px16(lsb, 64, 5, 3), ZWOFake_PatternValue(5, 3, 1, static_cast<int>(offset), depth));
+        CHECK_EQ(px16(lsb, 64, 5, 3), ZWOMock_PatternValue(5, 3, 1, static_cast<int>(offset), depth));
         CHECK(px16(lsb, 64, 5, 3) < (1u << depth));
     }
     expect_no_violations(cam);
@@ -352,18 +352,18 @@ TEST(rule5_trigger_only_on_trigger_cameras) {
 // ---- cooling --------------------------------------------------------------------
 
 namespace {
-// Runs a test with another ZWO_FAKE_TIME_SCALE (re-scans the fake cameras).
+// Runs a test with another ZWO_MOCK_TIME_SCALE (re-scans the mock cameras).
 struct ScopedTimeScale {
     std::string saved;
     explicit ScopedTimeScale(const char* scale) {
-        const char* old = std::getenv("ZWO_FAKE_TIME_SCALE");
+        const char* old = std::getenv("ZWO_MOCK_TIME_SCALE");
         saved = old ? old : "";
-        set_env("ZWO_FAKE_TIME_SCALE", scale);
-        ZWOFake_Reset();
+        set_env("ZWO_MOCK_TIME_SCALE", scale);
+        ZWOMock_Reset();
     }
     ~ScopedTimeScale() {
-        set_env("ZWO_FAKE_TIME_SCALE", saved.c_str());
-        ZWOFake_Reset();
+        set_env("ZWO_MOCK_TIME_SCALE", saved.c_str());
+        ZWOMock_Reset();
     }
 };
 bool is_asi6200(const Camera& cam) { return std::string(cam.info().Name).find("ASI6200") != std::string::npos; }
@@ -465,9 +465,9 @@ TEST(rule8_high_speed_refused_in_raw16) {
     expect_no_violations(cam);
 }
 
-TEST(rule8_fake_reproduces_raw16_high_speed_timeout) {
+TEST(rule8_mock_reproduces_raw16_high_speed_timeout) {
     // Measured: RAW16 + HighSpeedMode never delivers at bin 1 and 3 (rc 11);
-    // bin 2/4 work. The fake reproduces it, so Rule 8 is enforceable.
+    // bin 2/4 work. The mock reproduces it, so Rule 8 is enforceable.
     Camera cam(0);
     if (!is_asi6200(cam)) SKIP("ASI6200 quirk");
     const int id = cam.id();
@@ -515,7 +515,7 @@ TEST(rule9_hw_bin3_width_is_limited) {
     expect_no_violations(cam);
 }
 
-TEST(rule9_fake_paints_the_hw_bin3_stripe) {
+TEST(rule9_mock_paints_the_hw_bin3_stripe) {
     // Without the limit the stripe is there (so a regression is caught).
     Camera cam(0);
     if (cam.quirks().hw_bin_max_width.empty()) SKIP("no hardware-bin quirk");
@@ -580,7 +580,7 @@ DarkStats dark_snap(int id, int w, int h, int bin) {
 }
 }  // namespace
 
-TEST(fake_darks_match_measurements) {
+TEST(mock_darks_match_measurements) {
     Camera cam(0);
     if (!is_asi6200(cam)) SKIP("ASI6200 dark model");
     const int id = cam.id();
@@ -609,7 +609,7 @@ TEST(fake_darks_match_measurements) {
     CHECK(sw3.max < 1000);
 }
 
-TEST(fake_frame_rates_match_measurements) {
+TEST(mock_frame_rates_match_measurements) {
     // speed_matrix.json (2026-12-18): readout, not exposure, limits the rate;
     // software binning does not help, hardware binning and fewer rows do.
     Camera cam(0);
@@ -619,7 +619,7 @@ TEST(fake_frame_rates_match_measurements) {
         ASISetControlValue(id, ASI_HARDWARE_BIN, hw, ASI_FALSE);
         ASISetControlValue(id, ASI_HIGH_SPEED_MODE, hs, ASI_FALSE);
         ASISetROIFormat(id, w, h, bin, t);
-        return ZWOFake_ReadoutMs(id);
+        return ZWOMock_ReadoutMs(id);
     };
     auto near = [](double v, double fps) { return std::fabs(v - 1000.0 / fps) < 0.05 * 1000.0 / fps; };
     CHECK(near(readout(9576, 6388, 1, ASI_IMG_RAW16, 0, 0), 3.271));
@@ -650,7 +650,7 @@ TEST(rule10_open_resets_leftover_state) {
         if (cam.has_control(ASI_FLIP)) ASISetControlValue(id, ASI_FLIP, ASI_FLIP_BOTH, ASI_FALSE);
     }
     {
-        // the fake keeps it across close/open, like the real SDK
+        // the mock keeps it across close/open, like the real SDK
         CHECK_EQ(ASIOpenCamera(0), ASI_SUCCESS);
         int w = 0, h = 0, bin = 0;
         ASI_IMG_TYPE t = ASI_IMG_RAW16;

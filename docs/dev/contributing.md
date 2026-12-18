@@ -23,7 +23,7 @@
 
 1. Run `tools/phase0/capture_fixtures.py` with the camera; commit
    `tests/fixtures/<model>/`.
-2. Optional: a built-in model `src/fake_sdk/models/<model>.json` for CI, then
+2. Optional: a built-in model `src/mock_sdk/models/<model>.json` for CI, then
    add it to the `foreach(_model ...)` list in `tests/CMakeLists.txt`.
 3. Model-specific limits go into `quirks_for()` in `src/core/camera.cpp`
    (example: ASI6200 hardware bin 3 width).

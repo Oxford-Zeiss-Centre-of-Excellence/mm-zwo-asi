@@ -13,7 +13,7 @@ project(mm_zwo_asi
     LANGUAGES CXX)
 
 option(ZWO_BUILD_MM_ADAPTER "Build the Micro-Manager adapter (mmgr_dal_ZWOASI)" ON)
-option(ZWO_USE_FAKE_SDK "Build and link the fake ASICamera2 library instead of ZWO's SDK" OFF)
+option(ZWO_USE_MOCK_SDK "Build and link the mock ASICamera2 library instead of ZWO's SDK" OFF)
 option(ZWO_BUILD_TESTS "Build the C++ tests (ctest)" ${PROJECT_IS_TOP_LEVEL})
 
 set(CMAKE_CXX_STANDARD 17)
@@ -25,16 +25,16 @@ include(ZwoPlatform)       # ZWO_PLATFORM = win-64 | linux-64 | osx-arm64
 include(FetchContent)
 
 # Everything a user copies into Micro-Manager lands in one folder:
-# the adapter, the (real or fake) ASICamera2 runtime and build_info.json.
+# the adapter, the (real or mock) ASICamera2 runtime and build_info.json.
 set(ZWO_ADAPTER_OUTPUT_DIR "${PROJECT_BINARY_DIR}/adapter")
 file(MAKE_DIRECTORY "${ZWO_ADAPTER_OUTPUT_DIR}")
 
 find_package(Threads REQUIRED)
 
-# --- the ASICamera2 library: real (downloaded, pinned) or fake ---------------
-if(ZWO_USE_FAKE_SDK)
-    include(Dependencies)  # nlohmann_json (fake SDK only)
-    add_subdirectory(src/fake_sdk)
+# --- the ASICamera2 library: real (downloaded, pinned) or mock ---------------
+if(ZWO_USE_MOCK_SDK)
+    include(Dependencies)  # nlohmann_json (mock SDK only)
+    add_subdirectory(src/mock_sdk)
 else()
     include(ZwoSdk)
 endif()
@@ -55,5 +55,5 @@ if(ZWO_BUILD_MM_ADAPTER)
     include(Packaging)
 endif()
 
-message(STATUS "mm-zwo-asi ${PROJECT_VERSION}: platform=${ZWO_PLATFORM} fake_sdk=${ZWO_USE_FAKE_SDK} "
+message(STATUS "mm-zwo-asi ${PROJECT_VERSION}: platform=${ZWO_PLATFORM} mock_sdk=${ZWO_USE_MOCK_SDK} "
                "adapter=${ZWO_BUILD_MM_ADAPTER} tests=${ZWO_BUILD_TESTS}")

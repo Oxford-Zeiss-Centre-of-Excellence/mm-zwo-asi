@@ -4,10 +4,10 @@ Each sub-folder holds what one real ZWO ASI camera model reported through the
 ASI SDK. The files are a **contract** between two pieces of code:
 
 - **writer:** `tools/phase0/capture_fixtures.py` (ctypes on `ASICamera2`, not through Micro-Manager)
-- **reader:** the fake SDK (`src/fake_sdk`), which plays these values back so
+- **reader:** the mock SDK (`src/mock_sdk`), which plays these values back so
   CI can test the adapter without hardware
 
-If you change a file layout here, change the writer, the fake SDK and this
+If you change a file layout here, change the writer, the mock SDK and this
 page in the same commit, and bump `schema_version` in `capture_meta.json`.
 
 ```
@@ -25,7 +25,7 @@ tests/fixtures/
     capture_meta.json
     speed_matrix.json       (tools/phase0/speed_matrix.py, optional)
     hwbin_quirks.json       (hand-written from real frames, optional)
-    fake_extra.json         (fake-SDK-only parameters, optional)
+    mock_extra.json         (mock-SDK-only parameters, optional)
     darks/                  (missing if captured with --no-darks)
       summary.json
       <preset>_bin<b>.npy
@@ -80,7 +80,7 @@ A list with one object per `ASIGetControlCaps` index, in SDK order:
 
 `current_value` and `current_auto` come from `ASIGetControlValue` right after
 `ASIOpenCamera` + `ASIInitCamera`, before the tool changes anything. They are
-the power-on defaults the fake should start with. If the read failed, both are
+the power-on defaults the mock should start with. If the read failed, both are
 `null` and there is an extra key, `read_error`, with the error name.
 
 ## `gain_offset.json`
@@ -128,7 +128,7 @@ It is captured only when `IsTriggerCam == 1`. Otherwise the list is `[]`.
   `probe` list shows how the SDK really behaves:
   - `rc` is the raw `ASI_ERROR_CODE`.
   - `readback` is the ROI the SDK reports after the call. On failure this is
-    usually the ROI from before, so the fake has to keep the old ROI when a
+    usually the ROI from before, so the mock has to keep the old ROI when a
     call fails.
   - The probes cover: width not a multiple of 8 (at bin 1 and bin 4), odd
     height, width or height over the limit, the smallest ROI (8×2), an
@@ -159,7 +159,7 @@ It is captured only when `IsTriggerCam == 1`. Otherwise the list is `[]`.
   with a wait of `2*exposure_ms + 500` ms (ZWO's recommendation), then
   `ASIStopVideoCapture` in a `finally`.
 - `sdk_dropped_frames` is the change in `ASIGetDroppedFrames` over the burst.
-- The fake can use these numbers to pace frames realistically. Tests should
+- The mock can use these numbers to pace frames realistically. Tests should
   not depend on them exactly, because the speed depends on the host's USB.
 
 ## `presets.json`
@@ -209,7 +209,7 @@ combination of HardwareBin (`hw`), HighSpeedMode (`hs`), bin, pixel type
               "dark_mean": 102.6, "dark_max": 225, "sdk_dropped": 0, "stop_rc": 0}]}
 ```
 
-The fake SDK uses it for:
+The mock SDK uses it for:
 
 - frame period and first-frame latency per `(hw, hs, bin, bytes/pixel)`;
 - RAW16 + HighSpeedMode bins that never deliver (`frames_ok == 0`,
@@ -221,7 +221,7 @@ not used for the level shift.
 
 ## `hwbin_quirks.json`
 
-Measured on real frames, written by hand. The fake SDK reads
+Measured on real frames, written by hand. The mock SDK reads
 `hardware_bin_3.full_width` (stripe in the last 8 binned columns, the one
 before raised) and `edge_roi_check.requested_start_x` /
 `readback_start_x` (the SDK's start-x adjustment). The core has the same
@@ -235,10 +235,10 @@ limit in `zwo::quirks_for()` (Rule 9).
  "hardware_vs_software_bin_dark": {"hw_bin2": {"median": 112, "std": 7.36}, "sw_bin3": {"median": 202, "std": 1.61}}}
 ```
 
-## `fake_extra.json` (optional)
+## `mock_extra.json` (optional)
 
-Parameters only the fake SDK needs, in the same form as the built-in model
-`src/fake_sdk/models/asi6200mm.json`: `cooler` (`ambient_c`, `max_delta_c`,
+Parameters only the mock SDK needs, in the same form as the built-in model
+`src/mock_sdk/models/asi6200mm.json`: `cooler` (`ambient_c`, `max_delta_c`,
 `tau_s`), `darks` (`offset_adu_per_step`, `low_tail`) and `quirks`
 (`hsm_raw16_timeout_bins`, `hw_bin_stripes`, `hw_bin_dark`).
 
@@ -266,7 +266,7 @@ change of gain, offset or bin.
   such as the ASI6200 uses the low bits (about 15/16 of pixels non-zero).
   A 12- or 14-bit camera whose data is left-shifted into the MSBs would give
   about 0, which is the sign that a shift is happening.
-- The fake SDK should build its dark frames as noise from `mean` and `std`
+- The mock SDK should build its dark frames as noise from `mean` and `std`
   and only fall back to the `.npy` files when they are present. The bin-1 and
   bin-2 `.npy` files are git-ignored because of their size (122 MB and 30 MB),
   so CI will not have them.

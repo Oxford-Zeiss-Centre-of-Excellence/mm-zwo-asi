@@ -13,7 +13,7 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
         set(ZWO_PLATFORM "linux-64")
     else()
         # linux-aarch64 (Raspberry Pi etc.) is reserved for a later phase,
-        # see docs/dev/roadmap.md. The fake SDK build works there anyway.
+        # see docs/dev/roadmap.md. The mock SDK build works there anyway.
         set(ZWO_PLATFORM "linux-${CMAKE_SYSTEM_PROCESSOR}")
     endif()
 else()

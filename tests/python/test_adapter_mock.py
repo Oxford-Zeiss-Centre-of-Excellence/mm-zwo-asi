@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: BSD-3-Clause
 # Copyright (c) 2026, the mm-zwo-asi contributors
-"""The ZWOASI adapter inside pymmcore-plus, against the fake SDK.
+"""The ZWOASI adapter inside pymmcore-plus, against the mock SDK.
 
-Every test that loads the camera also checks (in conftest) that the fake SDK
+Every test that loads the camera also checks (in conftest) that the mock SDK
 saw no protocol violations, i.e. the adapter obeyed the camera rules.
 """
 
@@ -20,7 +20,7 @@ import pytest
 from conftest import DEVICE_LABEL as CAM
 
 REPO = Path(__file__).resolve().parents[2]
-W, H = 9576, 6388  # ASI6200MM Pro (built-in fake model, probed values)
+W, H = 9576, 6388  # ASI6200MM Pro (built-in mock model, probed values)
 
 
 def wait_for(predicate, timeout_s: float = 10.0) -> None:
@@ -56,7 +56,7 @@ def test_adapter_file_name_matches_plugin_manager(adapter_dir, build_info):
     assert (adapter_dir / expected[OS]).is_file()
 
 
-def test_module_lists_only_our_device(adapter_dir, fake, fake_env):
+def test_module_lists_only_our_device(adapter_dir, mock, mock_env):
     from conftest import _make_core
 
     core = _make_core(adapter_dir)
@@ -135,7 +135,7 @@ def test_roi_aligned_and_visible_in_pixels(core):
     core.snapImage()
     img = core.getImage().astype(np.int64)
     assert img.shape == (50, 96)
-    # fake pattern: offset*16 + sx + 7*sy + 13*frame
+    # mock pattern: offset*16 + sx + 7*sy + 13*frame
     assert img[0, 1] - img[0, 0] == 1
     assert img[1, 0] - img[0, 0] == 7
     offset = int(core.getProperty(CAM, "Offset"))
@@ -182,14 +182,14 @@ def test_continuous_then_snap(core):
     assert core.getImage().shape == (128, 256)
 
 
-def test_long_exposure_live_does_not_time_out(core, fake):
+def test_long_exposure_live_does_not_time_out(core, mock):
     core.setROI(0, 0, 64, 32)
-    core.setExposure(10_000)  # "10 s"; 100 ms with ZWO_FAKE_TIME_SCALE=0.01
+    core.setExposure(10_000)  # "10 s"; 100 ms with ZWO_MOCK_TIME_SCALE=0.01
     core.startContinuousSequenceAcquisition(0)
     wait_for(lambda: core.getRemainingImageCount() >= 2, timeout_s=10)
     core.stopSequenceAcquisition()
     # Rule 3: 2*exp + max(500, 2*readout); first frame assumes 1000 ms readout
-    assert 2 * 10_000 + 500 <= fake.ZWOFake_LastVideoWaitMs(0) <= 2 * 10_000 + 2000
+    assert 2 * 10_000 + 500 <= mock.ZWOMock_LastVideoWaitMs(0) <= 2 * 10_000 + 2000
 
 
 def test_full_frame_sequence_needs_big_circular_buffer(core):
@@ -217,8 +217,8 @@ def test_cooler_drifts(core):
 # --------------------------------------------------------------------------- #
 
 
-def test_12bit_model(load_camera, fake_env):
-    fake_env.setenv("ZWO_FAKE_MODEL", "synthetic12")
+def test_12bit_model(load_camera, mock_env):
+    mock_env.setenv("ZWO_MOCK_MODEL", "synthetic12")
     core = load_camera()
     assert core.getProperty(CAM, "BitDepth") == "12"
     assert "RAW12" in core.getAllowedPropertyValues(CAM, "PixelType")
@@ -238,11 +238,11 @@ def test_12bit_model(load_camera, fake_env):
     core.setProperty(CAM, "TriggerMode", "internal")
 
 
-def test_no_camera(adapter_dir, fake, fake_env):
+def test_no_camera(adapter_dir, mock, mock_env):
     from conftest import _make_core
 
-    fake_env.setenv("ZWO_FAKE_NUM_CAMERAS", "0")
-    assert fake.ZWOFake_Reset() == 0
+    mock_env.setenv("ZWO_MOCK_NUM_CAMERAS", "0")
+    assert mock.ZWOMock_Reset() == 0
     core = _make_core(adapter_dir)
     core.loadDevice(CAM, "ZWOASI", "ZWOASI-Camera")
     with pytest.raises(RuntimeError):
@@ -270,8 +270,8 @@ def _fixture_sets():
 
 @pytest.mark.parametrize("fixture_dir", _fixture_sets() or [pytest.param(None, marks=pytest.mark.skip(
     reason="no captured fixtures yet (run `pixi run -e hw capture-fixtures` with the camera)"))])
-def test_captured_fixture_loads(load_camera, fake_env, fixture_dir):
-    fake_env.setenv("ZWO_FAKE_FIXTURE", str(fixture_dir))
+def test_captured_fixture_loads(load_camera, mock_env, fixture_dir):
+    mock_env.setenv("ZWO_MOCK_FIXTURE", str(fixture_dir))
     core = load_camera()
     info = json.loads((fixture_dir / "camera_info.json").read_text(encoding="utf-8"))
     assert core.getProperty(CAM, "CameraName") == info["Name"]
@@ -337,7 +337,7 @@ def test_hardware_bin3_width_limited(core):
     core.setProperty(CAM, "Hardware Bin", "off")
 
 
-def test_reopen_ignores_leftover_camera_state(load_camera, fake_env):
+def test_reopen_ignores_leftover_camera_state(load_camera, mock_env):
     # Rule 10: the SDK keeps the previous session's format/controls
     core = load_camera()
     core.setProperty(CAM, "PixelType", "RAW8")

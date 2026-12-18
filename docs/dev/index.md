@@ -24,7 +24,7 @@
 
 - [Build system](build-system.md): presets, the pinned dependency chain, how to bump each pin.
 - [Building per OS](building.md): Windows, Linux, macOS.
-- [Mock hardware/SDK](fake-sdk.md): the mock SDK and the fixtures it replays.
+- [Mock hardware/SDK](mock-sdk.md): the mock SDK and the fixtures it replays.
 - [Testing levels](testing.md): pure, mock, pymmcore-plus, hardware.
 - [CI and releasing](ci-release.md).
 - [Versioning and the device interface](versioning.md).

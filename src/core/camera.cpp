@@ -10,7 +10,7 @@
 //  * Snap/video state machine, binning-before-ROI alignment, the
 //    readout-aware video wait, HighSpeedMode/HardwareBin quirks and BitDepth
 //    handling are explicit rules
-//    (docs/dev/camera-rules.md), tested against the fake SDK.
+//    (docs/dev/camera-rules.md), tested against the mock SDK.
 
 #include "zwo/camera.hpp"
 
@@ -475,7 +475,7 @@ Roi Camera::set_roi(const Roi& requested, bool strict) {
     // Some models accept slightly less than MaxWidth/bin at higher binnings
     // (the SDK has no query for the limit). Unless strict, step the size
     // down on ASI_ERROR_INVALID_SIZE; captured fixtures (roi_limits.json)
-    // record the real limits for the fake SDK.
+    // record the real limits for the mock SDK.
     for (int attempt = 0;; ++attempt) {
         try {
             apply_format_locked(aligned);

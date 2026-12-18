@@ -6,13 +6,13 @@ USB3, lens cap on) with `pixi run -e hw capture-fixtures` and
 block of `presets.json` were added by hand from real frames.
 
 The schema is in [`../README.md`](../README.md). The bin-1 and bin-2 `.npy`
-darks are git-ignored because of their size; the fake SDK only needs
+darks are git-ignored because of their size; the mock SDK only needs
 `darks/summary.json`.
 
-Run the fake SDK against these files with:
+Run the mock SDK against these files with:
 
 ```
-ZWO_FAKE_FIXTURE=tests/fixtures/asi6200mm pixi run -e test pytest tests/python
+ZWO_MOCK_FIXTURE=tests/fixtures/asi6200mm pixi run -e test pytest tests/python
 ```
 
 Key measurements (details in `docs/user/camera-facts.md`):

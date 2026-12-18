@@ -1,22 +1,22 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Copyright (c) 2026, the mm-zwo-asi contributors
 //
-// A fake ASICamera2 library: the same C API as ZWO's SDK (ASICamera2.h),
+// A mock ASICamera2 library: the same C API as ZWO's SDK (ASICamera2.h),
 // synthetic frames, a simulated TEC, and *strict* enforcement of the SDK rules
 // the real camera relies on (docs/dev/camera-rules.md). Wherever the real SDK
-// would hang, corrupt data or silently misbehave, the fake returns an error
-// AND records a protocol violation (ZWOFake_ViolationCount) so tests fail.
+// would hang, corrupt data or silently misbehave, the mock returns an error
+// AND records a protocol violation (ZWOMock_ViolationCount) so tests fail.
 //
 // Camera description comes from JSON in the fixture schema
-// (docs/dev/fake-sdk-and-fixtures.md):
-//   ZWO_FAKE_FIXTURE=<dir>   captured fixture (camera_info.json, controls.json, ...)
-//   ZWO_FAKE_MODEL=<name>    built-in synthetic model: asi6200mm (default), synthetic12
-//   ZWO_FAKE_NUM_CAMERAS=<n> how many identical cameras to pretend (default 1, 0 allowed)
-//   ZWO_FAKE_TIME_SCALE=<f>  multiply all simulated durations (default 1.0)
+// (docs/dev/mock-sdk-and-fixtures.md):
+//   ZWO_MOCK_FIXTURE=<dir>   captured fixture (camera_info.json, controls.json, ...)
+//   ZWO_MOCK_MODEL=<name>    built-in synthetic model: asi6200mm (default), synthetic12
+//   ZWO_MOCK_NUM_CAMERAS=<n> how many identical cameras to pretend (default 1, 0 allowed)
+//   ZWO_MOCK_TIME_SCALE=<f>  multiply all simulated durations (default 1.0)
 
 #include "ASICamera2.h"
-#include "zwo_fake.h"
-#include "fake_models.hpp"  // generated: built-in model JSON strings
+#include "zwo_mock.h"
+#include "mock_models.hpp"  // generated: built-in model JSON strings
 
 #include <nlohmann/json.hpp>
 
@@ -63,7 +63,7 @@ struct Model {
     std::map<int, std::pair<int, int>> roi_limits;  // bin -> (max_w, max_h)
     int width_multiple = 8;
     int height_multiple = 2;
-    std::string sdk_version = "1.42 (fake)";
+    std::string sdk_version = "1.42 (mock)";
     std::string serial = "0000000000000000";
     struct DarkStat {
         int bin, gain, offset;
@@ -138,7 +138,7 @@ Model parse_model(const json& camera_info, const json& controls, const json& gai
                   const json& modes, const json& roi_limits) {
     Model m;
     ASI_CAMERA_INFO& i = m.info;
-    copy_str(i.Name, sizeof(i.Name), jget<std::string>(camera_info, "Name", "ZWO fake camera"));
+    copy_str(i.Name, sizeof(i.Name), jget<std::string>(camera_info, "Name", "ZWO mock camera"));
     i.MaxHeight = jget<long>(camera_info, "MaxHeight", 1080);
     i.MaxWidth = jget<long>(camera_info, "MaxWidth", 1920);
     i.IsColorCam = jbool(camera_info, "IsColorCam");
@@ -313,7 +313,7 @@ void parse_quirks(Model& m, const json& q) {
 json read_json_file(const std::string& path, bool required) {
     std::ifstream f(path);
     if (!f) {
-        if (required) throw std::runtime_error("fake ASI SDK: cannot read " + path);
+        if (required) throw std::runtime_error("mock ASI SDK: cannot read " + path);
         return json::object();
     }
     return json::parse(f);
@@ -353,8 +353,8 @@ Model load_fixture(const std::string& dir) {
             m.hw_start_x_adjust[3] = jget<int>(e, "readback_start_x", 0) - jget<int>(e, "requested_start_x", 0);
         }
     }
-    // optional fake-only extras (cooler, low-tail) next to the captured files
-    const json extra = read_json_file(dir + "/fake_extra.json", false);
+    // optional mock-only extras (cooler, low-tail) next to the captured files
+    const json extra = read_json_file(dir + "/mock_extra.json", false);
     if (extra.is_object()) {
         parse_cooler(m, extra.value("cooler", json::object()));
         parse_dark_model(m, extra.value("darks", json::object()));
@@ -364,12 +364,12 @@ Model load_fixture(const std::string& dir) {
 }
 
 Model load_model() {
-    const char* fixture = std::getenv("ZWO_FAKE_FIXTURE");
+    const char* fixture = std::getenv("ZWO_MOCK_FIXTURE");
     if (fixture && *fixture) return load_fixture(fixture);
-    const char* name = std::getenv("ZWO_FAKE_MODEL");
+    const char* name = std::getenv("ZWO_MOCK_MODEL");
     const std::string model = (name && *name) ? name : "asi6200mm";
-    const char* text = zwo_fake_models::find(model);
-    if (!text) throw std::runtime_error("fake ASI SDK: unknown ZWO_FAKE_MODEL '" + model + "'");
+    const char* text = zwo_mock_models::find(model);
+    if (!text) throw std::runtime_error("mock ASI SDK: unknown ZWO_MOCK_MODEL '" + model + "'");
     const json j = json::parse(text);
     Model m = parse_model(j.at("camera_info"), j.at("controls"), j.value("gain_offset", json::object()),
                           j.value("modes", json::object()), j.value("roi_limits", json::object()));
@@ -397,7 +397,7 @@ double env_double(const char* key, double fallback) {
 
 enum class State { Idle, Exposing, Video };
 
-struct FakeCamera {
+struct MockCamera {
     Model model;
     double time_scale = 1.0;
 
@@ -666,14 +666,14 @@ struct FakeCamera {
 // ---------------------------------------------------------------------------
 
 std::mutex g_mutex;
-std::vector<std::unique_ptr<FakeCamera>> g_cameras;
+std::vector<std::unique_ptr<MockCamera>> g_cameras;
 bool g_loaded = false;
 std::string g_env_key;  // environment the cameras were created from
 std::string g_load_error;
 
 std::string env_key() {
     std::string k;
-    for (const char* name : {"ZWO_FAKE_FIXTURE", "ZWO_FAKE_MODEL", "ZWO_FAKE_NUM_CAMERAS", "ZWO_FAKE_TIME_SCALE"}) {
+    for (const char* name : {"ZWO_MOCK_FIXTURE", "ZWO_MOCK_MODEL", "ZWO_MOCK_NUM_CAMERAS", "ZWO_MOCK_TIME_SCALE"}) {
         const char* v = std::getenv(name);
         k += name;
         k += '=';
@@ -682,7 +682,7 @@ std::string env_key() {
     }
     return k;
 }
-char g_version[64] = "1.42 (fake)";
+char g_version[64] = "1.42 (mock)";
 
 bool any_open() {
     for (const auto& c : g_cameras)
@@ -696,19 +696,19 @@ void ensure_loaded() {
     g_load_error.clear();
     g_loaded = true;
     g_env_key = env_key();
-    int n = static_cast<int>(env_double("ZWO_FAKE_NUM_CAMERAS", 1));
+    int n = static_cast<int>(env_double("ZWO_MOCK_NUM_CAMERAS", 1));
     n = std::clamp(n, 0, 8);
     try {
         const Model m = load_model();
         std::strncpy(g_version, m.sdk_version.c_str(), sizeof(g_version) - 1);
         for (int k = 0; k < n; ++k) {
-            auto cam = std::make_unique<FakeCamera>();
+            auto cam = std::make_unique<MockCamera>();
             cam->model = m;
             cam->model.info.CameraID = k;
-            cam->time_scale = std::max(1e-4, env_double("ZWO_FAKE_TIME_SCALE", 1.0));
+            cam->time_scale = std::max(1e-4, env_double("ZWO_MOCK_TIME_SCALE", 1.0));
             if (ControlState* t = cam->control(ASI_TEMPERATURE)) cam->ambient_c = t->value / 10.0;
             if (!std::isnan(m.cooler_ambient_c)) cam->ambient_c = m.cooler_ambient_c;
-            cam->ambient_c = env_double("ZWO_FAKE_AMBIENT_C", cam->ambient_c);
+            cam->ambient_c = env_double("ZWO_MOCK_AMBIENT_C", cam->ambient_c);
             cam->temperature_c = cam->ambient_c;
             cam->reset_format();
             g_cameras.push_back(std::move(cam));
@@ -716,11 +716,11 @@ void ensure_loaded() {
     } catch (const std::exception& e) {
         g_load_error = e.what();
         g_cameras.clear();
-        std::fprintf(stderr, "fake ASI SDK: %s -> no cameras\n", e.what());
+        std::fprintf(stderr, "mock ASI SDK: %s -> no cameras\n", e.what());
     }
 }
 
-FakeCamera* find(int id) {
+MockCamera* find(int id) {
     std::lock_guard<std::mutex> lock(g_mutex);
     ensure_loaded();
     if (id < 0 || id >= static_cast<int>(g_cameras.size())) return nullptr;
@@ -728,8 +728,8 @@ FakeCamera* find(int id) {
 }
 
 // Common prologue: camera exists and is open.
-#define FAKE_CAMERA_OR_RETURN(id, cam)                       \
-    FakeCamera* cam = find(id);                              \
+#define MOCK_CAMERA_OR_RETURN(id, cam)                       \
+    MockCamera* cam = find(id);                              \
     if (!cam) return ASI_ERROR_INVALID_ID;                   \
     std::unique_lock<std::mutex> lock_(cam->mutex);          \
     if (!cam->open) return ASI_ERROR_CAMERA_CLOSED;
@@ -764,21 +764,21 @@ ASI_BOOL ASICameraCheck(int iVID, int iPID) {
 
 ASI_ERROR_CODE ASIGetCameraProperty(ASI_CAMERA_INFO* pASICameraInfo, int iCameraIndex) {
     if (!pASICameraInfo) return ASI_ERROR_GENERAL_ERROR;
-    FakeCamera* cam = find(iCameraIndex);
+    MockCamera* cam = find(iCameraIndex);
     if (!cam) return ASI_ERROR_INVALID_INDEX;
     *pASICameraInfo = cam->model.info;
     return ASI_SUCCESS;
 }
 
 ASI_ERROR_CODE ASIGetCameraPropertyByID(int iCameraID, ASI_CAMERA_INFO* pASICameraInfo) {
-    FAKE_CAMERA_OR_RETURN(iCameraID, cam);
+    MOCK_CAMERA_OR_RETURN(iCameraID, cam);
     if (!pASICameraInfo) return ASI_ERROR_GENERAL_ERROR;
     *pASICameraInfo = cam->model.info;
     return ASI_SUCCESS;
 }
 
 ASI_ERROR_CODE ASIOpenCamera(int iCameraID) {
-    FakeCamera* cam = find(iCameraID);
+    MockCamera* cam = find(iCameraID);
     if (!cam) return ASI_ERROR_INVALID_ID;
     std::lock_guard<std::mutex> lock(cam->mutex);
     if (!cam->open) {
@@ -793,7 +793,7 @@ ASI_ERROR_CODE ASIOpenCamera(int iCameraID) {
 }
 
 ASI_ERROR_CODE ASIInitCamera(int iCameraID) {
-    FAKE_CAMERA_OR_RETURN(iCameraID, cam);
+    MOCK_CAMERA_OR_RETURN(iCameraID, cam);
     if (cam->state != State::Idle) {
         cam->violate("ASIInitCamera while capturing");
         return ASI_ERROR_INVALID_SEQUENCE;
@@ -806,7 +806,7 @@ ASI_ERROR_CODE ASIInitCamera(int iCameraID) {
 }
 
 ASI_ERROR_CODE ASICloseCamera(int iCameraID) {
-    FakeCamera* cam = find(iCameraID);
+    MockCamera* cam = find(iCameraID);
     if (!cam) return ASI_ERROR_INVALID_ID;
     std::lock_guard<std::mutex> lock(cam->mutex);
     if (cam->reads_in_flight.load() > 0) cam->violate("ASICloseCamera while ASIGetVideoData is pending");
@@ -823,14 +823,14 @@ ASI_ERROR_CODE ASICloseCamera(int iCameraID) {
 }
 
 ASI_ERROR_CODE ASIGetNumOfControls(int iCameraID, int* piNumberOfControls) {
-    FAKE_CAMERA_OR_RETURN(iCameraID, cam);
+    MOCK_CAMERA_OR_RETURN(iCameraID, cam);
     if (!piNumberOfControls) return ASI_ERROR_GENERAL_ERROR;
     *piNumberOfControls = static_cast<int>(cam->model.controls.size());
     return ASI_SUCCESS;
 }
 
 ASI_ERROR_CODE ASIGetControlCaps(int iCameraID, int iControlIndex, ASI_CONTROL_CAPS* pControlCaps) {
-    FAKE_CAMERA_OR_RETURN(iCameraID, cam);
+    MOCK_CAMERA_OR_RETURN(iCameraID, cam);
     if (!pControlCaps) return ASI_ERROR_GENERAL_ERROR;
     if (iControlIndex < 0 || iControlIndex >= static_cast<int>(cam->model.controls.size()))
         return ASI_ERROR_INVALID_CONTROL_TYPE;
@@ -839,7 +839,7 @@ ASI_ERROR_CODE ASIGetControlCaps(int iCameraID, int iControlIndex, ASI_CONTROL_C
 }
 
 ASI_ERROR_CODE ASIGetControlValue(int iCameraID, ASI_CONTROL_TYPE ControlType, long* plValue, ASI_BOOL* pbAuto) {
-    FAKE_CAMERA_OR_RETURN(iCameraID, cam);
+    MOCK_CAMERA_OR_RETURN(iCameraID, cam);
     if (ControlType == ASI_TEMPERATURE || ControlType == ASI_COOLER_POWER_PERC) cam->update_temperature();
     ControlState* c = cam->control(ControlType);
     if (!c) return ASI_ERROR_INVALID_CONTROL_TYPE;
@@ -849,7 +849,7 @@ ASI_ERROR_CODE ASIGetControlValue(int iCameraID, ASI_CONTROL_TYPE ControlType, l
 }
 
 ASI_ERROR_CODE ASISetControlValue(int iCameraID, ASI_CONTROL_TYPE ControlType, long lValue, ASI_BOOL bAuto) {
-    FAKE_CAMERA_OR_RETURN(iCameraID, cam);
+    MOCK_CAMERA_OR_RETURN(iCameraID, cam);
     ControlState* c = cam->control(ControlType);
     if (!c) return ASI_ERROR_INVALID_CONTROL_TYPE;
     if (!c->caps.IsWritable) return ASI_ERROR_GENERAL_ERROR;
@@ -865,7 +865,7 @@ ASI_ERROR_CODE ASISetControlValue(int iCameraID, ASI_CONTROL_TYPE ControlType, l
 }
 
 ASI_ERROR_CODE ASISetROIFormat(int iCameraID, int iWidth, int iHeight, int iBin, ASI_IMG_TYPE Img_type) {
-    FAKE_CAMERA_OR_RETURN(iCameraID, cam);
+    MOCK_CAMERA_OR_RETURN(iCameraID, cam);
     if (cam->state == State::Video) {
         cam->violate("ASISetROIFormat while video capture is running");
         return ASI_ERROR_VIDEO_MODE_ACTIVE;
@@ -891,7 +891,7 @@ ASI_ERROR_CODE ASISetROIFormat(int iCameraID, int iWidth, int iHeight, int iBin,
 }
 
 ASI_ERROR_CODE ASIGetROIFormat(int iCameraID, int* piWidth, int* piHeight, int* piBin, ASI_IMG_TYPE* pImg_type) {
-    FAKE_CAMERA_OR_RETURN(iCameraID, cam);
+    MOCK_CAMERA_OR_RETURN(iCameraID, cam);
     if (piWidth) *piWidth = cam->width;
     if (piHeight) *piHeight = cam->height;
     if (piBin) *piBin = cam->bin;
@@ -900,7 +900,7 @@ ASI_ERROR_CODE ASIGetROIFormat(int iCameraID, int* piWidth, int* piHeight, int* 
 }
 
 ASI_ERROR_CODE ASISetStartPos(int iCameraID, int iStartX, int iStartY) {
-    FAKE_CAMERA_OR_RETURN(iCameraID, cam);
+    MOCK_CAMERA_OR_RETURN(iCameraID, cam);
     if (cam->state == State::Exposing) {
         cam->violate("ASISetStartPos during an exposure");
         return ASI_ERROR_EXPOSURE_IN_PROGRESS;
@@ -921,31 +921,31 @@ ASI_ERROR_CODE ASISetStartPos(int iCameraID, int iStartX, int iStartY) {
 }
 
 ASI_ERROR_CODE ASIGetStartPos(int iCameraID, int* piStartX, int* piStartY) {
-    FAKE_CAMERA_OR_RETURN(iCameraID, cam);
+    MOCK_CAMERA_OR_RETURN(iCameraID, cam);
     if (piStartX) *piStartX = cam->start_x;
     if (piStartY) *piStartY = cam->start_y;
     return ASI_SUCCESS;
 }
 
 ASI_ERROR_CODE ASIGetDroppedFrames(int iCameraID, int* piDropFrames) {
-    FAKE_CAMERA_OR_RETURN(iCameraID, cam);
+    MOCK_CAMERA_OR_RETURN(iCameraID, cam);
     if (piDropFrames) *piDropFrames = cam->dropped;
     return ASI_SUCCESS;
 }
 
 ASI_ERROR_CODE ASIEnableDarkSubtract(int iCameraID, char* pcBMPPath) {
     (void)pcBMPPath;
-    FAKE_CAMERA_OR_RETURN(iCameraID, cam);
+    MOCK_CAMERA_OR_RETURN(iCameraID, cam);
     return ASI_ERROR_INVALID_PATH;
 }
 
 ASI_ERROR_CODE ASIDisableDarkSubtract(int iCameraID) {
-    FAKE_CAMERA_OR_RETURN(iCameraID, cam);
+    MOCK_CAMERA_OR_RETURN(iCameraID, cam);
     return ASI_SUCCESS;
 }
 
 ASI_ERROR_CODE ASIStartVideoCapture(int iCameraID) {
-    FAKE_CAMERA_OR_RETURN(iCameraID, cam);
+    MOCK_CAMERA_OR_RETURN(iCameraID, cam);
     if (cam->state == State::Exposing) {
         cam->violate("ASIStartVideoCapture during a snap exposure (mode mixing)");
         return ASI_ERROR_EXPOSURE_IN_PROGRESS;
@@ -961,7 +961,7 @@ ASI_ERROR_CODE ASIStartVideoCapture(int iCameraID) {
 }
 
 ASI_ERROR_CODE ASIStopVideoCapture(int iCameraID) {
-    FAKE_CAMERA_OR_RETURN(iCameraID, cam);
+    MOCK_CAMERA_OR_RETURN(iCameraID, cam);
     if (cam->reads_in_flight.load() > 0)
         cam->violate("ASIStopVideoCapture while ASIGetVideoData is pending (risk of USB hang)");
     cam->video_stopped = true;
@@ -970,7 +970,7 @@ ASI_ERROR_CODE ASIStopVideoCapture(int iCameraID) {
 }
 
 ASI_ERROR_CODE ASIGetVideoData(int iCameraID, unsigned char* pBuffer, long lBuffSize, int iWaitms) {
-    FakeCamera* cam = find(iCameraID);
+    MockCamera* cam = find(iCameraID);
     if (!cam) return ASI_ERROR_INVALID_ID;
     std::unique_lock<std::mutex> lock(cam->mutex);
     if (!cam->open) return ASI_ERROR_CAMERA_CLOSED;
@@ -1030,13 +1030,13 @@ ASI_ERROR_CODE ASIGetVideoData(int iCameraID, unsigned char* pBuffer, long lBuff
 ASI_ERROR_CODE ASIGetVideoDataGPS(int iCameraID, unsigned char* pBuffer, long lBuffSize, int iWaitms,
                                   ASI_GPS_DATA* gpsData) {
     (void)pBuffer; (void)lBuffSize; (void)iWaitms; (void)gpsData;
-    FAKE_CAMERA_OR_RETURN(iCameraID, cam);
+    MOCK_CAMERA_OR_RETURN(iCameraID, cam);
     return ASI_ERROR_GPS_NOT_SUPPORTED;
 }
 
 ASI_ERROR_CODE ASIPulseGuideOn(int iCameraID, ASI_GUIDE_DIRECTION direction) {
     (void)direction;
-    FAKE_CAMERA_OR_RETURN(iCameraID, cam);
+    MOCK_CAMERA_OR_RETURN(iCameraID, cam);
     return cam->model.info.ST4Port ? ASI_SUCCESS : ASI_ERROR_GENERAL_ERROR;
 }
 
@@ -1045,7 +1045,7 @@ ASI_ERROR_CODE ASIPulseGuideOff(int iCameraID, ASI_GUIDE_DIRECTION direction) {
 }
 
 ASI_ERROR_CODE ASIStartExposure(int iCameraID, ASI_BOOL bIsDark) {
-    FAKE_CAMERA_OR_RETURN(iCameraID, cam);
+    MOCK_CAMERA_OR_RETURN(iCameraID, cam);
     if (cam->state == State::Video) {
         cam->violate("ASIStartExposure while video capture is running (mode mixing)");
         return ASI_ERROR_VIDEO_MODE_ACTIVE;
@@ -1063,7 +1063,7 @@ ASI_ERROR_CODE ASIStartExposure(int iCameraID, ASI_BOOL bIsDark) {
 }
 
 ASI_ERROR_CODE ASIStopExposure(int iCameraID) {
-    FAKE_CAMERA_OR_RETURN(iCameraID, cam);
+    MOCK_CAMERA_OR_RETURN(iCameraID, cam);
     if (cam->state == State::Exposing) {
         cam->state = State::Idle;
         cam->exp_status = ASI_EXP_FAILED;
@@ -1072,7 +1072,7 @@ ASI_ERROR_CODE ASIStopExposure(int iCameraID) {
 }
 
 ASI_ERROR_CODE ASIGetExpStatus(int iCameraID, ASI_EXPOSURE_STATUS* pExpStatus) {
-    FAKE_CAMERA_OR_RETURN(iCameraID, cam);
+    MOCK_CAMERA_OR_RETURN(iCameraID, cam);
     if (cam->state == State::Exposing && cam->exp_status == ASI_EXP_WORKING) {
         const double elapsed = std::chrono::duration<double, std::milli>(Clock::now() - cam->exp_start).count();
         if (elapsed >= cam->exp_total_ms) {
@@ -1085,7 +1085,7 @@ ASI_ERROR_CODE ASIGetExpStatus(int iCameraID, ASI_EXPOSURE_STATUS* pExpStatus) {
 }
 
 ASI_ERROR_CODE ASIGetDataAfterExp(int iCameraID, unsigned char* pBuffer, long lBuffSize) {
-    FAKE_CAMERA_OR_RETURN(iCameraID, cam);
+    MOCK_CAMERA_OR_RETURN(iCameraID, cam);
     if (cam->state != State::Exposing || cam->exp_status != ASI_EXP_SUCCESS) {
         cam->violate("ASIGetDataAfterExp without a finished exposure");
         return ASI_ERROR_GENERAL_ERROR;
@@ -1100,25 +1100,25 @@ ASI_ERROR_CODE ASIGetDataAfterExp(int iCameraID, unsigned char* pBuffer, long lB
 
 ASI_ERROR_CODE ASIGetDataAfterExpGPS(int iCameraID, unsigned char* pBuffer, long lBuffSize, ASI_GPS_DATA* gpsData) {
     (void)pBuffer; (void)lBuffSize; (void)gpsData;
-    FAKE_CAMERA_OR_RETURN(iCameraID, cam);
+    MOCK_CAMERA_OR_RETURN(iCameraID, cam);
     return ASI_ERROR_GPS_NOT_SUPPORTED;
 }
 
 ASI_ERROR_CODE ASIGetID(int iCameraID, ASI_ID* pID) {
-    FAKE_CAMERA_OR_RETURN(iCameraID, cam);
+    MOCK_CAMERA_OR_RETURN(iCameraID, cam);
     if (pID) std::memset(pID->id, 0, sizeof(pID->id));
     return ASI_SUCCESS;
 }
 
 ASI_ERROR_CODE ASISetID(int iCameraID, ASI_ID ID) {
     (void)ID;
-    FAKE_CAMERA_OR_RETURN(iCameraID, cam);
+    MOCK_CAMERA_OR_RETURN(iCameraID, cam);
     return ASI_SUCCESS;
 }
 
 ASI_ERROR_CODE ASIGetGainOffset(int iCameraID, int* pOffset_HighestDR, int* pOffset_UnityGain, int* pGain_LowestRN,
                                 int* pOffset_LowestRN) {
-    FAKE_CAMERA_OR_RETURN(iCameraID, cam);
+    MOCK_CAMERA_OR_RETURN(iCameraID, cam);
     if (pOffset_HighestDR) *pOffset_HighestDR = cam->model.offset_highest_dr;
     if (pOffset_UnityGain) *pOffset_UnityGain = cam->model.offset_unity_gain;
     if (pGain_LowestRN) *pGain_LowestRN = cam->model.gain_lowest_rn;
@@ -1127,7 +1127,7 @@ ASI_ERROR_CODE ASIGetGainOffset(int iCameraID, int* pOffset_HighestDR, int* pOff
 }
 
 ASI_ERROR_CODE ASIGetLMHGainOffset(int iCameraID, int* pLGain, int* pMGain, int* pHGain, int* pHOffset) {
-    FAKE_CAMERA_OR_RETURN(iCameraID, cam);
+    MOCK_CAMERA_OR_RETURN(iCameraID, cam);
     if (pLGain) *pLGain = 0;
     if (pMGain) *pMGain = cam->model.gain_lowest_rn;
     if (pHGain) *pHGain = static_cast<int>(cam->control(ASI_GAIN) ? cam->control(ASI_GAIN)->caps.MaxValue : 0);
@@ -1138,7 +1138,7 @@ ASI_ERROR_CODE ASIGetLMHGainOffset(int iCameraID, int* pLGain, int* pMGain, int*
 char* ASIGetSDKVersion() { return g_version; }
 
 ASI_ERROR_CODE ASIGetCameraSupportMode(int iCameraID, ASI_SUPPORTED_MODE* pSupportedMode) {
-    FAKE_CAMERA_OR_RETURN(iCameraID, cam);
+    MOCK_CAMERA_OR_RETURN(iCameraID, cam);
     if (!cam->model.info.IsTriggerCam) return ASI_ERROR_INVALID_MODE;
     if (!pSupportedMode) return ASI_ERROR_GENERAL_ERROR;
     std::size_t k = 0;
@@ -1148,14 +1148,14 @@ ASI_ERROR_CODE ASIGetCameraSupportMode(int iCameraID, ASI_SUPPORTED_MODE* pSuppo
 }
 
 ASI_ERROR_CODE ASIGetCameraMode(int iCameraID, ASI_CAMERA_MODE* mode) {
-    FAKE_CAMERA_OR_RETURN(iCameraID, cam);
+    MOCK_CAMERA_OR_RETURN(iCameraID, cam);
     if (!cam->model.info.IsTriggerCam) return ASI_ERROR_INVALID_MODE;
     if (mode) *mode = cam->camera_mode;
     return ASI_SUCCESS;
 }
 
 ASI_ERROR_CODE ASISetCameraMode(int iCameraID, ASI_CAMERA_MODE mode) {
-    FAKE_CAMERA_OR_RETURN(iCameraID, cam);
+    MOCK_CAMERA_OR_RETURN(iCameraID, cam);
     if (!cam->model.info.IsTriggerCam) {
         cam->violate("ASISetCameraMode on a camera without trigger support");
         return ASI_ERROR_INVALID_MODE;
@@ -1171,14 +1171,14 @@ ASI_ERROR_CODE ASISetCameraMode(int iCameraID, ASI_CAMERA_MODE mode) {
 }
 
 ASI_ERROR_CODE ASISendSoftTrigger(int iCameraID, ASI_BOOL bStart) {
-    FAKE_CAMERA_OR_RETURN(iCameraID, cam);
+    MOCK_CAMERA_OR_RETURN(iCameraID, cam);
     if (!cam->model.info.IsTriggerCam) return ASI_ERROR_INVALID_MODE;
     if (bStart == ASI_TRUE && cam->state == State::Video) cam->pending_soft_triggers++;
     return ASI_SUCCESS;
 }
 
 ASI_ERROR_CODE ASIGetSerialNumber(int iCameraID, ASI_SN* pSN) {
-    FAKE_CAMERA_OR_RETURN(iCameraID, cam);
+    MOCK_CAMERA_OR_RETURN(iCameraID, cam);
     if (!pSN) return ASI_ERROR_GENERAL_ERROR;
     std::memset(pSN->id, 0, sizeof(pSN->id));
     const std::string& s = cam->model.serial;
@@ -1190,14 +1190,14 @@ ASI_ERROR_CODE ASIGetSerialNumber(int iCameraID, ASI_SN* pSN) {
 ASI_ERROR_CODE ASISetTriggerOutputIOConf(int iCameraID, ASI_TRIG_OUTPUT_PIN pin, ASI_BOOL bPinHigh, long lDelay,
                                          long lDuration) {
     (void)pin; (void)bPinHigh; (void)lDelay; (void)lDuration;
-    FAKE_CAMERA_OR_RETURN(iCameraID, cam);
+    MOCK_CAMERA_OR_RETURN(iCameraID, cam);
     return cam->model.info.IsTriggerCam ? ASI_SUCCESS : ASI_ERROR_INVALID_MODE;
 }
 
 ASI_ERROR_CODE ASIGetTriggerOutputIOConf(int iCameraID, ASI_TRIG_OUTPUT_PIN pin, ASI_BOOL* bPinHigh, long* lDelay,
                                          long* lDuration) {
     (void)pin;
-    FAKE_CAMERA_OR_RETURN(iCameraID, cam);
+    MOCK_CAMERA_OR_RETURN(iCameraID, cam);
     if (!cam->model.info.IsTriggerCam) return ASI_ERROR_INVALID_MODE;
     if (bPinHigh) *bPinHigh = ASI_TRUE;
     if (lDelay) *lDelay = 0;
@@ -1207,17 +1207,17 @@ ASI_ERROR_CODE ASIGetTriggerOutputIOConf(int iCameraID, ASI_TRIG_OUTPUT_PIN pin,
 
 ASI_ERROR_CODE ASIGPSGetData(int iCameraID, ASI_GPS_DATA* startLineGPSData, ASI_GPS_DATA* endLineGPSData) {
     (void)startLineGPSData; (void)endLineGPSData;
-    FAKE_CAMERA_OR_RETURN(iCameraID, cam);
+    MOCK_CAMERA_OR_RETURN(iCameraID, cam);
     return ASI_ERROR_GPS_NOT_SUPPORTED;
 }
 
 // ===========================================================================
-// fake-only test hooks (zwo_fake.h)
+// mock-only test hooks (zwo_mock.h)
 // ===========================================================================
 
-int ZWOFake_IsFake(void) { return 1; }
+int ZWOMock_IsMock(void) { return 1; }
 
-int ZWOFake_Reset(void) {
+int ZWOMock_Reset(void) {
     std::lock_guard<std::mutex> lock(g_mutex);
     if (any_open()) return -1;
     g_loaded = false;
@@ -1225,37 +1225,37 @@ int ZWOFake_Reset(void) {
     return 0;
 }
 
-int ZWOFake_ViolationCount(int id) {
-    FakeCamera* cam = find(id);
+int ZWOMock_ViolationCount(int id) {
+    MockCamera* cam = find(id);
     if (!cam) return -1;
     std::lock_guard<std::mutex> lock(cam->mutex);
     return cam->violations;
 }
 
-const char* ZWOFake_LastViolation(int id) {
+const char* ZWOMock_LastViolation(int id) {
     static thread_local std::string copy;
-    FakeCamera* cam = find(id);
+    MockCamera* cam = find(id);
     if (!cam) return "";
     std::lock_guard<std::mutex> lock(cam->mutex);
     copy = cam->last_violation;
     return copy.c_str();
 }
 
-int ZWOFake_LastVideoWaitMs(int id) {
-    FakeCamera* cam = find(id);
+int ZWOMock_LastVideoWaitMs(int id) {
+    MockCamera* cam = find(id);
     if (!cam) return -1;
     std::lock_guard<std::mutex> lock(cam->mutex);
     return cam->last_wait_ms;
 }
 
-double ZWOFake_ReadoutMs(int id) {
-    FakeCamera* cam = find(id);
+double ZWOMock_ReadoutMs(int id) {
+    MockCamera* cam = find(id);
     if (!cam) return -1;
     std::lock_guard<std::mutex> lock(cam->mutex);
     return cam->readout_ms() / cam->time_scale;
 }
 
-unsigned ZWOFake_PatternValue(int sx, int sy, unsigned long long frame, int offset, int bit_depth) {
+unsigned ZWOMock_PatternValue(int sx, int sy, unsigned long long frame, int offset, int bit_depth) {
     const int depth = std::clamp(bit_depth, 8, 16);
     const unsigned mask = (1u << depth) - 1u;
     return (static_cast<unsigned>(offset * 16 + 13 * frame) + static_cast<unsigned>(sx) + 7u * static_cast<unsigned>(sy)) &

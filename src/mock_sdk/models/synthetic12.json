@@ -1,7 +1,7 @@
 {
   "_comment": "A made-up 12-bit, trigger-capable, small-sensor camera. It exists only so tests cover the BitDepth < 16 path (Rule 4) and the TriggerMode path (Rule 5). It does not describe a real ZWO model.",
   "camera_info": {
-    "Name": "ZWO ASI-FAKE12 (synthetic 12-bit trigger camera)",
+    "Name": "ZWO ASI-MOCK12 (synthetic 12-bit trigger camera)",
     "CameraID": 0,
     "MaxHeight": 1080,
     "MaxWidth": 1936,

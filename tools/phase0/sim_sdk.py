@@ -4,8 +4,8 @@ Purpose: let the operator (and CI) exercise ``capture_fixtures.py`` end to end
 without hardware or the SDK library.  The numbers are PLACEHOLDERS shaped like
 an ASI6200MM Pro; they are NOT measurements and must never be committed as
 fixtures (``capture_fixtures.py --simulate`` refuses to write into
-``tests/fixtures``).  The authoritative fake SDK lives in the C++ project
-(``src/fake_sdk``) and is driven by the *captured* fixtures.
+``tests/fixtures``).  The authoritative mock SDK lives in the C++ project
+(``src/mock_sdk``) and is driven by the *captured* fixtures.
 """
 
 from __future__ import annotations

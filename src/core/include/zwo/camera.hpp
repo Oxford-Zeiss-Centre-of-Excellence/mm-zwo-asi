@@ -8,7 +8,7 @@
 // SequenceThread.cpp in mmCoreAndDevices/DeviceAdapters/ZWO, BSD-3-Clause,
 // Copyright (c) 2023, ZWO Development Team). The Micro-Manager specific parts
 // were moved to src/mm; this layer only knows about the SDK, so it can be
-// unit-tested against the fake SDK and reused outside Micro-Manager.
+// unit-tested against the mock SDK and reused outside Micro-Manager.
 //
 // The camera rules this class enforces are documented in docs/dev/camera-rules.md.
 // Each rule is tagged in the code as "Rule N".

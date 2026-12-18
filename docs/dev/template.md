@@ -23,11 +23,11 @@ code in the core, behaviour in the mock, a mock test and a hardware test.
 |---|---|
 | repo / pixi workspace `mm-zwo-asi` | `mm-foo-laser` |
 | CMake project `mm_zwo_asi`, option prefix `ZWO_` | `mm_foo_laser`, `FOO_` |
-| C++ namespace `zwo`, targets `zwo::core`, `zwo::fake_sdk`, `zwo::asisdk`, `zwo::mm_adapter` | `foo`, `foo::core`, ... |
+| C++ namespace `zwo`, targets `zwo::core`, `zwo::mock_sdk`, `zwo::asisdk`, `zwo::mm_adapter` | `foo`, `foo::core`, ... |
 | MM module `ZWOASI` (`ZWO_MM_MODULE_NAME`), device `ZWOASI-Camera` | `FooLaser`, `FooLaser-Laser` |
 | vendor library `ASICamera2`, header `ASICamera2.h` | the vendor's library and header |
 | `cmake/ZwoSdk.cmake`, `cmake/ZwoPlatform.cmake` | `FooSdk.cmake`, `FooPlatform.cmake` |
-| `tests/fixtures/asi6200mm/`, `src/fake_sdk/models/asi6200mm.json` | `tests/fixtures/<model>/`, `models/<model>.json` |
+| `tests/fixtures/asi6200mm/`, `src/mock_sdk/models/asi6200mm.json` | `tests/fixtures/<model>/`, `models/<model>.json` |
 
 Pick a module name that does not clash with the official Micro-Manager adapter
 for the same device, so both can be installed side by side.
@@ -37,7 +37,7 @@ for the same device, so both can be installed side by side.
 | File | Copy | Change |
 |---|---|---|
 | `pixi.toml`, `.vsconfig`, `.gitignore`, `.gitattributes` | as is | names; add the vendor's run-time deps (here `libusb` on Linux/macOS) |
-| `CMakePresets.json` | as is | option names (`ZWO_USE_FAKE_SDK` → `FOO_USE_FAKE_SDK`) |
+| `CMakePresets.json` | as is | option names (`ZWO_USE_MOCK_SDK` → `FOO_USE_MOCK_SDK`) |
 | `CMakeLists.txt` | as is | project name, options, `HOMEPAGE_URL` |
 | `cmake/FetchMMDevice.cmake`, `cmake/Dependencies.cmake` | as is | nothing (MMDevice pin shared with Micro-Manager) |
 | `cmake/ZwoPlatform.cmake` | as is | rename |
@@ -48,10 +48,10 @@ for the same device, so both can be installed side by side.
 | `tools/install_driver.py` | adapt | only if the device needs a driver / udev rule |
 | `tools/phase0/` | adapt | `asi_sdk.py` → ctypes binding of the vendor API; `capture_fixtures.py`, `smoke_official.py`, `speed_matrix.py` → what your device can measure |
 | `src/core/` | rewrite | device class over the vendor C API + the rules |
-| `src/fake_sdk/` | rewrite, keep the shape | same exported C API, same library `OUTPUT_NAME`, `zwo_fake.h` hooks, JSON model loader, `CMakeLists.txt` with `zwo_embed_json()` |
+| `src/mock_sdk/` | rewrite, keep the shape | same exported C API, same library `OUTPUT_NAME`, `zwo_mock.h` hooks, JSON model loader, `CMakeLists.txt` with `zwo_embed_json()` |
 | `src/mm/` | rewrite, keep the shape | MM device class (`CCameraBase`, `CShutterBase`, `CStageBase`, ...) that only calls the core |
 | `tests/core/mini_test.hpp` | as is | nothing |
-| `tests/CMakeLists.txt`, `tests/python/conftest.py` | as is | names, models, the `fake` fixture's hook names |
+| `tests/CMakeLists.txt`, `tests/python/conftest.py` | as is | names, models, the `mock` fixture's hook names |
 | `.github/workflows/*.yml` | as is | SDK hash variable, file names in the dependency checks |
 | `mkdocs.yml`, `overrides/`, `docs/stylesheets/`, `docs/assets/` | as is | names, logos, nav |
 
@@ -85,23 +85,23 @@ Output: `tests/fixtures/<model>/*.json` + `README.md` describing each file
   so `tests/core/test_pure.cpp` tests them without any SDK.
 - Write the rules into [camera rules](camera-rules.md) as you go.
 
-### 3. Mock SDK (`src/fake_sdk`)
+### 3. Mock SDK (`src/mock_sdk`)
 
 - Export the same C functions as the vendor library, with the same
   `OUTPUT_NAME`, so the core and adapter link to it unchanged.
-- Load a model from JSON (`ZWO_FAKE_MODEL`) or a fixture folder (`ZWO_FAKE_FIXTURE`).
-- **Count protocol violations** instead of crashing (`ZWOFake_ViolationCount`):
+- Load a model from JSON (`ZWO_MOCK_MODEL`) or a fixture folder (`ZWO_MOCK_FIXTURE`).
+- **Count protocol violations** instead of crashing (`ZWOMock_ViolationCount`):
   that is how tests prove the core obeys the rules.
 - Reproduce each measured quirk (time-outs, stripes, limits), with the
   measured numbers in the model JSON, not in code.
-- Add a time scale (`ZWO_FAKE_TIME_SCALE`) so slow behaviour (cooling,
+- Add a time scale (`ZWO_MOCK_TIME_SCALE`) so slow behaviour (cooling,
   long exposures) runs in milliseconds.
 
 ### 4. C++ tests (`tests/core`)
 
 Copy `mini_test.hpp`. Write, per rule, one test that the core obeys it
 (`ViolationCount == 0`) and one that the mock reproduces the quirk (call the
-mock directly and see it fail). Add `fake_*_match_measurements` tests that
+mock directly and see it fail). Add `mock_*_match_measurements` tests that
 compare the mock with the fixtures. Register one ctest per model in
 `tests/CMakeLists.txt`.
 
@@ -115,8 +115,8 @@ compare the mock with the fixtures. Register one ctest per model in
 
 ### 6. pytest through pymmcore-plus (`tests/python`)
 
-Copy `conftest.py` (adapter discovery, `--run-hardware`, the `fake` ctypes
-fixture). `test_adapter_fake.py` loads the adapter in CMMCorePlus against the
+Copy `conftest.py` (adapter discovery, `--run-hardware`, the `mock` ctypes
+fixture). `test_adapter_mock.py` loads the adapter in CMMCorePlus against the
 mock, one test per user-visible behaviour, plus the two "plumbing" tests to
 copy verbatim: `test_adapter_file_name_matches_plugin_manager` and
 `test_device_interface_version_matches_pymmcore`.

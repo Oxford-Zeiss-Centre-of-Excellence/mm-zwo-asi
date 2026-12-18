@@ -9,8 +9,8 @@ install(TARGETS mmgr_dal_ZWOASI
     LIBRARY DESTINATION .
     RUNTIME DESTINATION .)
 
-if(ZWO_USE_FAKE_SDK)
-    install(TARGETS zwo_fake_sdk LIBRARY DESTINATION . RUNTIME DESTINATION .)
+if(ZWO_USE_MOCK_SDK)
+    install(TARGETS zwo_mock_sdk LIBRARY DESTINATION . RUNTIME DESTINATION .)
 else()
     install(FILES ${ZWO_SDK_RUNTIME_FILES} DESTINATION .)
 endif()
@@ -31,8 +31,8 @@ if(ZWO_PLATFORM MATCHES "^linux")
 endif()
 
 set(_zwo_pkg_suffix "")
-if(ZWO_USE_FAKE_SDK)
-    set(_zwo_pkg_suffix "-FAKE-SDK-not-for-hardware")
+if(ZWO_USE_MOCK_SDK)
+    set(_zwo_pkg_suffix "-MOCK-SDK-not-for-hardware")
 endif()
 
 set(CPACK_GENERATOR "ZIP")

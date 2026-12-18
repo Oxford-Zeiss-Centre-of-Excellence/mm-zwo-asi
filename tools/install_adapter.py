@@ -6,9 +6,9 @@
     pixi run build-release                         # once: real-SDK build
     pixi run -e hw install-adapter                 # into the folder `mmcore find` reports
     pixi run -e hw install-adapter --mm "C:\\Program Files\\Micro-Manager-2.0"
-    pixi run -e hw install-adapter --fake          # the fake-SDK build (no camera needed)
+    pixi run -e hw install-adapter --mock          # the mock-SDK build (no camera needed)
 
-Copies everything in build/<os>-release/adapter/ (or <os>-fake): the adapter
+Copies everything in build/<os>-release/adapter/ (or <os>-mock): the adapter
 (mmgr_dal_ZWOASI), the ASICamera2 library and build_info.json (renamed
 mmgr_dal_ZWOASI.build_info.json). Close Micro-Manager first: Windows cannot
 overwrite a loaded DLL.
@@ -41,12 +41,12 @@ def default_mm_dir() -> Path | None:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--mm", type=Path, help="Micro-Manager folder (default: $MICROMANAGER_PATH, then `mmcore find`)")
-    ap.add_argument("--fake", action="store_true", help="install the fake-SDK build instead of the release build")
+    ap.add_argument("--mock", action="store_true", help="install the mock-SDK build instead of the release build")
     args = ap.parse_args(argv)
 
-    src = REPO / "build" / f"{OS}-{'fake' if args.fake else 'release'}" / "adapter"
+    src = REPO / "build" / f"{OS}-{'mock' if args.mock else 'release'}" / "adapter"
     if not any(src.glob("*mmgr_dal_ZWOASI*")):
-        hint = "pixi run build" if args.fake else "pixi run build-release"
+        hint = "pixi run build" if args.mock else "pixi run build-release"
         print(f"no adapter in {src} - run `{hint}` first", file=sys.stderr)
         return 1
     mm = args.mm or default_mm_dir()
@@ -65,8 +65,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"cannot write {mm / name}: close Micro-Manager (or run with rights to that folder)", file=sys.stderr)
             return 1
         print(f"copied {name}")
-    if args.fake:
-        print("NOTE: this is the fake-SDK build; it simulates a camera and never talks to real hardware.")
+    if args.mock:
+        print("NOTE: this is the mock-SDK build; it simulates a camera and never talks to real hardware.")
     print(f"\nMicro-Manager folder: {mm}")
     return 0
 

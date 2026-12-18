@@ -75,7 +75,7 @@ endif()
 
 # Stage the SDK runtime next to the adapter so the build folder can be used
 # directly as a Micro-Manager adapter search path (tests do exactly that).
-if(NOT ZWO_USE_FAKE_SDK)
+if(NOT ZWO_USE_MOCK_SDK)
     foreach(_f IN LISTS ZWO_SDK_RUNTIME_FILES)
         add_custom_command(TARGET mmgr_dal_ZWOASI POST_BUILD
             COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${_f}" "${ZWO_ADAPTER_OUTPUT_DIR}/"
@@ -84,10 +84,10 @@ if(NOT ZWO_USE_FAKE_SDK)
 endif()
 
 # Machine-readable description of what was built (read by tests/python).
-if(ZWO_USE_FAKE_SDK)
-    set(_zwo_fake_json "true")
+if(ZWO_USE_MOCK_SDK)
+    set(_zwo_mock_json "true")
 else()
-    set(_zwo_fake_json "false")
+    set(_zwo_mock_json "false")
 endif()
 string(CONFIGURE [[
 {
@@ -97,7 +97,7 @@ string(CONFIGURE [[
   "adapter_file": "$<TARGET_FILE_NAME:mmgr_dal_ZWOASI>",
   "device_interface_version": @MM_DEVICE_INTERFACE_VERSION@,
   "mmdevice_commit": "@ZWO_MMDEVICE_COMMIT@",
-  "fake_sdk": @_zwo_fake_json@,
+  "mock_sdk": @_zwo_mock_json@,
   "platform": "@ZWO_PLATFORM@"
 }
 ]] _zwo_build_info @ONLY)

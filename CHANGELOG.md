@@ -16,7 +16,7 @@ tested against a loaned ASI6200MM Pro.
 - Builds on Windows x64, Linux x64 and macOS arm64 (best-effort) from one
   `CMakePresets.json`; toolchain pinned by `pixi.lock`.
 - `zwo::Camera` (src/core) with the camera rules of `docs/dev/camera-rules.md`.
-- A fake `ASICamera2` SDK driven by captured fixtures, so CI tests the adapter
+- A mock `ASICamera2` SDK driven by captured fixtures, so CI tests the adapter
   without a camera.
 - `pixi run install-driver` per OS; `pixi run fetch-sdk` with pinned hashes.
 - Properties beyond the official adapter: `Fan` (speed 0–255 when the camera

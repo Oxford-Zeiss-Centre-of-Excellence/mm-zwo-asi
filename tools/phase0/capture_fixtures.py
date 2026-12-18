@@ -3,8 +3,8 @@
 
 Talks to ``ASICamera2`` directly (ctypes; NOT through Micro-Manager) and
 writes the fixture set described in ``tests/fixtures/README.md`` to
-``tests/fixtures/<model-slug>/``.  The fake SDK of the C++ adapter reads these
-files, so the schema is a contract: change it only together with the fake.
+``tests/fixtures/<model-slug>/``.  The mock SDK of the C++ adapter reads these
+files, so the schema is a contract: change it only together with the mock.
 
 Close Micro-Manager / ASICap / SharpCap first: the SDK allows one owner.
 

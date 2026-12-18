@@ -9,7 +9,7 @@
 
 ```
 winget install --id Microsoft.VisualStudio.2022.BuildTools --exact --override "--quiet --wait --norestart --config <repo>\.vsconfig"
-pixi run ci                    # fake SDK: configure, build, ctest
+pixi run ci                    # mock SDK: configure, build, ctest
 pixi run -e test pytest tests/python
 pixi run build-release         # real SDK -> build\win-release\dist\mm-zwo-asi-<v>-di75-win-64.zip
 ```

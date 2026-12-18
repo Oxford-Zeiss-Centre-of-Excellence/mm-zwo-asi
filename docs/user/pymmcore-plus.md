@@ -13,7 +13,7 @@
 
 `examples/quickstart.py` in the repository; run it with
 `pixi run -e test python examples/quickstart.py <Micro-Manager folder>`
-(the mock build `build/<os>-fake/adapter` works without a camera).
+(the mock build `build/<os>-mock/adapter` works without a camera).
 
 ```python
 --8<-- "examples/quickstart.py:quickstart"

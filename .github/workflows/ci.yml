@@ -1,5 +1,5 @@
 # Build and test on every push / PR.
-#  * test: fake-SDK workflow preset (ci-<os>) + pytest through pymmcore-plus
+#  * test: mock-SDK workflow preset (ci-<os>) + pytest through pymmcore-plus
 #  * real-sdk: link against the pinned ZWO SDK (release-<os>), check the
 #    binary's dependencies, upload the zip as a build artifact
 # Every build step is a pixi task that calls a CMake preset; nothing here
@@ -39,9 +39,9 @@ jobs:
           pixi-version: ${{ env.PIXI_VERSION }}
           environments: default test
           locked: true
-      - name: Configure, build, C++ tests (fake SDK)
+      - name: Configure, build, C++ tests (mock SDK)
         run: pixi run ci
-      - name: pytest through pymmcore-plus (fake SDK)
+      - name: pytest through pymmcore-plus (mock SDK)
         run: pixi run -e test pytest tests/python -v -p no:cacheprovider
       - name: Upload test logs
         if: failure()

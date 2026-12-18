@@ -35,7 +35,7 @@ jobs:
         with:
           path: .cache/zwo
           key: zwo-sdk-${{ env.ZWO_SDK_SHA256 }}
-      - name: Tests (fake SDK) must pass before packaging
+      - name: Tests (mock SDK) must pass before packaging
         run: |
           pixi run ci
           pixi run -e test pytest tests/python -p no:cacheprovider

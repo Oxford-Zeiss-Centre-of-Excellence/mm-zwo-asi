@@ -1,5 +1,5 @@
 {
-  "_comment": "ZWO ASI6200MM Pro as reported by the real camera through SDK V1.42 (read-only probe, 2026-12-18): ASIGetCameraProperty, ASIGetControlCaps (+ current values), ASIGetGainOffset. IsAutoSupported was not part of the probe and is assumed for Gain/Exposure/BandWidth. roi_limits are the SDK read-backs from the first capture run. The full capture lives in tests/fixtures/asi6200mm (use it with ZWO_FAKE_FIXTURE).",
+  "_comment": "ZWO ASI6200MM Pro as reported by the real camera through SDK V1.42 (read-only probe, 2026-12-18): ASIGetCameraProperty, ASIGetControlCaps (+ current values), ASIGetGainOffset. IsAutoSupported was not part of the probe and is assumed for Gain/Exposure/BandWidth. roi_limits are the SDK read-backs from the first capture run. The full capture lives in tests/fixtures/asi6200mm (use it with ZWO_MOCK_FIXTURE).",
   "camera_info": {
     "Name": "ZWO ASI6200MM Pro",
     "CameraID": 0,
@@ -26,7 +26,7 @@
     "ElecPerADU": 0.078,
     "BitDepth": 16,
     "IsTriggerCam": 0,
-    "sdk_version": "1, 42, 0, 0 (fake)",
+    "sdk_version": "1, 42, 0, 0 (mock)",
     "serial": "REDACTED"
   },
   "controls": [

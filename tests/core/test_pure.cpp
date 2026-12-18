@@ -2,7 +2,7 @@
 // Copyright (c) 2026, the mm-zwo-asi contributors
 //
 // Pure-function tests: no camera, no SDK calls. Run in every build
-// (real SDK or fake).
+// (real SDK or mock).
 
 #include "mini_test.hpp"
 #include "zwo/camera.hpp"

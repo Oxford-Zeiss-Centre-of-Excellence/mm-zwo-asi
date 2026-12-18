@@ -4,13 +4,13 @@
 # archive, verifies its SHA256 and unpacks this platform's runtime into
 # third_party/zwo_sdk/<platform>/. This module turns that into the imported
 # target zwo::asisdk. The header is vendored (third_party/zwo_sdk_include)
-# and shared with the fake SDK, so both builds compile against the same API.
+# and shared with the mock SDK, so both builds compile against the same API.
 
 set(ZWO_SDK_DIR "${PROJECT_SOURCE_DIR}/third_party/zwo_sdk/${ZWO_PLATFORM}"
     CACHE PATH "Directory with this platform's ASICamera2 runtime (from fetch_sdk.py)")
 set(ZWO_SDK_INCLUDE_DIR "${PROJECT_SOURCE_DIR}/third_party/zwo_sdk_include")
 
-set(_zwo_hint "Run `pixi run fetch-sdk` first, or configure a *-fake preset to build without the SDK.")
+set(_zwo_hint "Run `pixi run fetch-sdk` first, or configure a *-mock preset to build without the SDK.")
 
 if(ZWO_PLATFORM STREQUAL "win-64")
     set(_zwo_runtime "${ZWO_SDK_DIR}/ASICamera2.dll")
@@ -22,7 +22,7 @@ elseif(ZWO_PLATFORM STREQUAL "linux-64")
 elseif(ZWO_PLATFORM STREQUAL "osx-arm64")
     file(GLOB _zwo_runtime "${ZWO_SDK_DIR}/libASICamera2.dylib.*")
 else()
-    message(FATAL_ERROR "No ZWO SDK binaries for platform '${ZWO_PLATFORM}'. Use a *-fake preset. "
+    message(FATAL_ERROR "No ZWO SDK binaries for platform '${ZWO_PLATFORM}'. Use a *-mock preset. "
                         "(linux-aarch64 is planned, see docs/dev/roadmap.md.)")
 endif()
 

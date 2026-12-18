@@ -3,7 +3,7 @@
 """Quickstart: snap, a short sequence and the cooler through pymmcore-plus.
 
     pixi run -e test python examples/quickstart.py "C:\\Program Files\\Micro-Manager-2.0"
-    pixi run -e test python examples/quickstart.py build/win-fake/adapter   # mock SDK, no camera
+    pixi run -e test python examples/quickstart.py build/win-mock/adapter   # mock SDK, no camera
 
 Without an argument it uses the Micro-Manager folder pymmcore-plus finds
 (`mmcore find`). The folder must hold mmgr_dal_ZWOASI and ASICamera2.

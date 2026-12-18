@@ -280,7 +280,7 @@ def main(argv: list[str] | None = None) -> int:
     plat = args.platform
     if plat not in CAMERA_FILES:
         print(f"No ZWO SDK files for platform '{plat}'. Supported: {', '.join(CAMERA_FILES)}. "
-              "Use the *-fake presets on other platforms (linux-aarch64 is planned, see docs/dev/roadmap.md).",
+              "Use the *-mock presets on other platforms (linux-aarch64 is planned, see docs/dev/roadmap.md).",
               file=sys.stderr)
         return 2
     out = args.out or OUT_ROOT / plat

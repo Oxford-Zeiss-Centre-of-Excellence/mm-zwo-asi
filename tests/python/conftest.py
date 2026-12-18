@@ -5,7 +5,7 @@
 The adapter folder is found in this order:
   1. --adapter-dir <path>
   2. $MM_ZWO_ADAPTER_DIR
-  3. build/<os>-fake/adapter, then build/dev/adapter   (fake-SDK builds)
+  3. build/<os>-mock/adapter, then build/dev/adapter   (mock-SDK builds)
 Hardware tests (-m hardware --run-hardware) default to build/<os>-release/adapter.
 """
 
@@ -25,11 +25,11 @@ MODULE = "ZWOASI"
 DEVICE = "ZWOASI-Camera"
 
 if sys.platform.startswith("win"):
-    OS, FAKE_LIB = "win", "ASICamera2.dll"
+    OS, MOCK_LIB = "win", "ASICamera2.dll"
 elif sys.platform == "darwin":
-    OS, FAKE_LIB = "macos", "libASICamera2.dylib"
+    OS, MOCK_LIB = "macos", "libASICamera2.dylib"
 else:
-    OS, FAKE_LIB = "linux", "libASICamera2.so"
+    OS, MOCK_LIB = "linux", "libASICamera2.so"
 
 
 def pytest_addoption(parser: pytest.Parser) -> None:
@@ -54,7 +54,7 @@ def _find_adapter_dir(config: pytest.Config, hardware: bool) -> Path:
     explicit = config.getoption("--adapter-dir") or os.environ.get("MM_ZWO_ADAPTER_DIR")
     if explicit:
         return Path(explicit).resolve()
-    names = [f"{OS}-release"] if hardware else [f"{OS}-fake", "dev"]
+    names = [f"{OS}-release"] if hardware else [f"{OS}-mock", "dev"]
     for name in names:
         d = REPO / "build" / name / "adapter"
         if (d / "build_info.json").is_file():
@@ -77,15 +77,15 @@ def build_info(adapter_dir: Path) -> dict:
 
 
 @pytest.fixture(scope="session")
-def fake(adapter_dir: Path, build_info: dict):
-    """ctypes handle on the fake SDK - the same library instance the adapter uses."""
-    if not build_info["fake_sdk"]:
+def mock(adapter_dir: Path, build_info: dict):
+    """ctypes handle on the mock SDK - the same library instance the adapter uses."""
+    if not build_info["mock_sdk"]:
         pytest.skip("adapter was built against the real SDK")
-    lib = ctypes.CDLL(str(adapter_dir / FAKE_LIB))
-    lib.ZWOFake_LastViolation.restype = ctypes.c_char_p
-    lib.ZWOFake_PatternValue.restype = ctypes.c_uint
-    lib.ZWOFake_PatternValue.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_ulonglong, ctypes.c_int, ctypes.c_int]
-    assert lib.ZWOFake_IsFake() == 1
+    lib = ctypes.CDLL(str(adapter_dir / MOCK_LIB))
+    lib.ZWOMock_LastViolation.restype = ctypes.c_char_p
+    lib.ZWOMock_PatternValue.restype = ctypes.c_uint
+    lib.ZWOMock_PatternValue.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_ulonglong, ctypes.c_int, ctypes.c_int]
+    assert lib.ZWOMock_IsMock() == 1
     return lib
 
 
@@ -98,24 +98,24 @@ def _make_core(adapter_dir: Path):
 
 
 @pytest.fixture
-def fake_env(monkeypatch: pytest.MonkeyPatch):
-    """Default fake-SDK environment; tests may override before loading."""
-    monkeypatch.setenv("ZWO_FAKE_TIME_SCALE", "0.01")
-    monkeypatch.setenv("ZWO_FAKE_MODEL", "asi6200mm")
-    monkeypatch.delenv("ZWO_FAKE_FIXTURE", raising=False)
-    monkeypatch.delenv("ZWO_FAKE_NUM_CAMERAS", raising=False)
+def mock_env(monkeypatch: pytest.MonkeyPatch):
+    """Default mock-SDK environment; tests may override before loading."""
+    monkeypatch.setenv("ZWO_MOCK_TIME_SCALE", "0.01")
+    monkeypatch.setenv("ZWO_MOCK_MODEL", "asi6200mm")
+    monkeypatch.delenv("ZWO_MOCK_FIXTURE", raising=False)
+    monkeypatch.delenv("ZWO_MOCK_NUM_CAMERAS", raising=False)
     return monkeypatch
 
 
 @pytest.fixture
-def load_camera(adapter_dir: Path, fake, fake_env):
-    """Factory: load ZWOASI-Camera with the current fake environment.
+def load_camera(adapter_dir: Path, mock, mock_env):
+    """Factory: load ZWOASI-Camera with the current mock environment.
 
-    Asserts after the test that the fake SDK saw no protocol violations."""
+    Asserts after the test that the mock SDK saw no protocol violations."""
     cores = []
 
     def _load(**props):
-        assert fake.ZWOFake_Reset() == 0, "a fake camera is still open"
+        assert mock.ZWOMock_Reset() == 0, "a mock camera is still open"
         core = _make_core(adapter_dir)
         core.loadDevice(DEVICE_LABEL, MODULE, DEVICE)
         for k, v in props.items():
@@ -128,12 +128,12 @@ def load_camera(adapter_dir: Path, fake, fake_env):
     yield _load
 
     for core in cores:
-        violations = fake.ZWOFake_ViolationCount(0)
-        last = fake.ZWOFake_LastViolation(0).decode()
+        violations = mock.ZWOMock_ViolationCount(0)
+        last = mock.ZWOMock_LastViolation(0).decode()
         if core.isSequenceRunning():
             core.stopSequenceAcquisition()
         core.unloadAllDevices()
-        assert violations == 0, f"fake SDK protocol violation: {last}"
+        assert violations == 0, f"mock SDK protocol violation: {last}"
 
 
 @pytest.fixture

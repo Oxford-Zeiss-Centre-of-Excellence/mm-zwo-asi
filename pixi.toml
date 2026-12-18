@@ -51,10 +51,10 @@ ZWO_OS = "macos"
 
 [tasks]
 fetch-sdk = { cmd = "python third_party/fetch_sdk.py", description = "Download + verify the pinned ZWO SDK, unpack this platform's runtime" }
-configure = { cmd = "cmake --preset $ZWO_OS-fake", description = "Configure the fake-SDK build (preset <os>-fake)" }
-build = { cmd = "cmake --build --preset $ZWO_OS-fake", depends-on = ["configure"], description = "Build core, fake SDK, adapter, tests" }
-test-cpp = { cmd = "ctest --preset $ZWO_OS-fake", depends-on = ["build"], description = "C++ tests against the fake SDK" }
-ci = { cmd = "cmake --workflow --preset ci-$ZWO_OS", description = "configure -> build -> ctest (fake SDK), as CI does" }
+configure = { cmd = "cmake --preset $ZWO_OS-mock", description = "Configure the mock-SDK build (preset <os>-mock)" }
+build = { cmd = "cmake --build --preset $ZWO_OS-mock", depends-on = ["configure"], description = "Build core, mock SDK, adapter, tests" }
+test-cpp = { cmd = "ctest --preset $ZWO_OS-mock", depends-on = ["build"], description = "C++ tests against the mock SDK" }
+ci = { cmd = "cmake --workflow --preset ci-$ZWO_OS", description = "configure -> build -> ctest (mock SDK), as CI does" }
 build-release = { cmd = "cmake --workflow --preset release-$ZWO_OS", depends-on = ["fetch-sdk"], description = "Build against the real SDK, run tests, make the release zip" }
 adapter-zip = { depends-on = ["build-release"], description = "Release zip in build/<os>-release/dist/" }
 install-driver-check = { cmd = "python tools/install_driver.py --check", description = "Report camera driver / USB set-up, change nothing" }
@@ -79,8 +79,8 @@ pymmcore = "==12.5.1.75.*"   # device interface 75 == the pinned MMDevice
 pymmcore-plus = "==0.19.*"
 
 [feature.test.tasks]
-pytest = { cmd = "pytest tests/python", description = "Load the adapter in pymmcore-plus (fake SDK)" }
-test = { cmd = "pytest tests/python", depends-on = ["test-cpp"], description = "ctest + pytest against the fake SDK" }
+pytest = { cmd = "pytest tests/python", description = "Load the adapter in pymmcore-plus (mock SDK)" }
+test = { cmd = "pytest tests/python", depends-on = ["test-cpp"], description = "ctest + pytest against the mock SDK" }
 test-hardware = { cmd = "pytest tests/python -m hardware --run-hardware", description = "Tests on a real camera (adapter built with build-release)" }
 
 # ---------------------------------------------------------------------------

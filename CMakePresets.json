@@ -72,14 +72,14 @@
       "name": "real-sdk",
       "hidden": true,
       "cacheVariables": {
-        "ZWO_USE_FAKE_SDK": "OFF"
+        "ZWO_USE_MOCK_SDK": "OFF"
       }
     },
     {
-      "name": "fake-sdk",
+      "name": "mock-sdk",
       "hidden": true,
       "cacheVariables": {
-        "ZWO_USE_FAKE_SDK": "ON"
+        "ZWO_USE_MOCK_SDK": "ON"
       }
     },
     {
@@ -91,11 +91,11 @@
       ]
     },
     {
-      "name": "win-fake",
-      "displayName": "Windows x64, fake SDK + tests",
+      "name": "win-mock",
+      "displayName": "Windows x64, mock SDK + tests",
       "inherits": [
         "windows-msvc",
-        "fake-sdk"
+        "mock-sdk"
       ]
     },
     {
@@ -107,11 +107,11 @@
       ]
     },
     {
-      "name": "linux-fake",
-      "displayName": "Linux x64, fake SDK + tests",
+      "name": "linux-mock",
+      "displayName": "Linux x64, mock SDK + tests",
       "inherits": [
         "linux-gcc",
-        "fake-sdk"
+        "mock-sdk"
       ]
     },
     {
@@ -123,19 +123,19 @@
       ]
     },
     {
-      "name": "macos-fake",
-      "displayName": "macOS arm64, fake SDK + tests",
+      "name": "macos-mock",
+      "displayName": "macOS arm64, mock SDK + tests",
       "inherits": [
         "macos-clang",
-        "fake-sdk"
+        "mock-sdk"
       ]
     },
     {
       "name": "dev",
-      "displayName": "Debug build with the fake SDK (any OS, compiler from the pixi environment)",
+      "displayName": "Debug build with the mock SDK (any OS, compiler from the pixi environment)",
       "inherits": [
         "base",
-        "fake-sdk"
+        "mock-sdk"
       ],
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug"
@@ -148,24 +148,24 @@
       "configurePreset": "win-release"
     },
     {
-      "name": "win-fake",
-      "configurePreset": "win-fake"
+      "name": "win-mock",
+      "configurePreset": "win-mock"
     },
     {
       "name": "linux-release",
       "configurePreset": "linux-release"
     },
     {
-      "name": "linux-fake",
-      "configurePreset": "linux-fake"
+      "name": "linux-mock",
+      "configurePreset": "linux-mock"
     },
     {
       "name": "macos-release",
       "configurePreset": "macos-release"
     },
     {
-      "name": "macos-fake",
-      "configurePreset": "macos-fake"
+      "name": "macos-mock",
+      "configurePreset": "macos-mock"
     },
     {
       "name": "dev",
@@ -191,9 +191,9 @@
       "configurePreset": "win-release"
     },
     {
-      "name": "win-fake",
+      "name": "win-mock",
       "inherits": "test-base",
-      "configurePreset": "win-fake"
+      "configurePreset": "win-mock"
     },
     {
       "name": "linux-release",
@@ -201,9 +201,9 @@
       "configurePreset": "linux-release"
     },
     {
-      "name": "linux-fake",
+      "name": "linux-mock",
       "inherits": "test-base",
-      "configurePreset": "linux-fake"
+      "configurePreset": "linux-mock"
     },
     {
       "name": "macos-release",
@@ -211,9 +211,9 @@
       "configurePreset": "macos-release"
     },
     {
-      "name": "macos-fake",
+      "name": "macos-mock",
       "inherits": "test-base",
-      "configurePreset": "macos-fake"
+      "configurePreset": "macos-mock"
     },
     {
       "name": "dev",
@@ -250,15 +250,15 @@
       "steps": [
         {
           "type": "configure",
-          "name": "win-fake"
+          "name": "win-mock"
         },
         {
           "type": "build",
-          "name": "win-fake"
+          "name": "win-mock"
         },
         {
           "type": "test",
-          "name": "win-fake"
+          "name": "win-mock"
         }
       ]
     },
@@ -267,15 +267,15 @@
       "steps": [
         {
           "type": "configure",
-          "name": "linux-fake"
+          "name": "linux-mock"
         },
         {
           "type": "build",
-          "name": "linux-fake"
+          "name": "linux-mock"
         },
         {
           "type": "test",
-          "name": "linux-fake"
+          "name": "linux-mock"
         }
       ]
     },
@@ -284,15 +284,15 @@
       "steps": [
         {
           "type": "configure",
-          "name": "macos-fake"
+          "name": "macos-mock"
         },
         {
           "type": "build",
-          "name": "macos-fake"
+          "name": "macos-mock"
         },
         {
           "type": "test",
-          "name": "macos-fake"
+          "name": "macos-mock"
         }
       ]
     },

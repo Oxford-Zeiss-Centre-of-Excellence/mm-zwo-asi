@@ -107,7 +107,7 @@ nav:
       - Differences from the official adapter: dev/differences-official.md
       - Build system: dev/build-system.md
       - Building per OS: dev/building.md
-      - Mock hardware/SDK: dev/fake-sdk.md
+      - Mock hardware/SDK: dev/mock-sdk.md
       - Testing: dev/testing.md
       - CI and releasing: dev/ci-release.md
       - Versioning: dev/versioning.md

@@ -14,7 +14,7 @@
 
 | Kind | Names | What |
 |---|---|---|
-| configure / build / test | `win-fake`, `linux-fake`, `macos-fake` | mock SDK, Release, all tests |
+| configure / build / test | `win-mock`, `linux-mock`, `macos-mock` | mock SDK, Release, all tests |
 | configure / build / test / package | `win-release`, `linux-release`, `macos-release` | real ZWO SDK, release zip |
 | configure / build / test | `dev` | Debug, mock SDK, any OS |
 | workflow | `ci-win`, `ci-linux`, `ci-macos` | configure → build → test (mock) |
@@ -23,14 +23,14 @@
 Hidden base presets: `base` (Ninja, `build/<preset>`, C++17,
 `compile_commands.json`, `CMAKE_PREFIX_PATH=$env{CONDA_PREFIX}`),
 `windows-msvc`, `linux-gcc`, `macos-clang` (each with a host `condition`),
-`real-sdk`, `fake-sdk`.
+`real-sdk`, `mock-sdk`.
 
 Options (set by presets only):
 
 | Option | Default | Meaning |
 |---|---|---|
 | `ZWO_BUILD_MM_ADAPTER` | ON | build `mmgr_dal_ZWOASI` |
-| `ZWO_USE_FAKE_SDK` | ON in `*-fake`, OFF in `*-release` | link the mock `ASICamera2` |
+| `ZWO_USE_MOCK_SDK` | ON in `*-mock`, OFF in `*-release` | link the mock `ASICamera2` |
 | `ZWO_BUILD_TESTS` | ON | ctest targets |
 
 pixi tasks pick the preset family from `ZWO_OS` (`win` / `linux` / `macos`,
@@ -40,7 +40,7 @@ set by pixi's activation per platform):
 |---|---|
 | `pixi run ci` | `cmake --workflow --preset ci-$ZWO_OS` |
 | `pixi run build-release` | `fetch-sdk`, then `cmake --workflow --preset release-$ZWO_OS` |
-| `pixi run configure` / `build` / `test-cpp` | the single steps of `<os>-fake` |
+| `pixi run configure` / `build` / `test-cpp` | the single steps of `<os>-mock` |
 | `pixi run -e test pytest` | pytest through pymmcore-plus |
 
 ### `CMakeUserPresets.json`
