@@ -1,0 +1,93 @@
+# mm-zwo-asi
+
+An open-source, portable [Micro-Manager](https://micro-manager.org) device adapter for
+ZWO ASI cameras. The first target is the ASI6200MM Pro. It is also a worked
+template for adding new devices to Micro-Manager and pymmcore-plus.
+
+[![CI](https://github.com/OWNER/mm-zwo-asi/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/mm-zwo-asi/actions/workflows/ci.yml)
+· Micro-Manager device interface **75**
+· win-64 · linux-64 · osx-arm64 (best-effort)
+· Raspberry Pi / astronomy use: [reserved for later](docs/dev/roadmap.md)
+
+Read only as far as you need. Each section ends with where to go next.
+
+---
+
+## 1. Pick your path
+
+| You are… | First step | Then read |
+|---|---|---|
+| **A microscope user** | Windows: `pixi run install-driver`, then unzip the release into your Micro-Manager folder. Linux/macOS: no driver, see the install page. | [User guide](docs/user/index.md) |
+| **A developer** | `pixi run ci` — the same as `cmake --workflow --preset ci-<os>`: configure, build, test with the fake SDK. | [Developer guide](docs/dev/index.md) |
+| **Adding a new device** | Read how this repo is laid out, then copy it. | [Template guide](docs/dev/template.md) |
+
+Next: if you use Python, the quickstart below gets a frame in a minute.
+
+---
+
+## 2. Sixty-second quickstart (pymmcore-plus)
+
+After installing the release zip into a Micro-Manager folder
+([install guide](docs/user/index.md)):
+
+```python
+from pymmcore_plus import CMMCorePlus
+
+core = CMMCorePlus()
+core.setDeviceAdapterSearchPaths([r"C:\Program Files\Micro-Manager-2.0"])  # your MM folder
+core.loadDevice("Camera", "ZWOASI", "ZWOASI-Camera")
+core.initializeDevice("Camera")
+core.setCameraDevice("Camera")
+core.setCircularBufferMemoryFootprint(4096)  # MB; a full ASI6200 frame is 122 MB
+core.setProperty("Camera", "Gain", 0)
+core.setProperty("Camera", "Offset", 20)      # offset 10 clips dark pixels to 0
+core.setExposure(10)                          # ms
+img = core.snap()                              # numpy uint16, 6388 x 9576
+```
+
+Next: [pymmcore-plus page](docs/user/pymmcore-plus.md) for sequences, or
+read on for what surprises people about this camera.
+
+---
+
+## 3. What you should know about this camera
+
+Measured on a real ASI6200MM Pro on 2026-12-18.
+
+| Fact | What to do | Details |
+|---|---|---|
+| A full frame is **122 MB** | Set the circular buffer to 2–4 GB or sequences overflow at once | [pymmcore-plus](docs/user/pymmcore-plus.md) |
+| **Software binning does not raise the frame rate** (~3.2 fps at every bin) | For speed use `Hardware Bin` on (bin 2: 13 fps) or fewer rows (1000 rows: 20 fps) | [Camera facts](docs/user/camera-facts.md) |
+| **High Speed Mode only works with RAW8** | Leave it off with RAW16; the adapter refuses the combination | [Properties](docs/user/properties.md) |
+| **Cooling reaches about 27 °C below ambient**, and closing the camera switches the cooler off | Aim for ambient − 20 °C; keep Micro-Manager open while cooled | [Cooling](docs/user/cooling.md) |
+| **Offset 10 at gain 0 clips dark pixels to 0** | Use offset 20 or more at gain 0 | [Presets](docs/user/presets.md) |
+| **Hardware bin 3 has a bright stripe at the right edge** | The adapter limits the width to 3176 at hardware bin 3 | [Camera facts](docs/user/camera-facts.md) |
+
+Next: the [user guide](docs/user/index.md) covers install, all properties
+and troubleshooting.
+
+---
+
+## 4. Repository map
+
+| Folder | What is in it |
+|---|---|
+| `src/core/` | `zwo::Camera`: portable C++17 wrapper over the ZWO SDK; enforces the camera rules |
+| `src/mm/` | The Micro-Manager adapter `mmgr_dal_ZWOASI` (device `ZWOASI-Camera`) |
+| `src/fake_sdk/` | A fake `ASICamera2` library driven by measured data, so CI needs no camera |
+| `tests/` | C++ tests (ctest), Python tests through pymmcore-plus, hardware tests, fixtures |
+| `cmake/`, `CMakePresets.json` | Build configuration; presets are the only entry point |
+| `pixi.toml`, `pixi.lock` | Pinned toolchain and tasks |
+| `third_party/` | Pinned ZWO SDK fetch script, vendored SDK header, ZWO licence |
+| `tools/` | Driver installer/check, Phase 0 hardware tools |
+| `packaging/` | Release zip extras (Linux udev rule, install notes) |
+| `docs/` | User and developer guides (MkDocs: `pixi run -e docs docs-serve`) |
+
+## 5. Licence and contributing
+
+- This code: [BSD-3-Clause](LICENSE). It is ported from the official ZWO
+  Micro-Manager adapter (BSD, © ZWO Development Team).
+- ZWO ASI Camera SDK: MIT, © ZWO — [third_party/ZWO_SDK_LICENSE.txt](third_party/ZWO_SDK_LICENSE.txt).
+  The SDK binaries are downloaded at build time, not stored in git.
+- Changes: [CHANGELOG.md](CHANGELOG.md), including the differences from the official adapter.
+- Contributing and upstreaming to Micro-Manager: [docs/dev/contributing.md](docs/dev/contributing.md).
