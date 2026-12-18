@@ -33,10 +33,3 @@ Read only as far as you need; each layer links to the next.
 Already have Micro-Manager or pymmcore-plus? Unzip the release into the
 Micro-Manager folder and follow [pymmcore-plus](user/pymmcore-plus.md) for a
 first snap in Python, or [Micro-Manager GUI](user/micro-manager.md).
-
-## Repository and licence
-
-Source, issues and releases:
-[GitHub](https://github.com/Oxford-Zeiss-Centre-of-Excellence/mm-zwo-asi).
-BSD-3-Clause; the ZWO SDK is redistributed under its own licence
-(`third_party/ZWO_SDK_LICENSE.txt`).
