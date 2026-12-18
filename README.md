@@ -1,6 +1,6 @@
 # mm-zwo-asi
 
-A portable [Micro-Manager](https://micro-manager.org) device adapter for ZWO ASI cameras, and a worked
+A portable [Micro-Manager](https://micro-manager.org) device adapter for [ZWO ASI cameras](https://www.zwoastro.com/product-category/cameras/), and a worked
 template for adding new devices to Micro-Manager and pymmcore-plus.
 
 [![CI](https://github.com/Oxford-Zeiss-Centre-of-Excellence/mm-zwo-asi/actions/workflows/ci.yml/badge.svg)](https://github.com/Oxford-Zeiss-Centre-of-Excellence/mm-zwo-asi/actions/workflows/ci.yml)
@@ -9,6 +9,21 @@ template for adding new devices to Micro-Manager and pymmcore-plus.
 · Raspberry Pi / astronomy use: [reserved for later](docs/dev/roadmap.md)
 
 Read only as far as you need. Each section ends with where to go next.
+
+## Features
+
+- **Windows, Linux and macOS** from one CMake-presets + pixi build; CI builds and tests all three ([Building](docs/dev/building.md)). macOS is not yet tested with a camera.
+- **Micro-Manager GUI**: device `ZWOASI-Camera`, installs next to the official adapter ([Micro-Manager](docs/user/micro-manager.md)).
+- **pymmcore-plus**: snaps and sequences from Python, sequence length honoured ([pymmcore-plus](docs/user/pymmcore-plus.md)).
+- **Cooling** with a bounded warm-up on close, plus fan speed ([Cooling](docs/user/cooling.md)).
+- **Gain/offset presets** checked on real dark frames ([Presets](docs/user/presets.md)).
+- **Binning and ROI**: software and hardware bin; ROI aligned to the camera's steps and read back ([Properties](docs/user/properties.md)).
+- **Explicit speed modes**: `Hardware Bin`, row ROI, High Speed Mode only with RAW8 ([Camera facts](docs/user/camera-facts.md#speed)).
+- **Per-frame metadata**, including the SDK's dropped-frame count ([pymmcore-plus](docs/user/pymmcore-plus.md#sequences-and-the-circular-buffer)).
+- **Tested without hardware**: a fake SDK replays the real camera's measured behaviour ([Fake SDK](docs/dev/fake-sdk.md)).
+- **Pinned, reproducible dependencies**: `pixi.lock`, CMake presets, hash-checked SDK download ([Build system](docs/dev/build-system.md)).
+- **A template for new devices**: which files to copy and in which order ([Template guide](docs/dev/template.md)).
+- Not yet: EFW filter wheel, Raspberry Pi ([Roadmap](docs/dev/roadmap.md)).
 
 ---
 
