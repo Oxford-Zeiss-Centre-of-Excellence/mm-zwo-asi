@@ -17,6 +17,7 @@
 | `ZWO_MOCK_NUM_CAMERAS` | 0–8 (default 1) |
 | `ZWO_MOCK_TIME_SCALE` | 0.01 = 100× faster than real (tests use it) |
 | `ZWO_MOCK_AMBIENT_C` | ambient temperature for the cooler model |
+| `ZWO_MOCK_CAP` | `1`: lens cap on, every frame (snap and video) is a dark frame; `pixi run example py-04` sets it |
 
 The built-in models are `src/mock_sdk/models/*.json`, embedded at build time;
 they use the same schema as captured fixtures (`tests/fixtures/README.md`).
@@ -30,6 +31,7 @@ they use the same schema as captured fixtures (`tests/fixtures/README.md`).
 | RAW16 + HighSpeedMode: no frames at bin 1/3, failed snaps | `speed_matrix.json` |
 | Hardware bin 3 stripe (columns 3184–3191) and start-x shift (−3) | `hwbin_quirks.json` |
 | Dark frames: level, noise, offset scale, random low tail that clips at offset 10, hardware-bin level/noise | `darks/summary.json`, model `darks`, `quirks.hw_bin_dark` |
+| Dark frames, bin 1: a fixed per-pixel pattern (offset spread, per-pixel read noise matching the measured distribution, hot pixels), the same in every frame | `darks/summary.json` entries with `temporal_std`, `fpn_std`, `sigma_ratio`, `hot_fraction`, `hot_excess_adu` (`tools/capture_darks.py`) |
 | Cooler: ΔT max 27 °C, power saturating at 100 %, switched off by `ASICloseCamera` | model `cooler` |
 | Settings kept across close/open | always |
 | A small frame queue; older frames dropped and counted | always |

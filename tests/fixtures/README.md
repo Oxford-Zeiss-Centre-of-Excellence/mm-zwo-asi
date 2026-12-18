@@ -26,9 +26,13 @@ tests/fixtures/
     speed_matrix.json       (tools/phase0/speed_matrix.py, optional)
     hwbin_quirks.json       (hand-written from real frames, optional)
     mock_extra.json         (mock-SDK-only parameters, optional)
+    cooling_curve.json      (measured cooling runs, for the docs plots)
     darks/                  (missing if captured with --no-darks)
       summary.json
       <preset>_bin<b>.npy
+      dark_views.json       (tools/capture_darks.py: conditions + statistics)
+      view_<name>.npz       (crop 256 x 256 1:1, 8 x 8 block-mean view, zero mask, histogram)
+      cal_<preset>.npz      (16 x 16 thumbnails of the offset / read-noise maps, sigma histogram)
 ```
 
 ## Conventions
@@ -270,6 +274,22 @@ change of gain, offset or bin.
   and only fall back to the `.npy` files when they are present. The bin-1 and
   bin-2 `.npy` files are git-ignored because of their size (122 MB and 30 MB),
   so CI will not have them.
+
+### Entries from `tools/capture_darks.py`
+
+`pixi run -e hw capture-darks` (lens cap on, cooler off) replaces the bin-1
+entries; bin-2/4 entries from `capture_fixtures.py` are kept. Entries with a
+32-frame stack also carry the per-pixel structure the mock SDK reproduces:
+
+| Field | Meaning |
+|---|---|
+| `temporal_std` | median per-pixel read noise, ADU |
+| `fpn_std` | spread of the per-pixel offsets (robust, minus the noise of a 32-frame mean), ADU |
+| `sigma_ratio` | per-pixel read noise / median at `percent` 1 … 99.9 |
+| `hot_fraction`, `hot_excess_adu` | pixels whose offset is > 10 × read noise above the median; 10th/50th/90th percentile of the excess |
+
+The full frames and maps stay local in `build/hw/darks/`;
+`--derive-only` rebuilds the committed `.npz` files from them.
 
 ## `capture_meta.json`
 

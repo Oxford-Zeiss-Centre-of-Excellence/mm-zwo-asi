@@ -11,6 +11,7 @@
 #include "zwo/camera.hpp"
 #include "zwo_mock.h"
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <cmath>
@@ -607,6 +608,62 @@ TEST(mock_darks_match_measurements) {
     ASISetControlValue(id, ASI_HARDWARE_BIN, 0, ASI_FALSE);
     const DarkStats sw3 = dark_snap(id, 3192, 2128, 3);
     CHECK(sw3.max < 1000);
+}
+
+namespace {
+std::vector<std::uint16_t> dark_frame(int id, int w, int h) {
+    std::vector<std::uint16_t> px(static_cast<std::size_t>(w) * h);
+    ASISetROIFormat(id, w, h, 1, ASI_IMG_RAW16);
+    ASISetControlValue(id, ASI_EXPOSURE, 10000, ASI_FALSE);
+    ASIStartExposure(id, ASI_TRUE);
+    ASI_EXPOSURE_STATUS st = ASI_EXP_WORKING;
+    while (ASIGetExpStatus(id, &st) == ASI_SUCCESS && st == ASI_EXP_WORKING)
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    if (st == ASI_EXP_SUCCESS)
+        ASIGetDataAfterExp(id, reinterpret_cast<unsigned char*>(px.data()), static_cast<long>(px.size() * 2));
+    return px;
+}
+// Per-pixel sigma over n dark frames (two-pass; small ROI).
+std::vector<double> pixel_sigma(int id, int w, int h, int n) {
+    std::vector<std::vector<std::uint16_t>> f;
+    for (int k = 0; k < n; ++k) f.push_back(dark_frame(id, w, h));
+    std::vector<double> sig(f[0].size());
+    for (std::size_t i = 0; i < sig.size(); ++i) {
+        double m = 0, v = 0;
+        for (const auto& fr : f) m += fr[i];
+        m /= n;
+        for (const auto& fr : f) v += (fr[i] - m) * (fr[i] - m);
+        sig[i] = std::sqrt(v / (n - 1));
+    }
+    return sig;
+}
+}  // namespace
+
+TEST(mock_darks_have_a_fixed_pixel_pattern) {
+    // 32-frame dark stacks of the real ASI6200 (dark_views.json, 2026-12-18):
+    // gain 0 / offset 20: median read noise 3.84 ADU, 0.33 % of pixels above 5 x.
+    // The mock gives each pixel its own noise level, the same in every frame.
+    Camera cam(0);
+    if (!is_asi6200(cam)) SKIP("ASI6200 dark model");
+    const int id = cam.id();
+    ASISetControlValue(id, ASI_GAIN, 0, ASI_FALSE);
+    ASISetControlValue(id, ASI_OFFSET, 20, ASI_FALSE);
+    const int w = 256, h = 256, n = 16;
+    const std::vector<double> a = pixel_sigma(id, w, h, n);
+    const std::vector<double> b = pixel_sigma(id, w, h, n);
+    std::vector<double> sorted = a;
+    std::nth_element(sorted.begin(), sorted.begin() + sorted.size() / 2, sorted.end());
+    const double med = sorted[sorted.size() / 2];
+    CHECK(std::fabs(med - 3.84) < 0.3);
+    std::size_t noisy_a = 0, both = 0;
+    for (std::size_t i = 0; i < a.size(); ++i) {
+        const bool na = a[i] > 5 * med, nb = b[i] > 5 * med;
+        noisy_a += na;
+        both += na && nb;
+    }
+    const double frac = static_cast<double>(noisy_a) / static_cast<double>(a.size());
+    CHECK(frac > 0.001 && frac < 0.02);
+    CHECK(both * 2 > noisy_a);  // the same pixels are noisy in an independent stack
 }
 
 TEST(mock_frame_rates_match_measurements) {

@@ -68,6 +68,13 @@ struct Model {
     struct DarkStat {
         int bin, gain, offset;
         double mean, std;
+        // Per-pixel structure from a 32-frame dark stack (capture_darks.py), bin 1 only.
+        // temporal_std: median per-pixel read noise; fpn_std: spread of the per-pixel
+        // offsets; sigma_ratio: per-pixel read noise / median at the given percentiles;
+        // hot pixels: fraction and excess level (10th/50th/90th percentile, ADU).
+        double temporal_std = 0, fpn_std = 0, hot_fraction = 0;
+        std::vector<double> ratio_pct, ratio;
+        std::vector<double> hot_excess;
     };
     std::vector<DarkStat> darks;  // from darks/summary.json (captured fixtures only)
     // Timing (timings.json): full-frame video period and first-frame latency
@@ -258,8 +265,20 @@ void parse_dark_model(Model& m, const json& d) {
     if (!d.is_object()) return;
     if (d.contains("frames"))
         for (const auto& f : d["frames"])
-            m.darks.push_back({jget<int>(f, "bin", 1), jget<int>(f, "gain", 0), jget<int>(f, "offset", 0),
-                               jget<double>(f, "mean", 0.0), jget<double>(f, "std", 0.0)});
+        {
+            Model::DarkStat ds{jget<int>(f, "bin", 1), jget<int>(f, "gain", 0), jget<int>(f, "offset", 0),
+                               jget<double>(f, "mean", 0.0), jget<double>(f, "std", 0.0)};
+            ds.temporal_std = jget<double>(f, "temporal_std", 0.0);
+            ds.fpn_std = jget<double>(f, "fpn_std", 0.0);
+            ds.hot_fraction = jget<double>(f, "hot_fraction", 0.0);
+            if (f.contains("sigma_ratio") && f["sigma_ratio"].is_object()) {
+                ds.ratio_pct = f["sigma_ratio"].value("percent", std::vector<double>{});
+                ds.ratio = f["sigma_ratio"].value("ratio", std::vector<double>{});
+                if (ds.ratio_pct.size() != ds.ratio.size()) ds.ratio_pct.clear(), ds.ratio.clear();
+            }
+            if (f.contains("hot_excess_adu")) ds.hot_excess = f["hot_excess_adu"].get<std::vector<double>>();
+            m.darks.push_back(std::move(ds));
+        }
     m.offset_adu_per_step = jget<double>(d, "offset_adu_per_step", m.offset_adu_per_step);
     if (d.contains("low_tail") && d["low_tail"].is_object()) {
         const json& t = d["low_tail"];
@@ -416,6 +435,7 @@ struct MockCamera {
     double exp_total_ms = 0;
     unsigned long long snap_counter = 0;
     bool exposure_is_dark = false;
+    bool cap_on = false;  // ZWO_MOCK_CAP=1: lens cap on, every frame is a dark frame
     std::uint64_t noise_state = 0x9E3779B97F4A7C15ull;
 
     Clock::time_point video_start;
@@ -557,6 +577,42 @@ struct MockCamera {
     // Dark frame (ASIStartExposure(..., bIsDark=TRUE)) from captured statistics:
     // approximately normal noise with the mean/std recorded for the closest
     // (bin, gain, offset). Returns false if the fixture has no dark data.
+    // Deterministic per-pixel draws from the sensor position (no state).
+    struct PixelDraw {
+        double gauss, u_sigma, u_hot, u_level;
+    };
+    static std::uint64_t mix64(std::uint64_t z) {  // splitmix64 finaliser
+        z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
+        z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
+        return z ^ (z >> 31);
+    }
+    static PixelDraw pixel_draw(int sx, int sy) {
+        std::uint64_t h = mix64((static_cast<std::uint64_t>(static_cast<std::uint32_t>(sy)) << 32) ^
+                                static_cast<std::uint32_t>(sx) ^ 0x5EED0F2C0FFEEull);
+        auto next = [&h] {
+            h = mix64(h + 0x9E3779B97F4A7C15ull);
+            return static_cast<double>(h >> 11) / 9007199254740992.0;
+        };
+        double g = 0;
+        for (int k = 0; k < 4; ++k) g += next();
+        return {(g - 2.0) * std::sqrt(3.0), next(), next(), next()};
+    }
+    // Per-pixel read noise / median at percentile p (linear between the measured points).
+    static double ratio_at(const Model::DarkStat& d, double p) {
+        const auto& x = d.ratio_pct;
+        const auto& y = d.ratio;
+        if (p <= x.front()) return y.front();
+        if (p >= x.back()) return y.back();
+        for (std::size_t k = 1; k < x.size(); ++k)
+            if (p <= x[k]) return y[k - 1] + (y[k] - y[k - 1]) * (p - x[k - 1]) / (x[k] - x[k - 1]);
+        return y.back();
+    }
+    // Hot-pixel excess from its 10th/50th/90th percentiles, u in [0, 1).
+    static double lerp3(const std::vector<double>& q, double u) {
+        if (u < 0.5) return q[0] + (q[1] - q[0]) * (u / 0.5);
+        return q[1] + (q[2] - q[1]) * ((u - 0.5) / 0.5);
+    }
+
     bool render_dark(unsigned char* buf) {
         if (model.darks.empty()) return false;
         const long gain = control_value(ASI_GAIN, 0), offset = control_value(ASI_OFFSET, 0);
@@ -592,11 +648,28 @@ struct MockCamera {
             noise_state = noise_state * 6364136223846793005ull + 1442695040888963407ull;
             return static_cast<double>(noise_state >> 11) / 9007199254740992.0;
         };
+        // Fixed per-pixel pattern (lens-cap darks): the same pixel has the same
+        // offset, read noise and hot level in every frame, so a dark stack
+        // reduces to a real-looking offset map and read-noise map.
+        const bool pattern = !hw && bin == 1 && best->temporal_std > 0;
+        if (pattern) sigma = best->temporal_std;
         const std::size_t n = static_cast<std::size_t>(width) * height;
         for (std::size_t i = 0; i < n; ++i) {
             double u = 0;  // Irwin-Hall(4): mean 2, variance 1/3
             for (int k = 0; k < 4; ++k) u += uniform();
-            double level = mean + (u - 2.0) * std::sqrt(3.0) * sigma;
+            double level;
+            if (pattern) {
+                const int sx = start_x + static_cast<int>(i % static_cast<std::size_t>(width));
+                const int sy = start_y + static_cast<int>(i / static_cast<std::size_t>(width));
+                const PixelDraw d = pixel_draw(sx, sy);
+                double extra = best->fpn_std * d.gauss;
+                if (d.u_hot < best->hot_fraction && best->hot_excess.size() == 3)
+                    extra += lerp3(best->hot_excess, d.u_level);
+                const double r = best->ratio.empty() ? 1.0 : ratio_at(*best, d.u_sigma * 100.0);
+                level = mean + extra + (u - 2.0) * std::sqrt(3.0) * sigma * r;
+            } else {
+                level = mean + (u - 2.0) * std::sqrt(3.0) * sigma;
+            }
             if (tail) {
                 const double r = uniform();
                 if (r < model.deep_fraction)
@@ -673,7 +746,7 @@ std::string g_load_error;
 
 std::string env_key() {
     std::string k;
-    for (const char* name : {"ZWO_MOCK_FIXTURE", "ZWO_MOCK_MODEL", "ZWO_MOCK_NUM_CAMERAS", "ZWO_MOCK_TIME_SCALE"}) {
+    for (const char* name : {"ZWO_MOCK_FIXTURE", "ZWO_MOCK_MODEL", "ZWO_MOCK_NUM_CAMERAS", "ZWO_MOCK_TIME_SCALE", "ZWO_MOCK_CAP"}) {
         const char* v = std::getenv(name);
         k += name;
         k += '=';
@@ -706,6 +779,7 @@ void ensure_loaded() {
             cam->model = m;
             cam->model.info.CameraID = k;
             cam->time_scale = std::max(1e-4, env_double("ZWO_MOCK_TIME_SCALE", 1.0));
+            cam->cap_on = env_double("ZWO_MOCK_CAP", 0.0) != 0.0;
             if (ControlState* t = cam->control(ASI_TEMPERATURE)) cam->ambient_c = t->value / 10.0;
             if (!std::isnan(m.cooler_ambient_c)) cam->ambient_c = m.cooler_ambient_c;
             cam->ambient_c = env_double("ZWO_MOCK_AMBIENT_C", cam->ambient_c);
@@ -1014,7 +1088,7 @@ ASI_ERROR_CODE ASIGetVideoData(int iCameraID, unsigned char* pBuffer, long lBuff
             if (frame > cam->last_video_frame + 1)
                 cam->dropped += static_cast<int>(frame - cam->last_video_frame - 1);
             cam->last_video_frame = frame;
-            cam->render(pBuffer, static_cast<unsigned long long>(frame));
+            if (!cam->cap_on || !cam->render_dark(pBuffer)) cam->render(pBuffer, static_cast<unsigned long long>(frame));
             rc = ASI_SUCCESS;
             break;
         }
@@ -1091,7 +1165,7 @@ ASI_ERROR_CODE ASIGetDataAfterExp(int iCameraID, unsigned char* pBuffer, long lB
         return ASI_ERROR_GENERAL_ERROR;
     }
     if (!pBuffer || lBuffSize < cam->frame_bytes()) return ASI_ERROR_BUFFER_TOO_SMALL;
-    if (!cam->exposure_is_dark || !cam->render_dark(pBuffer)) cam->render(pBuffer, cam->snap_counter);
+    if (!(cam->exposure_is_dark || cam->cap_on) || !cam->render_dark(pBuffer)) cam->render(pBuffer, cam->snap_counter);
     cam->snap_counter++;
     cam->state = State::Idle;
     cam->exp_status = ASI_EXP_IDLE;

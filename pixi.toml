@@ -82,6 +82,7 @@ pymmcore-plus = "==0.19.*"
 [feature.test.tasks]
 pytest = { cmd = "pytest tests/python", description = "Load the adapter in pymmcore-plus (mock SDK)" }
 test = { cmd = "pytest tests/python", depends-on = ["test-cpp"], description = "ctest + pytest against the mock SDK" }
+example = { cmd = "python tools/run_example.py", description = "Run a lesson example on the mock SDK: pixi run example py-00 (or cpp-00; --mm DIR for a real camera)" }
 test-hardware = { cmd = "pytest tests/python -m hardware --run-hardware", description = "Tests on a real camera (adapter built with build-release)" }
 
 # ---------------------------------------------------------------------------
@@ -97,6 +98,7 @@ pymmcore-plus = { version = "==0.19.*", extras = ["cli"] }
 [feature.hw.tasks]
 smoke-official = { cmd = "python tools/phase0/smoke_official.py", description = "Phase 0: official MM ZWO adapter smoke test" }
 capture-fixtures = { cmd = "python tools/phase0/capture_fixtures.py", description = "Phase 0: record SDK behaviour into tests/fixtures/" }
+capture-darks = { cmd = "python tools/capture_darks.py", description = "Real camera, cap on: preset darks, 10 s dark, 32-frame calibration stacks -> tests/fixtures/<model>/darks/" }
 install-adapter = { cmd = "python tools/install_adapter.py", description = "Copy the built adapter + ASICamera2 into a Micro-Manager folder (--mm DIR, default: mmcore find)" }
 mm-setup-official = { cmd = "python tools/mm_setup_official.py", depends-on = ["fetch-sdk-efw"], description = "Install the pinned MM nightly + copy ASICamera2/EFW_filter DLLs for the official adapter" }
 fetch-sdk-efw = { cmd = "python third_party/fetch_sdk.py --with-efw", description = "fetch-sdk plus the EFW SDK (official adapter only)" }

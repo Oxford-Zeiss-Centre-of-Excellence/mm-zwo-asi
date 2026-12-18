@@ -1,28 +1,160 @@
 {
   "exposure_us": 10000,
+  "_comment": "bin 1: capture_darks.py; bin 2/4: capture_fixtures.py",
   "frames": [
     {
-      "shape": [
-        6388,
-        9576
-      ],
-      "dtype": "uint16",
-      "mean": 102.684,
-      "std": 4.646,
-      "min": 0,
-      "max": 237,
-      "p0_1": 73.0,
-      "zero_fraction": 1.1443239700168811e-07,
-      "saturated_fraction": 0.0,
-      "low4bits_nonzero_fraction": 0.9745742003202538,
-      "file": "highest_dr_bin1.npy",
+      "file": "view_highest_dr.npz",
       "preset": "highest_dr",
+      "gain": 0,
+      "offset": 20,
+      "bin": 1,
+      "exposure_us": 10000,
+      "mean": 202.706,
+      "std": 4.692,
+      "min": 97,
+      "max": 1237,
+      "p0_1": 175.0,
+      "zero_fraction": 0.0,
+      "temperature_c": 35.5,
+      "session": "2026-12-18, cooler off, lens cap on",
+      "temporal_std": 3.835,
+      "fpn_std": 0.486,
+      "sigma_ratio": {
+        "percent": [
+          1,
+          5,
+          25,
+          50,
+          75,
+          95,
+          99,
+          99.9
+        ],
+        "ratio": [
+          0.698,
+          0.781,
+          0.905,
+          1.0,
+          1.114,
+          1.712,
+          3.543,
+          6.588
+        ]
+      },
+      "hot_fraction": 6.375519261522623e-07,
+      "hot_excess_adu": [
+        42.5,
+        88.6,
+        359.8
+      ]
+    },
+    {
+      "file": "view_hcg.npz",
+      "preset": "hcg",
+      "gain": 100,
+      "offset": 50,
+      "bin": 1,
+      "exposure_us": 10000,
+      "mean": 502.892,
+      "std": 5.983,
+      "min": 356,
+      "max": 3808,
+      "p0_1": 463.0,
+      "zero_fraction": 0.0,
+      "temperature_c": 35.5,
+      "session": "2026-12-18, cooler off, lens cap on",
+      "temporal_std": 4.427,
+      "fpn_std": 0.79,
+      "sigma_ratio": {
+        "percent": [
+          1,
+          5,
+          25,
+          50,
+          75,
+          95,
+          99,
+          99.9
+        ],
+        "ratio": [
+          0.681,
+          0.764,
+          0.894,
+          1.0,
+          1.143,
+          2.019,
+          4.31,
+          8.051
+        ]
+      },
+      "hot_fraction": 1.209713911160703e-06,
+      "hot_excess_adu": [
+        46.6,
+        84.2,
+        938.0
+      ]
+    },
+    {
+      "file": "view_lowest_rn.npz",
+      "preset": "lowest_rn",
+      "gain": 300,
+      "offset": 50,
+      "bin": 1,
+      "exposure_us": 10000,
+      "mean": 509.624,
+      "std": 50.895,
+      "min": 0,
+      "max": 31408,
+      "p0_1": 132.0,
+      "zero_fraction": 0.00036866848816886715,
+      "temperature_c": 35.5,
+      "session": "2026-12-18, cooler off, lens cap on",
+      "temporal_std": 34.401,
+      "fpn_std": 6.106,
+      "sigma_ratio": {
+        "percent": [
+          1,
+          5,
+          25,
+          50,
+          75,
+          95,
+          99,
+          99.9
+        ],
+        "ratio": [
+          0.662,
+          0.746,
+          0.882,
+          1.0,
+          1.173,
+          2.321,
+          5.171,
+          9.489
+        ]
+      },
+      "hot_fraction": 2.321342910605673e-06,
+      "hot_excess_adu": [
+        357.3,
+        434.7,
+        4614.0
+      ]
+    },
+    {
+      "file": "view_clip_0_10.npz",
+      "preset": "clip_0_10",
       "gain": 0,
       "offset": 10,
       "bin": 1,
       "exposure_us": 10000,
-      "snap_s": 0.7518,
-      "temperature_c": 2.3
+      "mean": 102.713,
+      "std": 4.691,
+      "min": 0,
+      "max": 1246,
+      "p0_1": 75.0,
+      "zero_fraction": 1.6347485285955444e-08,
+      "temperature_c": 35.4,
+      "session": "2026-12-18, cooler off, lens cap on"
     },
     {
       "shape": [
@@ -45,7 +177,8 @@
       "bin": 2,
       "exposure_us": 10000,
       "snap_s": 0.8106,
-      "temperature_c": 2.3
+      "temperature_c": 2.3,
+      "session": "2026-12-18 12:58, cooler on, ~2.3 C (previous presets)"
     },
     {
       "shape": [
@@ -68,30 +201,8 @@
       "bin": 4,
       "exposure_us": 10000,
       "snap_s": 0.8127,
-      "temperature_c": 2.3
-    },
-    {
-      "shape": [
-        6388,
-        9576
-      ],
-      "dtype": "uint16",
-      "mean": 502.851,
-      "std": 6.002,
-      "min": 336,
-      "max": 823,
-      "p0_1": 460.0,
-      "zero_fraction": 0.0,
-      "saturated_fraction": 0.0,
-      "low4bits_nonzero_fraction": 0.9646599736138509,
-      "file": "hcg_bin1.npy",
-      "preset": "hcg",
-      "gain": 100,
-      "offset": 50,
-      "bin": 1,
-      "exposure_us": 10000,
-      "snap_s": 0.8079,
-      "temperature_c": 2.4
+      "temperature_c": 2.3,
+      "session": "2026-12-18 12:58, cooler on, ~2.3 C (previous presets)"
     },
     {
       "shape": [
@@ -114,7 +225,8 @@
       "bin": 2,
       "exposure_us": 10000,
       "snap_s": 0.8112,
-      "temperature_c": 2.3
+      "temperature_c": 2.3,
+      "session": "2026-12-18 12:58, cooler on, ~2.3 C (previous presets)"
     },
     {
       "shape": [
@@ -137,77 +249,8 @@
       "bin": 4,
       "exposure_us": 10000,
       "snap_s": 0.9707,
-      "temperature_c": 2.3
-    },
-    {
-      "shape": [
-        6388,
-        9576
-      ],
-      "dtype": "uint16",
-      "mean": 102.691,
-      "std": 4.646,
-      "min": 0,
-      "max": 225,
-      "p0_1": 73.0,
-      "zero_fraction": 1.6347485285955444e-07,
-      "saturated_fraction": 0.0,
-      "low4bits_nonzero_fraction": 0.9746348821856352,
-      "file": "unity_bin1.npy",
-      "preset": "unity",
-      "gain": 0,
-      "offset": 10,
-      "bin": 1,
-      "exposure_us": 10000,
-      "snap_s": 0.7721,
-      "temperature_c": 2.5
-    },
-    {
-      "shape": [
-        3194,
-        4784
-      ],
-      "dtype": "uint16",
-      "mean": 102.319,
-      "std": 2.363,
-      "min": 66,
-      "max": 136,
-      "p0_1": 91.0,
-      "zero_fraction": 0.0,
-      "saturated_fraction": 0.0,
-      "low4bits_nonzero_fraction": 0.9953322282791941,
-      "file": "unity_bin2.npy",
-      "preset": "unity",
-      "gain": 0,
-      "offset": 10,
-      "bin": 2,
-      "exposure_us": 10000,
-      "snap_s": 0.8217,
-      "temperature_c": 2.5
-    },
-    {
-      "shape": [
-        1596,
-        2392
-      ],
-      "dtype": "uint16",
-      "mean": 102.22,
-      "std": 1.216,
-      "min": 91,
-      "max": 116,
-      "p0_1": 98.0,
-      "zero_fraction": 0.0,
-      "saturated_fraction": 0.0,
-      "low4bits_nonzero_fraction": 0.9998153305504565,
-      "file": "unity_bin4.npy",
-      "preset": "unity",
-      "gain": 0,
-      "offset": 10,
-      "bin": 4,
-      "exposure_us": 10000,
-      "snap_s": 0.7426,
-      "temperature_c": 2.5
+      "temperature_c": 2.3,
+      "session": "2026-12-18 12:58, cooler on, ~2.3 C (previous presets)"
     }
-  ],
-  "cooler_on": 1
+  ]
 }

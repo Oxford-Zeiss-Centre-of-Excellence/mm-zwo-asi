@@ -1,0 +1,180 @@
+{
+  "camera": "ZWO ASI6200MM Pro",
+  "date": "2026-12-18",
+  "conditions": "bin 1, RAW16, lens cap on, cooler off, USBTraffic as opened by the adapter",
+  "sdk": "1, 42, 0, 0",
+  "shots": {
+    "highest_dr": {
+      "gain": 0,
+      "offset": 20,
+      "exposure_ms": 10.0,
+      "sensor_temperature_c": 35.5,
+      "frame": {
+        "shape": [
+          6388,
+          9576
+        ],
+        "dtype": "uint16",
+        "mean": 202.706,
+        "std": 4.692,
+        "min": 97,
+        "max": 1237,
+        "p0_1": 175.0,
+        "p99_9": 234.0,
+        "zeros": 0,
+        "zero_fraction": 0.0
+      },
+      "crop_zeros": 0,
+      "crop_box": "centre 256 x 256",
+      "view_block": 8,
+      "file": "view_highest_dr.npz",
+      "calibration": {
+        "frames": 32,
+        "sensor_temperature_c": 35.5,
+        "seconds": 90.3,
+        "summary": {
+          "median_offset_adu": 202.69,
+          "median_read_noise_adu": 3.835,
+          "hot_pixels": 39,
+          "noisy_pixels": 204891,
+          "zero_value_mean_pixels": 0,
+          "column_mean_std_adu": 0.066,
+          "column_mean_max_abs_adu": 0.248
+        },
+        "file": "cal_highest_dr.npz"
+      }
+    },
+    "hcg": {
+      "gain": 100,
+      "offset": 50,
+      "exposure_ms": 10.0,
+      "sensor_temperature_c": 35.5,
+      "frame": {
+        "shape": [
+          6388,
+          9576
+        ],
+        "dtype": "uint16",
+        "mean": 502.892,
+        "std": 5.983,
+        "min": 356,
+        "max": 3808,
+        "p0_1": 463.0,
+        "p99_9": 547.0,
+        "zeros": 0,
+        "zero_fraction": 0.0
+      },
+      "crop_zeros": 0,
+      "crop_box": "centre 256 x 256",
+      "view_block": 8,
+      "file": "view_hcg.npz",
+      "calibration": {
+        "frames": 32,
+        "sensor_temperature_c": 35.5,
+        "seconds": 88.9,
+        "summary": {
+          "median_offset_adu": 502.84,
+          "median_read_noise_adu": 4.427,
+          "hot_pixels": 74,
+          "noisy_pixels": 400824,
+          "zero_value_mean_pixels": 0,
+          "column_mean_std_adu": 0.082,
+          "column_mean_max_abs_adu": 0.677
+        },
+        "file": "cal_hcg.npz"
+      }
+    },
+    "lowest_rn": {
+      "gain": 300,
+      "offset": 50,
+      "exposure_ms": 10.0,
+      "sensor_temperature_c": 35.5,
+      "frame": {
+        "shape": [
+          6388,
+          9576
+        ],
+        "dtype": "uint16",
+        "mean": 509.624,
+        "std": 50.895,
+        "min": 0,
+        "max": 31408,
+        "p0_1": 132.0,
+        "p99_9": 929.0,
+        "zeros": 22552,
+        "zero_fraction": 0.00036866848816886715
+      },
+      "crop_zeros": 24,
+      "crop_box": "centre 256 x 256",
+      "view_block": 8,
+      "file": "view_lowest_rn.npz",
+      "calibration": {
+        "frames": 32,
+        "sensor_temperature_c": 35.5,
+        "seconds": 91.5,
+        "summary": {
+          "median_offset_adu": 509.25,
+          "median_read_noise_adu": 34.401,
+          "hot_pixels": 142,
+          "noisy_pixels": 666430,
+          "zero_value_mean_pixels": 0,
+          "column_mean_std_adu": 0.394,
+          "column_mean_max_abs_adu": 6.115
+        },
+        "file": "cal_lowest_rn.npz"
+      }
+    },
+    "clip_0_10": {
+      "gain": 0,
+      "offset": 10,
+      "exposure_ms": 10.0,
+      "sensor_temperature_c": 35.4,
+      "frame": {
+        "shape": [
+          6388,
+          9576
+        ],
+        "dtype": "uint16",
+        "mean": 102.713,
+        "std": 4.691,
+        "min": 0,
+        "max": 1246,
+        "p0_1": 75.0,
+        "p99_9": 134.0,
+        "zeros": 1,
+        "zero_fraction": 1.6347485285955444e-08
+      },
+      "crop_zeros": 0,
+      "crop_box": "centre 256 x 256",
+      "view_block": 8,
+      "file": "view_clip_0_10.npz"
+    },
+    "long_10s": {
+      "gain": 100,
+      "offset": 50,
+      "exposure_ms": 10000.0,
+      "sensor_temperature_c": 35.3,
+      "frame": {
+        "shape": [
+          6388,
+          9576
+        ],
+        "dtype": "uint16",
+        "mean": 514.009,
+        "std": 62.777,
+        "min": 374,
+        "max": 65535,
+        "p0_1": 472.0,
+        "p99_9": 659.0,
+        "zeros": 0,
+        "zero_fraction": 0.0
+      },
+      "crop_zeros": 0,
+      "crop_box": "centre 256 x 256",
+      "view_block": 8,
+      "file": "view_long_10s.npz"
+    }
+  },
+  "sensor_temperature_start_c": 35.5,
+  "sensor_temperature_end_c": 35.3
+}
