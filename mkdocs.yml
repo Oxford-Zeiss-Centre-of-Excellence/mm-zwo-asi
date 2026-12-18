@@ -11,7 +11,7 @@ site_url: https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/
 repo_url: https://github.com/Oxford-Zeiss-Centre-of-Excellence/mm-zwo-asi
 repo_name: mm-zwo-asi
 edit_uri: edit/main/docs/
-copyright: mm-zwo-asi · Oxford-ZEISS Centre of Excellence · BSD-3-Clause
+copyright: Oxford-ZEISS Centre of Excellence · BSD-3-Clause
 # Relative links only: the site also works opened from disk.
 use_directory_urls: false
 strict: true
