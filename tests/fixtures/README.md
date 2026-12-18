@@ -70,7 +70,7 @@ The `ASI_CAMERA_INFO` fields, unchanged, plus two extra keys:
 | `BitDepth` | int | real ADC depth; report this as the camera's bit depth, don't assume one |
 | `IsTriggerCam` | 0/1 | |
 | `sdk_version` | str | `ASIGetSDKVersion()`, e.g. `"1, 42, 0, 0"` |
-| `serial` | str \| null | `"REDACTED"` unless captured with `--keep-serial`; `null` if the camera has none |
+| `serial` | str \| null | `"REDACTED"` unless captured with `--keep-serial`; `null` if the camera has none. The mock SDK reports `"REDACTED"` as 16 zeros, and `null` as "no serial number" (`ASIGetSerialNumber` fails) |
 
 ## `controls.json`
 

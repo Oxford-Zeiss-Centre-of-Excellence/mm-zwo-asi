@@ -43,6 +43,11 @@ ZWOMOCK_API int ZWOMock_LastVideoWaitMs(int id);
  *  with a short exposure. -1 for an unknown id. */
 ZWOMOCK_API double ZWOMock_ReadoutMs(int id);
 
+/** Set what ASIGetSerialNumber reports for camera `id`: 16 hex digits, or
+ *  NULL for a camera without a serial number (ASI_ERROR_GENERAL_ERROR). Any
+ *  other string reads as 16 zeros. Returns 0, or -1 for an unknown id. */
+ZWOMOCK_API int ZWOMock_SetSerial(int id, const char* hex);
+
 /** The synthetic pixel value (native bit depth, before MSB alignment) at
  *  binned sensor coordinate (sx, sy) of frame `frame` with the Offset control
  *  at `offset`. Formula: (offset * 16 + sx + 7 * sy + 13 * frame) mod 2^bit_depth. */

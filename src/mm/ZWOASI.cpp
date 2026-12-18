@@ -31,6 +31,7 @@ const char* const kPropBitDepth = "BitDepth";
 const char* const kPropPixelSize = "PixelSize (um)";
 const char* const kPropFlip = "Flip";
 const char* const kPropTriggerMode = "TriggerMode";
+const char* const kPropSerial = "SerialNumber";
 const char* const kPropDropped = "DroppedFrames";
 const char* const kPropUsbfs = "usbfs_memory_mb";
 const char* const kPropHighSpeed = "High Speed Mode";
@@ -229,6 +230,16 @@ int ZwoAsiCamera::Initialize() {
         } catch (const zwo::SdkError&) {
             // not all cameras implement ASIGetGainOffset
         }
+
+        // --8<-- [start:lesson02]
+        // Read-only, and only if the camera has a serial number. Never fail
+        // the whole initialisation over it.
+        try {
+            if (const auto serial = cam_->serial_number()) CreateStringProperty(kPropSerial, serial->c_str(), true);
+        } catch (const zwo::SdkError& e) {
+            LogMessage(std::string("no SerialNumber property: ") + e.what(), true);
+        }
+        // --8<-- [end:lesson02]
 
         CreateIntegerProperty(kPropDropped, 0, true, new CPropertyAction(this, &ZwoAsiCamera::OnDroppedFrames));
 

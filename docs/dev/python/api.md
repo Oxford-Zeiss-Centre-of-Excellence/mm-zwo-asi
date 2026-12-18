@@ -32,6 +32,7 @@ after `initializeDevice`.
 |---|---|---|---|
 | `CameraName` | string | `ZWO ASI6200MM Pro` | `ASI_CAMERA_INFO.Name` |
 | `CameraID` | int | `0` | `ASI_CAMERA_INFO.CameraID` |
+| `SerialNumber` | string | 16 hex digits; absent if the camera has none | `ASIGetSerialNumber` |
 | `SDKVersion` | string | `1, 42, 0, 0` | `ASIGetSDKVersion` |
 | `USB Host` | string | `USB3` / `USB2` | `IsUSB3Host` |
 | `BitDepth` | int | `16` | `ASI_CAMERA_INFO.BitDepth` (ADC bits, not the container) |

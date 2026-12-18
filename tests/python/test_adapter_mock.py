@@ -83,6 +83,14 @@ def test_properties_present(core):
     assert "White Balance Red" not in props  # mono camera
 
 
+# --8<-- [start:lesson02]
+def test_serial_number_is_read_only_hex(core):
+    # C++ lesson 02: the mock reports 16 zeros for the redacted fixture serial
+    assert core.getProperty(CAM, "SerialNumber") == "0000000000000000"
+    assert core.isPropertyReadOnly(CAM, "SerialNumber")
+# --8<-- [end:lesson02]
+
+
 def test_bit_depth_is_sensor_depth(core):
     # Rule 4: ASI6200 has a native 16-bit ADC -> 16, and no shifted format
     assert core.getProperty(CAM, "BitDepth") == "16"

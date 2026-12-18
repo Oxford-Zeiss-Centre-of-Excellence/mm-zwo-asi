@@ -17,7 +17,7 @@ pixi run ci
 camera's measured behaviour. It ends with:
 
 ```
-100% tests passed out of 75
+100% tests passed out of 79
 ```
 
 Then load the adapter in pymmcore-plus, still without a camera:
@@ -27,7 +27,7 @@ pixi run -e test pytest tests/python
 ```
 
 ```
-44 passed, 17 skipped
+46 passed, 17 skipped
 ```
 
 The 17 skipped tests need a real camera ([Testing](testing.md)).
@@ -61,10 +61,29 @@ and ends with the one change needed for a real camera.
 |---|---|---|---|---|
 | 00 | [Hello world](python/00-hello.md) | `pixi run example py-00` | [Hello world](cpp/00-hello.md) | `pixi run example cpp-00` |
 | 01 | [Settings](python/01-settings.md) | `pixi run example py-01` | [Stream](cpp/01-stream.md) | `pixi run example cpp-01` |
-| 02 | [Sequence](python/02-sequence.md) | `pixi run example py-02` | [Add a property end to end](cpp/02-add-property.md) | worked diff |
+| 02 | [Sequence](python/02-sequence.md) | `pixi run example py-02` | [Add a property end to end](cpp/02-add-property.md) | test first: ctest, pytest |
 | 03 | [Cooling](python/03-cooling.md) | `pixi run example py-03` | | |
 | 04 | [Dark calibration](python/04-dark-calibration.md) | `pixi run example py-04` | | |
 | API | [Python API reference](python/api.md) | | [C++ API reference](cpp/api.md) | |
+
+## 4. The test-first loop
+
+Every change to the adapter follows the same loop, on the mock SDK, without a
+camera:
+
+1. Write the test that says what should happen; run it and see it fail (red).
+2. Make the mock SDK behave as ZWO documents, if it does not yet.
+3. Change the core or the adapter until the test passes (green).
+4. `pixi run ci` and `pixi run test` before you commit.
+
+| Layer | Test | Run one |
+|---|---|---|
+| core | doctest case in `tests/core/` | `pixi run ctest --preset win-mock -R <name>` |
+| adapter | pytest in `tests/python/` | `pixi run -e test python -m pytest tests/python -k <name>` |
+| docs | the property and API tables | `pixi run -e test python -m pytest tests/python/test_docs_snippets.py` |
+
+[C++ 02 Add a property end to end](cpp/02-add-property.md) walks the loop once,
+with the real red and green output. [Testing](testing.md) lists every test.
 
 ## Where next
 

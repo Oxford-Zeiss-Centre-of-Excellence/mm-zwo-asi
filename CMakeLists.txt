@@ -15,6 +15,7 @@ project(mm_zwo_asi
 option(ZWO_BUILD_MM_ADAPTER "Build the Micro-Manager adapter (mmgr_dal_ZWOASI)" ON)
 option(ZWO_USE_MOCK_SDK "Build and link the mock ASICamera2 library instead of ZWO's SDK" OFF)
 option(ZWO_BUILD_TESTS "Build the C++ tests (ctest)" ${PROJECT_IS_TOP_LEVEL})
+option(ZWO_BUILD_EXAMPLES "Build the C++ lesson examples (examples/cpp)" ${PROJECT_IS_TOP_LEVEL})
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -49,6 +50,10 @@ endif()
 if(ZWO_BUILD_TESTS)
     enable_testing()
     add_subdirectory(tests)
+endif()
+
+if(ZWO_BUILD_EXAMPLES)
+    add_subdirectory(examples/cpp)
 endif()
 
 if(ZWO_BUILD_MM_ADAPTER)

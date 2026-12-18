@@ -742,3 +742,20 @@ TEST_CASE("rule10_open_resets_leftover_state") {
     expect_no_violations(cam);
 }
 
+// ---- serial number (C++ lesson 02: add a property end to end) ---------------------
+
+// --8<-- [start:lesson02]
+TEST_CASE("serial_number_reads_the_sdk") {
+    Camera cam(0);
+    // the fixtures carry no real serial: the mock reports 16 zeros for "REDACTED"
+    const std::string expected = is_asi6200(cam) ? "0000000000000000" : "0000000000000012";
+    CHECK_EQ(cam.serial_number().value_or("none"), expected);
+
+    REQUIRE_EQ(ZWOMock_SetSerial(cam.id(), "1234abcd5678ef90"), 0);
+    CHECK_EQ(cam.serial_number().value_or("none"), "1234ABCD5678EF90");  // upper-case hex
+
+    REQUIRE_EQ(ZWOMock_SetSerial(cam.id(), nullptr), 0);  // a camera without a serial number
+    CHECK_FALSE(cam.serial_number().has_value());
+    expect_no_violations(cam);
+}
+// --8<-- [end:lesson02]

@@ -408,6 +408,22 @@ GainOffsetPresets Camera::gain_offset_presets() const {
     return p;
 }
 
+// --8<-- [start:lesson02]
+std::optional<std::string> Camera::serial_number() const {
+    ASI_SN sn{};
+    int rc = ASI_SUCCESS;
+    {
+        std::lock_guard<std::mutex> lock(mutex_);
+        rc = ASIGetSerialNumber(info_.CameraID, &sn);
+    }
+    if (rc == ASI_ERROR_GENERAL_ERROR) return std::nullopt;  // the camera has no serial number
+    check(rc, "ASIGetSerialNumber");
+    char text[2 * sizeof(sn.id) + 1];
+    for (std::size_t i = 0; i < sizeof(sn.id); ++i) std::snprintf(text + 2 * i, 3, "%02X", sn.id[i]);
+    return std::string(text);
+}
+// --8<-- [end:lesson02]
+
 long Camera::get_control(ASI_CONTROL_TYPE type, bool* is_auto) const {
     long value = 0;
     ASI_BOOL a = ASI_FALSE;

@@ -44,7 +44,7 @@ pixel values.
 
 `ZWOMock_IsMock`, `ZWOMock_Reset`, `ZWOMock_ViolationCount`,
 `ZWOMock_LastViolation`, `ZWOMock_LastVideoWaitMs`, `ZWOMock_ReadoutMs`,
-`ZWOMock_PatternValue`. Python reaches them through `ctypes` on the same
+`ZWOMock_PatternValue`, `ZWOMock_SetSerial`. Python reaches them through `ctypes` on the same
 library the adapter loaded (`tests/python/conftest.py`, fixture `mock`).
 
 ## Fixtures

@@ -208,6 +208,10 @@ public:
     const ASI_CONTROL_CAPS* caps(ASI_CONTROL_TYPE type) const noexcept;
     bool has_control(ASI_CONTROL_TYPE type) const noexcept { return caps(type) != nullptr; }
     GainOffsetPresets gain_offset_presets() const;
+    /// ASIGetSerialNumber as 16 upper-case hex digits ("1234ABCD5678EF90"), or
+    /// std::nullopt if the camera has none (the SDK returns
+    /// ASI_ERROR_GENERAL_ERROR). Other SDK errors throw SdkError.
+    std::optional<std::string> serial_number() const;
     const ModelQuirks& quirks() const noexcept { return quirks_; }
 
     /// Rule 10 — set every mode-relevant control explicitly: HighSpeedMode 0,

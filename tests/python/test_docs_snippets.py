@@ -75,3 +75,27 @@ def test_python_api_page_lists_every_property(core) -> None:
     # names written as a group ("`TransposeMirrorX/Y`") count too
     missing = [p for p in missing if not (p.startswith("TransposeMirror") and "TransposeMirrorX/Y" in page)]
     assert not missing, f"add to docs/dev/python/api.md: {missing}"
+
+
+def _public_cpp_names(header: str) -> set[str]:
+    """Functions, types and constants declared public in zwo/camera.hpp."""
+    text = re.sub(r"//.*", "", header)
+    head, camera = text.split("class Camera {", 1)
+    text = head + "class Camera {" + camera.split("private:", 1)[0]  # without Camera's private members
+    names = set(re.findall(r"(?<![.:\w])([a-z_][a-z0-9_]*)\s*\(", text))  # not x.load( or std::f(
+    names |= set(re.findall(r"\b(?:struct|class|enum class)\s+(\w+)", text))
+    names |= set(re.findall(r"\busing\s+(\w+)\s*=", text))
+    names |= set(re.findall(r"\bconstexpr\s+int\s+(\w+)", text))
+    keywords = {"if", "for", "while", "return", "sizeof", "operator", "noexcept", "explicit", "const",
+                "static_cast", "decltype", "bool", "void"}
+    return names - keywords
+
+
+def test_cpp_api_page_lists_every_public_name() -> None:
+    """docs/dev/cpp/api.md covers every public function and type of camera.hpp (drift check)."""
+    header = (REPO / "src" / "core" / "include" / "zwo" / "camera.hpp").read_text(encoding="utf-8")
+    page = (REPO / "docs" / "dev" / "cpp" / "api.md").read_text(encoding="utf-8")
+    names = _public_cpp_names(header)
+    assert {"snap", "start_video", "serial_number", "Roi", "FrameCallback", "kWidthMultiple"} <= names
+    missing = sorted(n for n in names if not re.search(rf"`[^`\n]*\b{n}\b[^`\n]*`", page))
+    assert not missing, f"add to docs/dev/cpp/api.md: {missing}"

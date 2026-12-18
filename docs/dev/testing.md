@@ -6,12 +6,14 @@
     pymmcore-plus. Tests that need a camera are marked `hardware` and only run
     with `--run-hardware`.
 
-## Three layers
+## Test layers
 
 | Layer | Files | Runs with | Needs |
 |---|---|---|---|
 | Pure C++ (no SDK calls) | `tests/core/test_pure.cpp` | `ctest` (tests `core.pure.*`) | nothing |
 | `zwo::Camera` against the mock SDK | `tests/core/test_camera_mock.cpp` | `ctest` (`core.mock.asi6200mm.*`, `core.mock.synthetic12.*`) | mock build |
+| Lesson examples | `examples/cpp/*.cpp`, `examples/python/*.py` | `ctest` (`example.cpp.*`), pytest (`test_examples.py`) | mock build |
+| Docs drift | `tests/python/test_docs_snippets.py` | pytest | |
 | Adapter in pymmcore-plus, mock SDK | `tests/python/test_adapter_mock.py` | `pixi run -e test pytest tests/python` | mock build |
 | Adapter in pymmcore-plus, real camera | `tests/python/test_hardware.py` | `--run-hardware` | release build + camera |
 
@@ -28,12 +30,12 @@ named `<suite>.<case>`. The mock tests are built twice, once per mock model,
 so each model is its own suite:
 
 ```text
- 1/75 Test  #1: core.pure.align_full_frame_bin1 ..........................   Passed
+ 1/79 Test  #1: core.pure.align_full_frame_bin1 ..........................   Passed
 ...
-26/75 Test #26: core.mock.asi6200mm.rule3_streaming_survives_the_first_... Passed
+26/79 Test #26: core.mock.asi6200mm.rule3_streaming_survives_the_first_... Passed
 ...
-61/75 Test #61: core.mock.synthetic12.cooler_drifts_towards_target ......***Skipped
-100% tests passed out of 75
+62/79 Test #62: core.mock.synthetic12.cooler_drifts_towards_target ......***Skipped
+100% tests passed out of 79
 ```
 
 The 14 skips are the ASI6200- and cooler-only tests on the 12-bit

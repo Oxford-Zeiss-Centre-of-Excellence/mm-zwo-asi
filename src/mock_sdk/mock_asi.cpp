@@ -22,6 +22,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <cctype>
 #include <chrono>
 #include <cmath>
 #include <cstdint>
@@ -64,7 +65,7 @@ struct Model {
     int width_multiple = 8;
     int height_multiple = 2;
     std::string sdk_version = "1.42 (mock)";
-    std::string serial = "0000000000000000";
+    std::string serial = "0000000000000000";  // "" = the camera has no serial number
     struct DarkStat {
         int bin, gain, offset;
         double mean, std;
@@ -118,6 +119,16 @@ struct Model {
     double cooler_max_delta_c = 35.0;
     double cooler_tau_s = 30.0;
 };
+
+// The "serial" of a model: 16 hex digits as given; nullptr (JSON null) = the
+// camera has no serial number; anything else, such as "REDACTED" in captured
+// fixtures, reads as 16 zeros.
+std::string mock_serial(const char* s) {
+    if (!s) return "";
+    const std::string v(s);
+    const bool hex = v.size() == 16 && std::all_of(v.begin(), v.end(), [](unsigned char c) { return std::isxdigit(c); });
+    return hex ? v : std::string(16, '0');
+}
 
 template <typename T>
 T jget(const json& j, const char* key, T fallback) {
@@ -184,7 +195,8 @@ Model parse_model(const json& camera_info, const json& controls, const json& gai
     i.BitDepth = jget<int>(camera_info, "BitDepth", 16);
     i.IsTriggerCam = jbool(camera_info, "IsTriggerCam");
     m.sdk_version = jget<std::string>(camera_info, "sdk_version", m.sdk_version);
-    m.serial = jget<std::string>(camera_info, "serial", m.serial);
+    if (auto it = camera_info.find("serial"); it != camera_info.end())
+        m.serial = it->is_string() ? mock_serial(it->get<std::string>().c_str()) : mock_serial(nullptr);
 
     for (const auto& c : controls) {
         ControlState s;
@@ -1256,6 +1268,7 @@ ASI_ERROR_CODE ASIGetSerialNumber(int iCameraID, ASI_SN* pSN) {
     if (!pSN) return ASI_ERROR_GENERAL_ERROR;
     std::memset(pSN->id, 0, sizeof(pSN->id));
     const std::string& s = cam->model.serial;
+    if (s.empty()) return ASI_ERROR_GENERAL_ERROR;  // the SDK: "camera does not have Serial Number"
     for (std::size_t k = 0; k < 8 && 2 * k + 1 < s.size(); ++k)
         pSN->id[k] = static_cast<unsigned char>(std::strtoul(s.substr(2 * k, 2).c_str(), nullptr, 16));
     return ASI_SUCCESS;
@@ -1328,6 +1341,16 @@ double ZWOMock_ReadoutMs(int id) {
     std::lock_guard<std::mutex> lock(cam->mutex);
     return cam->readout_ms() / cam->time_scale;
 }
+
+// --8<-- [start:lesson02]
+int ZWOMock_SetSerial(int id, const char* hex) {
+    MockCamera* cam = find(id);
+    if (!cam) return -1;
+    std::lock_guard<std::mutex> lock(cam->mutex);
+    cam->model.serial = mock_serial(hex);
+    return 0;
+}
+// --8<-- [end:lesson02]
 
 unsigned ZWOMock_PatternValue(int sx, int sy, unsigned long long frame, int offset, int bit_depth) {
     const int depth = std::clamp(bit_depth, 8, 16);
