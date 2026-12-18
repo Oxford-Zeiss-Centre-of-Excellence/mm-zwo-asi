@@ -29,21 +29,31 @@ The mock-SDK job never downloads anything from ZWO.
 ## One-time set-up after the first push
 
 1. **SDK mirror.** ZWO's download links always serve the *latest* SDK, so CI
-   downloads the pinned archive from a release of this repository. Upload it once:
+   downloads the pinned archive from a release of this repository. Upload it once
+   (done for `deps-asi-sdk-1.42`):
 
     ```
     pixi run fetch-sdk                      # puts the verified zip in .cache/zwo/
     mkdir -p .cache/mirror
     cp .cache/zwo/1.42-ASI_Camera_SDK.zip .cache/mirror/ASI_Camera_SDK.zip
-    cp .cache/zwo/1.8.6-EFW_SDK.zip      .cache/mirror/EFW_SDK.zip   # after: pixi run -e hw fetch-sdk-efw
     gh release create deps-asi-sdk-1.42 .cache/mirror/ASI_Camera_SDK.zip \
         --title "Dependency: ZWO ASI Camera SDK 1.42" --notes "Unmodified ZWO SDK (MIT), mirrored for reproducible CI builds. Not a release of mm-zwo-asi." --latest=false
+    ```
+
+    The asset **name** must be exactly `ASI_Camera_SDK.zip` (`fetch_sdk.py`
+    builds the URL from it). The camera driver is not mirrored.
+
+    The **EFW SDK mirror is optional and reserved** for the filter-wheel adapter
+    ([Roadmap](roadmap.md)). Nothing in CI needs it today; only
+    `pixi run -e hw fetch-sdk-efw` (for the official adapter) uses it, and that
+    falls back to ZWO's URL. When the filter wheel is added, upload it the same way:
+
+    ```
+    pixi run -e hw fetch-sdk-efw
+    cp .cache/zwo/1.8.6-EFW_SDK.zip .cache/mirror/EFW_SDK.zip
     gh release create deps-efw-sdk-1.8.6 .cache/mirror/EFW_SDK.zip \
         --title "Dependency: ZWO EFW SDK 1.8.6" --notes "Unmodified ZWO SDK (MIT), mirrored for reproducible CI builds." --latest=false
     ```
-
-    The asset **name** must be exactly `ASI_Camera_SDK.zip` / `EFW_SDK.zip`
-    (`fetch_sdk.py` builds the URL from it). The camera driver is not mirrored.
 
 2. **Pages.** Settings → Pages → Source: *GitHub Actions*.
 3. **Organisation URLs.** `site_url`/`repo_url` in `mkdocs.yml`, the badge in
