@@ -293,7 +293,8 @@ def test_driver_pin_is_well_formed():
 # metadata: no local paths (tools/phase0/sdk_path.py, committed fixtures)
 # --------------------------------------------------------------------------- #
 
-LOCAL_PATH = re.compile(r"\b[A-Za-z]:\\|[A-Za-z]:/(?!/)|/home/\w|/Users/\w")
+# a drive path (except generic ones: Program Files, Windows, placeholders) or a home folder
+LOCAL_PATH = re.compile(r"\b[A-Za-z]:[\\/](?![\\/])(?!Program Files|Windows\b|MM\b|path\b)|/home/\w|/Users/\w")
 
 
 def test_public_path_never_returns_a_local_folder(tmp_path):
@@ -309,8 +310,10 @@ def test_public_path_never_returns_a_local_folder(tmp_path):
     assert rec == {"out_root": "tests/fixtures", "sdk_lib": "<...>/x/y.dll", "camera_index": 0}
 
 
-def test_committed_metadata_has_no_local_paths():
-    files = [*REPO.glob("tests/fixtures/**/*.json"), *REPO.glob("docs/dev/hw-sessions/*.md")]
+def test_committed_metadata_and_tools_have_no_local_paths():
+    files = [*REPO.glob("tests/fixtures/**/*.json"), *REPO.glob("docs/dev/hw-sessions/*.md"),
+             *REPO.glob("tools/*.py"), *REPO.glob("tools/phase0/*.py"), *REPO.glob("tools/phase0/*.md"),
+             REPO / "tools" / "phase0" / ".gitignore"]
     assert files
     leaks = [f"{p.relative_to(REPO).as_posix()}: {m.group(0)!r}"
              for p in files for m in LOCAL_PATH.finditer(p.read_text(encoding="utf-8"))]
