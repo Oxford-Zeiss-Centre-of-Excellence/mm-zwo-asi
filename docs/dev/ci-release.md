@@ -8,7 +8,7 @@
 
 | Workflow | Trigger | Does |
 |---|---|---|
-| `ci.yml` | push to `main`, pull request, manual | **test**: `pixi run ci` + pytest (mock SDK) on Windows, Ubuntu 24.04, macOS 14 (arm64). **real-sdk**: `fetch-sdk` + `build-release`, check `RPATH`/`otool -L`/signature, upload the zip as an artifact |
+| `ci.yml` | push to `main`, pull request, manual | **test**: `pixi run ci` + pytest (mock SDK) on Windows, Ubuntu 24.04, macOS 15 (arm64). **real-sdk**: `fetch-sdk` + `build-release`, check `RPATH`/`otool -L`/signature, upload the zip as an artifact |
 | `release.yml` | tag `v*` | tests, then release zips on all three platforms, then `gh release create` with the zips |
 | `docs.yml` | pull request (build only), push to `main` (build + deploy) | `mkdocs build --strict`, deploy to GitHub Pages |
 
@@ -25,6 +25,11 @@
   workflows). Change it together with the pin in `third_party/fetch_sdk.py`.
 
 The mock-SDK job never downloads anything from ZWO.
+
+macOS jobs (`macos-15`, arm64) are best-effort: they run with
+`continue-on-error`, so a macOS failure shows on the job but does not fail
+the run or turn the badge red, and a release is published without the
+macOS zip if its build fails. Check the macOS jobs by hand.
 
 ## One-time set-up after the first push
 
