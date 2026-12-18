@@ -48,7 +48,9 @@ The core is a static library (`zwo::core`); the adapter is a `MODULE`
   when it ends, `AcqFinished`.
 - Every state-changing SDK call takes one mutex. The stream thread never holds
   it while blocked in `ASIGetVideoData`; `stop_video()` sets a flag, joins the
-  thread, then the thread calls `ASIStopVideoCapture` (Rule 2).
+  thread, then the thread calls `ASIStopVideoCapture` ([Rule 2](camera-rules.md#rule-2-snap-and-video-never-overlap)).
+  [C++ 01 Stream](cpp/01-stream.md) shows it from the caller's side; the
+  methods are in the [C++ API reference](cpp/api.md).
 
 ## Files at run time
 

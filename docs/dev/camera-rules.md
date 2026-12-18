@@ -4,7 +4,8 @@
     Each rule is a behaviour of the ZWO SDK or the ASI6200 that broke
     something. Each is **enforced in `src/core`**, **reproduced by the mock
     SDK** (so a regression fails a test) and **tested** (test names below).
-    Code comments cite rules as `Rule N`.
+    Code comments cite rules as `Rule N`. This page says why; the methods
+    are in the [C++ API reference](cpp/api.md).
 
 | # | Rule | Core | Test |
 |---|---|---|---|
@@ -109,8 +110,10 @@ The SDK keeps the format and controls across close/open: after a test run the
 camera reopened in RAW8 with HighSpeedMode on and 1 ms exposure. On open the
 core sets, in this order: HighSpeedMode 0, HardwareBin 0, camera mode
 NORMAL, RAW16 full frame bin 1, Flip none, BandWidth to its maximum on USB3
-(the SDK default of 50 halved the frame rate), Gain / Offset /
-Exposure to the SDK defaults (auto off).
+(the SDK default of 50 halved the frame rate), Exposure to the SDK default,
+Gain / Offset to the model's measured default where there is one
+(`ModelQuirks`; ASI6200: gain 0 / offset 20, because the SDK's 200 / 1 clips
+dark pixels), else the SDK defaults; auto off.
 
 ## Cooler on close
 

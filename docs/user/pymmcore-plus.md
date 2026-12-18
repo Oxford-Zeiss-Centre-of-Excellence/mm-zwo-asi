@@ -1,76 +1,46 @@
 # pymmcore-plus
 
-!!! summary "Read this first"
-    ```python
-    core.loadDevice("Camera", "ZWOASI", "ZWOASI-Camera")
-    core.initializeDevice("Camera"); core.setCameraDevice("Camera")
-    core.setCircularBufferMemoryFootprint(4096)   # before any sequence
-    ```
-    pymmcore 12.5.1.**75** ↔ adapter **di75**. Sequence frames carry
-    `ImageNumber` and `ZWOASI-SDKDroppedFrames` in their metadata.
+Run the quickstart. It snaps, records a short sequence, switches the cooler
+on and closes the camera:
 
-## Full example
+```powershell
+pixi run -e test python examples/quickstart.py "C:\Program Files\Micro-Manager-2.0"
+```
 
-`examples/quickstart.py` in the repository; run it with
-`pixi run -e test python examples/quickstart.py <Micro-Manager folder>`
-(the mock build `build/<os>-mock/adapter` works without a camera).
+The folder must hold `mmgr_dal_ZWOASI` and `ASICamera2` from the release zip
+([Install](install-windows.md)). Without a camera, pass the mock build
+instead: `build/win-mock/adapter` after `pixi run build`.
 
-```python
+```python title="examples/quickstart.py"
 --8<-- "examples/quickstart.py:quickstart"
 ```
 
-## Set up
-
-```python
-from pymmcore_plus import CMMCorePlus, find_micromanager
-
-core = CMMCorePlus()
-core.setDeviceAdapterSearchPaths([find_micromanager()])  # folder holding mmgr_dal_ZWOASI
-core.loadDevice("Camera", "ZWOASI", "ZWOASI-Camera")
-core.initializeDevice("Camera")
-core.setCameraDevice("Camera")
-```
-
-`mmcore install` installs a Micro-Manager build; copy the release zip's files
-into the folder `mmcore find` prints.
-
-## Snap
-
-```python
-core.setProperty("Camera", "Gain", 0)
-core.setProperty("Camera", "Offset", 20)
-core.setExposure(10)          # ms; the adapter keeps µs precision
-img = core.snap()             # uint16, (6388, 9576)
-```
+Module `ZWOASI`, device `ZWOASI-Camera`. The adapter is built for device
+interface 75, which is what pymmcore 12.5.1.**75** expects; a release zip
+named `…-di75-…` matches.
 
 ## Sequences and the circular buffer
 
-The default circular buffer holds very few 122 MB frames. Set it first:
+Set the buffer before the first sequence: the default holds very few
+122 MB frames.
 
 ```python
 core.setCircularBufferMemoryFootprint(4096)   # MB
-core.startSequenceAcquisition(100, 0, True)   # stops after exactly 100 images
-while core.isSequenceRunning() or core.getRemainingImageCount():
-    if core.getRemainingImageCount():
-        img, md = core.popNextImageAndMD()
-        print(md["ImageNumber"], md["ZWOASI-SDKDroppedFrames"])
 ```
 
-Per-frame metadata added by the adapter:
+Pop frames while the sequence runs, as the quickstart does, or the buffer
+overflows. Each frame's metadata has `ImageNumber` and
+`ZWOASI-SDKDroppedFrames`, the SDK's own count of dropped frames
+(all keys: [Per-frame metadata](../dev/python/api.md#per-frame-metadata)).
 
-| Key | Meaning |
+## Learn more
+
+| To… | Read |
 |---|---|
-| `ImageNumber`, `ZWOASI-FrameIndex` | 0-based frame index of this sequence |
-| `ZWOASI-SDKDroppedFrames` | frames the SDK reports dropped since the start (count, not a guess) |
-| `ZWOASI-ElapsedMs` | time since the sequence started |
-| `ZWOASI-HardwareBin`, `ZWOASI-HighSpeedMode`, `ZWOASI-PixelType` | readout mode used |
+| change exposure, gain, ROI, binning | [Python 01 Settings](../dev/python/01-settings.md) |
+| record sequences, check dropped frames, live view | [Python 02 Sequence](../dev/python/02-sequence.md) |
+| cool and warm up safely | [Python 03 Cooling](../dev/python/03-cooling.md) |
+| measure darks and hot pixels | [Python 04 Dark calibration](../dev/python/04-dark-calibration.md) |
+| look up a property, its values and default | [Python API reference](../dev/python/api.md) |
 
-## Faster frames
-
-Software binning does not raise the frame rate; see
-[Camera facts](camera-facts.md#speed). For a fast live view:
-
-```python
-core.setProperty("Camera", "Binning", "2")
-core.setProperty("Camera", "Hardware Bin", "on")   # ~13 fps, noisier
-```
+Next: [Camera facts](camera-facts.md)

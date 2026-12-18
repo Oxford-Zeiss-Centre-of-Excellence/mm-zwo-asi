@@ -16,7 +16,7 @@ numbers come from the smoke test on the camera.
 | Platforms | Windows | Windows, Linux, macOS (best-effort) |
 | Module / device name | `ZWO` / `MM_ASICam` (+ `MM_EFW`) | `ZWOASI` / `ZWOASI-Camera` (both can be installed) |
 | `startSequenceAcquisition(n, …)` | ignores `n`, runs until stopped | stops after `n` images |
-| Video wait | `2 × exposure` ms (source) | `2 × exposure + max(500, 2 × readout)` ms ([Rule 3](camera-rules.md)) |
+| Video wait | `2 × exposure` ms (source) | `2 × exposure + max(500, 2 × readout)` ms ([Rule 3](camera-rules.md#rule-3-video-wait)) |
 | Exposure read-back | truncated to whole ms (source) | µs precision |
 | Bin change | rescales the old ROI: bin 4 → 1 gives width 9568 (source) | full frame at the new bin |
 | USB traffic (BandWidth) | left as found | maximum on a USB3 host |
@@ -26,7 +26,7 @@ numbers come from the smoke test on the camera.
 | Settings left by the previous session | not reset by the adapter | every mode set on open |
 | Closing with the cooler on | cooler stops at once (ASICloseCamera) | target ramped up first (bounded) |
 | Dropped frames | not reported (the smoke test inferred them from arrival gaps) | counted per frame (`ZWOASI-SDKDroppedFrames`) |
-| Notable properties | (not compared) | `Fan` speed, `TriggerMode`, `BitDepth`, `Power LED Brightness`, `Cooler warm-up on close (s)`, `usbfs_memory_mb` |
+| Notable properties | (not compared) | `Fan` speed, `TriggerMode`, `BitDepth`, `SerialNumber`, `Power LED Brightness`, `Cooler warm-up on close (s)`, `usbfs_memory_mb`; all: [Python API](python/api.md#properties) |
 | EFW filter wheel | yes | not yet ([Roadmap](roadmap.md)) |
 | Binning after load (2026-12-18) | only the first change applies: the image stayed 4784 × 3194 after setting bin 1, then 4, then 2; `getROI()` always `[0, 0, 0, 0]`, so bin-then-ROI read-back is impossible | every change applies; `getROI()` returns the applied ROI |
 | Live view at bin 2 + Hardware Bin through scopectl (2026-12-18) | refused: the read-back ROI is twice the sensor size; *Hardware Bin* never switched on, 0 fps in 10 s | 9.1 fps; *Hardware Bin* restored afterwards |
