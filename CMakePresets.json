@@ -1,0 +1,363 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 25,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "installDir": "${sourceDir}/build/${presetName}/install",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_CXX_STANDARD": "17",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "CMAKE_PREFIX_PATH": "$env{CONDA_PREFIX}",
+        "ZWO_BUILD_MM_ADAPTER": "ON",
+        "ZWO_BUILD_TESTS": "ON"
+      }
+    },
+    {
+      "name": "windows-msvc",
+      "hidden": true,
+      "inherits": "base",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      },
+      "architecture": {
+        "value": "x64",
+        "strategy": "external"
+      },
+      "toolset": {
+        "value": "host=x64",
+        "strategy": "external"
+      },
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "cl",
+        "CMAKE_PREFIX_PATH": "$env{CONDA_PREFIX}/Library",
+        "CMAKE_MSVC_RUNTIME_LIBRARY": "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL"
+      }
+    },
+    {
+      "name": "linux-gcc",
+      "hidden": true,
+      "inherits": "base",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      }
+    },
+    {
+      "name": "macos-clang",
+      "hidden": true,
+      "inherits": "base",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Darwin"
+      },
+      "cacheVariables": {
+        "CMAKE_OSX_ARCHITECTURES": "arm64",
+        "CMAKE_OSX_DEPLOYMENT_TARGET": "11.0"
+      }
+    },
+    {
+      "name": "real-sdk",
+      "hidden": true,
+      "cacheVariables": {
+        "ZWO_USE_FAKE_SDK": "OFF"
+      }
+    },
+    {
+      "name": "fake-sdk",
+      "hidden": true,
+      "cacheVariables": {
+        "ZWO_USE_FAKE_SDK": "ON"
+      }
+    },
+    {
+      "name": "win-release",
+      "displayName": "Windows x64, real ZWO SDK",
+      "inherits": [
+        "windows-msvc",
+        "real-sdk"
+      ]
+    },
+    {
+      "name": "win-fake",
+      "displayName": "Windows x64, fake SDK + tests",
+      "inherits": [
+        "windows-msvc",
+        "fake-sdk"
+      ]
+    },
+    {
+      "name": "linux-release",
+      "displayName": "Linux x64, real ZWO SDK",
+      "inherits": [
+        "linux-gcc",
+        "real-sdk"
+      ]
+    },
+    {
+      "name": "linux-fake",
+      "displayName": "Linux x64, fake SDK + tests",
+      "inherits": [
+        "linux-gcc",
+        "fake-sdk"
+      ]
+    },
+    {
+      "name": "macos-release",
+      "displayName": "macOS arm64, real ZWO SDK",
+      "inherits": [
+        "macos-clang",
+        "real-sdk"
+      ]
+    },
+    {
+      "name": "macos-fake",
+      "displayName": "macOS arm64, fake SDK + tests",
+      "inherits": [
+        "macos-clang",
+        "fake-sdk"
+      ]
+    },
+    {
+      "name": "dev",
+      "displayName": "Debug build with the fake SDK (any OS, compiler from the pixi environment)",
+      "inherits": [
+        "base",
+        "fake-sdk"
+      ],
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "win-release",
+      "configurePreset": "win-release"
+    },
+    {
+      "name": "win-fake",
+      "configurePreset": "win-fake"
+    },
+    {
+      "name": "linux-release",
+      "configurePreset": "linux-release"
+    },
+    {
+      "name": "linux-fake",
+      "configurePreset": "linux-fake"
+    },
+    {
+      "name": "macos-release",
+      "configurePreset": "macos-release"
+    },
+    {
+      "name": "macos-fake",
+      "configurePreset": "macos-fake"
+    },
+    {
+      "name": "dev",
+      "configurePreset": "dev"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "test-base",
+      "hidden": true,
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error",
+        "stopOnFailure": false,
+        "timeout": 300
+      }
+    },
+    {
+      "name": "win-release",
+      "inherits": "test-base",
+      "configurePreset": "win-release"
+    },
+    {
+      "name": "win-fake",
+      "inherits": "test-base",
+      "configurePreset": "win-fake"
+    },
+    {
+      "name": "linux-release",
+      "inherits": "test-base",
+      "configurePreset": "linux-release"
+    },
+    {
+      "name": "linux-fake",
+      "inherits": "test-base",
+      "configurePreset": "linux-fake"
+    },
+    {
+      "name": "macos-release",
+      "inherits": "test-base",
+      "configurePreset": "macos-release"
+    },
+    {
+      "name": "macos-fake",
+      "inherits": "test-base",
+      "configurePreset": "macos-fake"
+    },
+    {
+      "name": "dev",
+      "inherits": "test-base",
+      "configurePreset": "dev"
+    }
+  ],
+  "packagePresets": [
+    {
+      "name": "win-release",
+      "configurePreset": "win-release",
+      "generators": [
+        "ZIP"
+      ]
+    },
+    {
+      "name": "linux-release",
+      "configurePreset": "linux-release",
+      "generators": [
+        "ZIP"
+      ]
+    },
+    {
+      "name": "macos-release",
+      "configurePreset": "macos-release",
+      "generators": [
+        "ZIP"
+      ]
+    }
+  ],
+  "workflowPresets": [
+    {
+      "name": "ci-win",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "win-fake"
+        },
+        {
+          "type": "build",
+          "name": "win-fake"
+        },
+        {
+          "type": "test",
+          "name": "win-fake"
+        }
+      ]
+    },
+    {
+      "name": "ci-linux",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "linux-fake"
+        },
+        {
+          "type": "build",
+          "name": "linux-fake"
+        },
+        {
+          "type": "test",
+          "name": "linux-fake"
+        }
+      ]
+    },
+    {
+      "name": "ci-macos",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "macos-fake"
+        },
+        {
+          "type": "build",
+          "name": "macos-fake"
+        },
+        {
+          "type": "test",
+          "name": "macos-fake"
+        }
+      ]
+    },
+    {
+      "name": "release-win",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "win-release"
+        },
+        {
+          "type": "build",
+          "name": "win-release"
+        },
+        {
+          "type": "test",
+          "name": "win-release"
+        },
+        {
+          "type": "package",
+          "name": "win-release"
+        }
+      ]
+    },
+    {
+      "name": "release-linux",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "linux-release"
+        },
+        {
+          "type": "build",
+          "name": "linux-release"
+        },
+        {
+          "type": "test",
+          "name": "linux-release"
+        },
+        {
+          "type": "package",
+          "name": "linux-release"
+        }
+      ]
+    },
+    {
+      "name": "release-macos",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "macos-release"
+        },
+        {
+          "type": "build",
+          "name": "macos-release"
+        },
+        {
+          "type": "test",
+          "name": "macos-release"
+        },
+        {
+          "type": "package",
+          "name": "macos-release"
+        }
+      ]
+    }
+  ]
+}

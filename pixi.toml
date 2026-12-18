@@ -1,0 +1,113 @@
+# pixi pins the whole toolchain (compiler, CMake, Ninja, Python, test deps);
+# pixi.lock is committed so every machine and CI job resolves the same
+# packages. CMakePresets.json pins the build configuration; cmake/*.cmake and
+# third_party/fetch_sdk.py pin downloaded sources by SHA256.
+# See docs/dev/build-system.md.
+
+[workspace]
+name = "mm-zwo-asi"
+version = "0.1.0"
+description = "Portable Micro-Manager device adapter for ZWO ASI cameras"
+authors = ["the mm-zwo-asi contributors"]
+channels = ["conda-forge"]
+platforms = ["win-64", "linux-64", "osx-arm64"]
+license = "BSD-3-Clause"
+requires-pixi = ">=0.50"
+
+# ---------------------------------------------------------------------------
+# default feature: build toolchain
+# ---------------------------------------------------------------------------
+[dependencies]
+cmake = "4.*"
+ninja = "1.13.*"
+cxx-compiler = "2.*"
+nlohmann_json = "3.12.*"
+python = "3.12.*"          # only for the stdlib helper scripts
+
+[target.win-64.dependencies]
+vs2022_win-64 = "19.44.*"  # MSVC 14.44 / VS 2022 17.14; the Build Tools themselves: .vsconfig
+
+[target.linux-64.dependencies]
+gxx = "15.*"
+
+[target.osx-arm64.dependencies]
+clangxx = "21.*"
+
+# Which preset family this OS uses: win-*, linux-*, macos-*
+[target.win-64.activation.env]
+ZWO_OS = "win"
+# vs2022_win-64 activation exports these for the Visual Studio generator; they
+# break the Ninja presets (CMake reads them before the preset applies), so blank them.
+CMAKE_GENERATOR = ""
+CMAKE_GENERATOR_PLATFORM = ""
+CMAKE_GENERATOR_TOOLSET = ""
+[target.linux-64.activation.env]
+ZWO_OS = "linux"
+[target.osx-arm64.activation.env]
+ZWO_OS = "macos"
+
+[tasks]
+fetch-sdk = { cmd = "python third_party/fetch_sdk.py", description = "Download + verify the pinned ZWO SDK, unpack this platform's runtime" }
+configure = { cmd = "cmake --preset $ZWO_OS-fake", description = "Configure the fake-SDK build (preset <os>-fake)" }
+build = { cmd = "cmake --build --preset $ZWO_OS-fake", depends-on = ["configure"], description = "Build core, fake SDK, adapter, tests" }
+test-cpp = { cmd = "ctest --preset $ZWO_OS-fake", depends-on = ["build"], description = "C++ tests against the fake SDK" }
+ci = { cmd = "cmake --workflow --preset ci-$ZWO_OS", description = "configure -> build -> ctest (fake SDK), as CI does" }
+build-release = { cmd = "cmake --workflow --preset release-$ZWO_OS", depends-on = ["fetch-sdk"], description = "Build against the real SDK, run tests, make the release zip" }
+adapter-zip = { depends-on = ["build-release"], description = "Release zip in build/<os>-release/dist/" }
+install-driver-check = { cmd = "python tools/install_driver.py --check", description = "Report camera driver / USB set-up, change nothing" }
+
+# `pixi run install-driver` resolves to the right OS automatically.
+[target.win-64.tasks]
+install-driver = { cmd = "python tools/install_driver.py windows", description = "Download (pinned, signature-checked) and launch the ZWO camera driver installer" }
+[target.linux-64.tasks]
+install-driver = { cmd = "python tools/install_driver.py linux", depends-on = ["fetch-sdk"], description = "Install udev rule + usbfs_memory_mb=200 (asks before sudo)" }
+[target.osx-arm64.tasks]
+install-driver = { cmd = "python tools/install_driver.py macos", description = "No driver needed on macOS; checks the camera enumerates" }
+
+# ---------------------------------------------------------------------------
+# test: pytest + pymmcore-plus loading the built adapter
+# ---------------------------------------------------------------------------
+[feature.test.dependencies]
+pytest = "8.*"
+numpy = "2.*"
+
+[feature.test.pypi-dependencies]
+pymmcore = "==12.5.1.75.*"   # device interface 75 == the pinned MMDevice
+pymmcore-plus = "==0.19.*"
+
+[feature.test.tasks]
+pytest = { cmd = "pytest tests/python", description = "Load the adapter in pymmcore-plus (fake SDK)" }
+test = { cmd = "pytest tests/python", depends-on = ["test-cpp"], description = "ctest + pytest against the fake SDK" }
+test-hardware = { cmd = "pytest tests/python -m hardware --run-hardware", description = "Tests on a real camera (adapter built with build-release)" }
+
+# ---------------------------------------------------------------------------
+# hw: Phase 0 tools (official adapter smoke test, fixture capture)
+# ---------------------------------------------------------------------------
+[feature.hw.dependencies]
+numpy = "2.*"
+
+[feature.hw.pypi-dependencies]
+pymmcore = "==12.5.1.75.*"
+pymmcore-plus = { version = "==0.19.*", extras = ["cli"] }
+
+[feature.hw.tasks]
+smoke-official = { cmd = "python tools/phase0/smoke_official.py", description = "Phase 0: official MM ZWO adapter smoke test" }
+capture-fixtures = { cmd = "python tools/phase0/capture_fixtures.py", description = "Phase 0: record SDK behaviour into tests/fixtures/" }
+mm-setup-official = { cmd = "python tools/mm_setup_official.py", depends-on = ["fetch-sdk-efw"], description = "Install the pinned MM nightly + copy ASICamera2/EFW_filter DLLs for the official adapter" }
+fetch-sdk-efw = { cmd = "python third_party/fetch_sdk.py --with-efw", description = "fetch-sdk plus the EFW SDK (official adapter only)" }
+
+# ---------------------------------------------------------------------------
+# docs: MkDocs Material (user + developer documentation)
+# ---------------------------------------------------------------------------
+[feature.docs.dependencies]
+mkdocs-material = "9.*"
+
+[feature.docs.tasks]
+docs-serve = { cmd = "mkdocs serve", description = "Live preview of the docs" }
+docs-build = { cmd = "mkdocs build --strict", description = "Build the docs into site/" }
+
+[environments]
+default = { solve-group = "default" }
+test = { features = ["test"], solve-group = "default" }
+hw = { features = ["hw"], solve-group = "default" }
+docs = { features = ["docs"], no-default-feature = true }
