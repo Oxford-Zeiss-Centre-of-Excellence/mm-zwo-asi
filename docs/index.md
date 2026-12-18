@@ -13,12 +13,15 @@ Read only as far as you need; each layer links to the next.
 | A developer | [Developer guide](dev/index.md) | `pixi run ci` builds and tests everything against a fake camera. |
 | Adding a new device | [Template guide](dev/template.md) | Which files to copy, in which order, and which tests come with them. |
 
-## The five facts that matter most
+## Quickstart
 
-1. A full frame is 122 MB: give Micro-Manager a 2–4 GB circular buffer.
-2. Software binning does not make the camera faster; `Hardware Bin` or fewer rows do.
-3. High Speed Mode only with RAW8.
-4. Cooling reaches about ambient − 27 °C; closing the camera switches the cooler off.
-5. Use offset ≥ 20 at gain 0.
+Already have Micro-Manager or pymmcore-plus? Unzip the release into the
+Micro-Manager folder and follow [pymmcore-plus](user/pymmcore-plus.md) for a
+first snap in Python, or [Micro-Manager GUI](user/micro-manager.md).
 
-Details: [Camera facts](user/camera-facts.md).
+## Repository and licence
+
+Source, issues and releases:
+[GitHub](https://github.com/Oxford-Zeiss-Centre-of-Excellence/mm-zwo-asi).
+BSD-3-Clause; the ZWO SDK is redistributed under its own licence
+(`third_party/ZWO_SDK_LICENSE.txt`).

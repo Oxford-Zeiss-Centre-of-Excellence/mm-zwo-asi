@@ -9,6 +9,7 @@
     - Before a sequence, set the circular buffer to 2–4 GB.
     - Keep Micro-Manager open while the camera is cooled: closing it switches the cooler off.
     - Gain 0 needs offset ≥ 20.
+    - The five camera facts that matter most: [Camera facts](camera-facts.md).
 
 ## Install
 
