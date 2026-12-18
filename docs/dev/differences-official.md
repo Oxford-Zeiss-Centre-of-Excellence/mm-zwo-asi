@@ -28,6 +28,9 @@ numbers come from the smoke test on the camera.
 | Dropped frames | not reported (the smoke test inferred them from arrival gaps) | counted per frame (`ZWOASI-SDKDroppedFrames`) |
 | Notable properties | (not compared) | `Fan` speed, `TriggerMode`, `BitDepth`, `Power LED Brightness`, `Cooler warm-up on close (s)`, `usbfs_memory_mb` |
 | EFW filter wheel | yes | not yet ([Roadmap](roadmap.md)) |
+| Binning after load (2026-12-18) | only the first change applies: the image stayed 4784 × 3194 after setting bin 1, then 4, then 2; `getROI()` always `[0, 0, 0, 0]`, so bin-then-ROI read-back is impossible | every change applies; `getROI()` returns the applied ROI |
+| Live view at bin 2 + Hardware Bin through scopectl (2026-12-18) | refused: the read-back ROI is twice the sensor size; *Hardware Bin* never switched on, 0 fps in 10 s | 9.1 fps; *Hardware Bin* restored afterwards |
+| Sequence that overflows the circular buffer (60 full frames, 4 GB, 2026-12-18) | ends as a time-out at 36/60, no overflow error | a clear `RuntimeError` at 37/60 |
 
 ## Baseline: official adapter on the ASI6200MM Pro
 
@@ -46,3 +49,9 @@ MMCore 12.5.1, device interface 75:
 | Warm-up 5 → 20 °C, 5 °C / 60 s | sensor 11.6 °C at cooler off | default warm-up profile |
 
 Results of this adapter on the same camera: [Hardware sessions](hw-sessions/index.md).
+
+The three rows dated 2026-12-18 at the end of the table come from the
+scopectl end-to-end test, 2026-12-18: the Oxford-ZEISS Centre of
+Excellence's (private) microscope-control platform drove both adapters on
+the same camera through pymmcore-plus 0.19 with Micro-Manager 2.0.3
+(nightly 20261216).

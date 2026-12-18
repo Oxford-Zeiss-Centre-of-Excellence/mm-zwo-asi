@@ -56,6 +56,12 @@ First frame after starting a sequence: 0.75–1.1 s (software bin),
 USB traffic matters: at the SDK default (50) the full-frame rate halves. The
 adapter sets it to the maximum on USB3.
 
+**Saving needs fast storage.** Full frames at 3.3 fps are about 400 MB/s, and
+the disk has to keep up. On a 130 MB/s disk you save about 1 frame per second;
+the circular buffer only buys time (4 GB ≈ 33 full frames), then frames are
+lost. Use a larger buffer for short bursts, an ROI or hardware binning to
+reduce the data, or a fast NVMe drive that sustains ≥ 400 MB/s.
+
 ## Dark level and noise (gain 0, 10 ms)
 
 | Mode | Offset | Level (ADU) | Noise σ (ADU) |
