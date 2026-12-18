@@ -1,8 +1,7 @@
 # mm-zwo-asi
 
-A portable Micro-Manager device adapter for ZWO ASI cameras (first target:
-ASI6200MM Pro), and a worked template for adding new devices to
-Micro-Manager and pymmcore-plus.
+A portable Micro-Manager device adapter for ZWO ASI cameras, and a worked
+template for adding new devices to Micro-Manager and pymmcore-plus.
 
 Read only as far as you need; each layer links to the next.
 

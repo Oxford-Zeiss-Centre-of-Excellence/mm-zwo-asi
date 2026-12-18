@@ -1,10 +1,9 @@
 # mm-zwo-asi
 
-An open-source, portable [Micro-Manager](https://micro-manager.org) device adapter for
-ZWO ASI cameras. The first target is the ASI6200MM Pro. It is also a worked
+A portable [Micro-Manager](https://micro-manager.org) device adapter for ZWO ASI cameras, and a worked
 template for adding new devices to Micro-Manager and pymmcore-plus.
 
-[![CI](https://github.com/OWNER/mm-zwo-asi/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/mm-zwo-asi/actions/workflows/ci.yml)
+[![CI](https://github.com/Oxford-Zeiss-Centre-of-Excellence/mm-zwo-asi/actions/workflows/ci.yml/badge.svg)](https://github.com/Oxford-Zeiss-Centre-of-Excellence/mm-zwo-asi/actions/workflows/ci.yml)
 · Micro-Manager device interface **75**
 · win-64 · linux-64 · osx-arm64 (best-effort)
 · Raspberry Pi / astronomy use: [reserved for later](docs/dev/roadmap.md)
