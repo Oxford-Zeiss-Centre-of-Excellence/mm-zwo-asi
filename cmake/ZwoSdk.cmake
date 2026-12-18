@@ -46,6 +46,10 @@ elseif(ZWO_PLATFORM STREQUAL "linux-64")
     set_target_properties(zwo_asisdk PROPERTIES
         IMPORTED_LOCATION "${ZWO_SDK_DIR}/libASICamera2.so"
         IMPORTED_NO_SONAME TRUE)
+    # libASICamera2.so needs libusb-1.0.so.0. Name it explicitly so the linker
+    # resolves it (pixi's libusb at build time, the system's at run time).
+    find_library(ZWO_LIBUSB NAMES usb-1.0 REQUIRED)
+    set_property(TARGET zwo_asisdk PROPERTY INTERFACE_LINK_LIBRARIES "${ZWO_LIBUSB}")
 elseif(ZWO_PLATFORM STREQUAL "osx-arm64")
     # Give the dylib an @rpath install name so the adapter finds it next to
     # itself, then ad-hoc re-sign it (arm64 refuses modified, unsigned code).
