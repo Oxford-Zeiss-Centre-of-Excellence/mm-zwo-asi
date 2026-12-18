@@ -29,6 +29,12 @@ Read only as far as you need; each layer links to the next.
 
 ## Quickstart
 
-Already have Micro-Manager or pymmcore-plus? Unzip the release into the
-Micro-Manager folder and follow [pymmcore-plus](user/pymmcore-plus.md) for a
-first snap in Python, or [Micro-Manager GUI](user/micro-manager.md).
+Snap a frame from Python (pymmcore-plus):
+
+```python
+--8<-- "examples/quickstart.py:snap"
+```
+
+Unzip the release into the Micro-Manager folder first ([install](user/index.md)).
+Full example: sequence, cooler, closing safely → [pymmcore-plus](user/pymmcore-plus.md).
+Prefer a GUI? [Micro-Manager GUI](user/micro-manager.md).

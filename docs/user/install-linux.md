@@ -1,6 +1,15 @@
 # Install on Linux (x64)
 
 !!! summary "Read this first"
+    1. Install pixi and get this repository.
+    2. No kernel driver: install ZWO's udev rule and raise `usbfs_memory_mb`
+       (`pixi run install-driver`).
+    3. Copy the adapter and `libASICamera2.so*` into your Micro-Manager /
+       pymmcore-plus folder.
+    4. Load **ZWOASI → ZWOASI-Camera**.
+
+    Details:
+
     - There is **no kernel driver**. The ZWO SDK talks to the camera through
       **libusb** (`libusb-1.0-0`, installed on most desktops).
     - Install ZWO's **udev rule** so you can open the camera without root.
@@ -10,9 +19,13 @@
       (Ubuntu 22.04+, Debian 12+). Raspberry Pi / aarch64 is
       [reserved for later](../dev/roadmap.md).
 
-## 1. udev rule and usbfs
+## 1. Pixi and the repository
 
-From a clone of this repository:
+--8<-- "docs/user/_pixi.md"
+
+## 2. udev rule and usbfs
+
+In the repository folder:
 
 ```
 pixi run install-driver            # shows the sudo commands and asks first
@@ -29,7 +42,7 @@ sudo udevadm trigger --subsystem-match=usb --attr-match=idVendor=03c3
 sudo sh -c 'echo 200 > /sys/module/usbcore/parameters/usbfs_memory_mb'
 ```
 
-Without the repository, the release zip contains `linux/asi.rules`; run the
+Without pixi, the release zip contains `linux/asi.rules`; run the
 same commands with that file.
 
 The default `usbfs_memory_mb` is **16** MB. A 122 MB ASI6200 frame then times
@@ -47,13 +60,28 @@ lsusb -d 03c3:                                       # the camera
 The adapter also shows `usbfs_memory_mb` as a read-only property and logs a
 warning when it is below 200.
 
-## 2. Adapter
+## 3. Adapter
 
 Copy `libmmgr_dal_ZWOASI.so.0`, `libASICamera2.so` and
 `libASICamera2.so.1.42` from the zip into the folder Micro-Manager loads
 adapters from (for pymmcore-plus: the folder `mmcore find` prints). The
 adapter finds the SDK next to itself (`RPATH=$ORIGIN`).
 
-## 3. First test
+Or build and copy it:
 
-[pymmcore-plus](pymmcore-plus.md).
+```bash
+pixi run build-release                         # fetches the pinned ZWO SDK, builds, tests, zips
+pixi run -e hw install-adapter --mm /path/to/Micro-Manager
+```
+
+`mmcore install` downloads Windows and macOS builds only; on Linux,
+Micro-Manager is built from source (see micro-manager.org), and the adapter
+folder is wherever your MMCore looks.
+
+## 4. First test
+
+```bash
+pixi run -e test python examples/quickstart.py /path/to/Micro-Manager
+```
+
+Then [pymmcore-plus](pymmcore-plus.md).

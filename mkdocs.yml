@@ -55,6 +55,7 @@ extra_css:
 
 exclude_docs: |
   assets/img/logos/README.md
+  _*.md
 
 markdown_extensions:
   - admonition
@@ -64,6 +65,9 @@ markdown_extensions:
   - toc:
       permalink: true
   - pymdownx.highlight
+  - pymdownx.snippets:
+      base_path: ["."]   # repo root: docs/user/_pixi.md, examples/quickstart.py
+      check_paths: true  # a missing file or section fails the build
   - pymdownx.inlinehilite
   - pymdownx.superfences:
       custom_fences:

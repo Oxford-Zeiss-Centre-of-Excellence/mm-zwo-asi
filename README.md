@@ -41,24 +41,30 @@ Next: if you use Python, the quickstart below gets a frame in a minute.
 ## 2. Sixty-second quickstart (pymmcore-plus)
 
 After installing the release zip into a Micro-Manager folder
-([install guide](docs/user/index.md)):
+([install guide](docs/user/index.md)), snap a frame from Python:
 
 ```python
-from pymmcore_plus import CMMCorePlus
+import sys
 
-core = CMMCorePlus()
-core.setDeviceAdapterSearchPaths([r"C:\Program Files\Micro-Manager-2.0"])  # your MM folder
+from pymmcore_plus import CMMCorePlus, find_micromanager
+
+mm_dir = sys.argv[1] if len(sys.argv) > 1 else find_micromanager()  # holds mmgr_dal_ZWOASI
+core = CMMCorePlus(mm_path=mm_dir)
 core.loadDevice("Camera", "ZWOASI", "ZWOASI-Camera")
 core.initializeDevice("Camera")
 core.setCameraDevice("Camera")
 core.setCircularBufferMemoryFootprint(4096)  # MB; a full ASI6200 frame is 122 MB
+core.setProperty("Camera", "PixelType", "RAW16")
 core.setProperty("Camera", "Gain", 0)
-core.setProperty("Camera", "Offset", 20)      # offset 10 clips dark pixels to 0
-core.setExposure(10)                          # ms
-img = core.snap()                              # numpy uint16, 6388 x 9576
+core.setProperty("Camera", "Offset", 20)  # gain 0 needs offset >= 20 (10 clips)
+core.setExposure(10)  # ms
+core.snapImage()
+img = core.getImage()
+print("snap:", img.shape, img.dtype, f"mean {img.mean():.1f}")
 ```
 
-Next: [pymmcore-plus page](docs/user/pymmcore-plus.md) for sequences, or
+Next: the full example (sequence, cooler, closing safely) is
+[examples/quickstart.py](examples/quickstart.py), explained on the [pymmcore-plus page](docs/user/pymmcore-plus.md); or
 read on for what surprises people about this camera.
 
 ---

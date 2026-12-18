@@ -96,6 +96,7 @@ pymmcore-plus = { version = "==0.19.*", extras = ["cli"] }
 [feature.hw.tasks]
 smoke-official = { cmd = "python tools/phase0/smoke_official.py", description = "Phase 0: official MM ZWO adapter smoke test" }
 capture-fixtures = { cmd = "python tools/phase0/capture_fixtures.py", description = "Phase 0: record SDK behaviour into tests/fixtures/" }
+install-adapter = { cmd = "python tools/install_adapter.py", description = "Copy the built adapter + ASICamera2 into a Micro-Manager folder (--mm DIR, default: mmcore find)" }
 mm-setup-official = { cmd = "python tools/mm_setup_official.py", depends-on = ["fetch-sdk-efw"], description = "Install the pinned MM nightly + copy ASICamera2/EFW_filter DLLs for the official adapter" }
 fetch-sdk-efw = { cmd = "python third_party/fetch_sdk.py --with-efw", description = "fetch-sdk plus the EFW SDK (official adapter only)" }
 

@@ -9,6 +9,16 @@
     pymmcore 12.5.1.**75** ↔ adapter **di75**. Sequence frames carry
     `ImageNumber` and `ZWOASI-SDKDroppedFrames` in their metadata.
 
+## Full example
+
+`examples/quickstart.py` in the repository; run it with
+`pixi run -e test python examples/quickstart.py <Micro-Manager folder>`
+(the mock build `build/<os>-fake/adapter` works without a camera).
+
+```python
+--8<-- "examples/quickstart.py:quickstart"
+```
+
 ## Set up
 
 ```python
