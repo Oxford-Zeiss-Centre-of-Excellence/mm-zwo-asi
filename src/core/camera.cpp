@@ -244,6 +244,14 @@ Camera::Camera(int index) {
 
         quirks_ = quirks_for(info_.Name);
         apply_safe_defaults();
+        // The first ASI_TEMPERATURE reads after opening return 0 until the
+        // camera has measured (ASI6200: 0.0, then 36.5 C 0.5 s later). Wait
+        // briefly so the first value anybody sees is real.
+        if (info_.IsCoolerCam && has_control(ASI_TEMPERATURE)) {
+            const auto until = Clock::now() + std::chrono::milliseconds(1500);
+            while (get_control(ASI_TEMPERATURE) == 0 && Clock::now() < until)
+                std::this_thread::sleep_for(std::chrono::milliseconds(50));
+        }
     } catch (...) {
         ASICloseCamera(info_.CameraID);
         throw;
@@ -272,7 +280,10 @@ void Camera::apply_safe_defaults() {
                                                                                              : PixelFormat::RAW8;
     apply_format_locked(align_roi(Roi{0, 0, 0, 0, 1}, info_.MaxWidth, info_.MaxHeight));
     set(ASI_FLIP, ASI_FLIP_NONE);
-    set_default(ASI_BANDWIDTHOVERLOAD);
+    // USB bandwidth: the SDK default (50) halves the ASI6200's frame rate
+    // (measured: 1.6 vs 3.2 fps full frame); use the maximum on a USB3 host.
+    if (const ASI_CONTROL_CAPS* bw = caps(ASI_BANDWIDTHOVERLOAD))
+        set(ASI_BANDWIDTHOVERLOAD, info_.IsUSB3Host ? bw->MaxValue : bw->DefaultValue);
     set_default(ASI_GAIN);
     set_default(ASI_OFFSET);
     set_default(ASI_EXPOSURE);

@@ -205,7 +205,8 @@ public:
     const ModelQuirks& quirks() const noexcept { return quirks_; }
 
     /// Rule 10 — set every mode-relevant control explicitly: HighSpeedMode 0,
-    /// HardwareBin 0, Flip 0, BandWidth / exposure / gain / offset to the SDK
+    /// HardwareBin 0, Flip 0, BandWidth max on USB3 (else default), exposure /
+    /// gain / offset to the SDK
     /// DefaultValue (auto off), camera mode NORMAL, RAW16 (else RAW8) full
     /// frame bin 1. Called by the constructor.
     void apply_safe_defaults();
