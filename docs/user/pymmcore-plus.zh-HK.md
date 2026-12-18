@@ -41,4 +41,4 @@ core.setCircularBufferMemoryFootprint(4096)   # MB
 | 量度暗場及熱像素 | [Python 04 暗場校準](../dev/python/04-dark-calibration.md) |
 | 查閱屬性、其可用值及預設值 | [Python API 參考](../dev/python/api.md) |
 
-下一步：[相機要點](camera-facts.md)
+下一步：[檢視器](viewer.md)

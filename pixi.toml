@@ -121,8 +121,32 @@ docs-serve = { cmd = "mkdocs serve", description = "Live preview of the docs" }
 docs-build = { cmd = "mkdocs build --strict", description = "Build the docs into site/" }
 docs-figures = { cmd = "python tools/docs_figures.py", description = "Redraw the measured-data plots in docs/assets/img/plots/ (EN + zh-HK)" }
 
+
+# Minimal viewer (zwo_viewer): composed only from pymmcore-widgets.
+[feature.gui.dependencies]
+python = "3.12.*"
+pyside6 = "6.9.*"          # Qt binding from conda-forge (house stack, as scopectl)
+qtpy = "2.*"
+numpy = "2.*"
+pytest = "8.*"
+pytest-qt = "4.*"
+
+[feature.gui.pypi-dependencies]
+pymmcore = "==12.5.1.75.*"
+pymmcore-plus = "==0.19.*"
+pymmcore-widgets = "==0.12.*"
+
+[feature.gui.activation.env]
+QT_API = "pyside6"
+
+[feature.gui.tasks]
+viewer = { cmd = "python -m zwo_viewer", env = { PYTHONPATH = "$PIXI_PROJECT_ROOT/src/py" }, description = "Minimal camera viewer (pymmcore-widgets): pixi run -e gui viewer [MM folder]" }
+viewer-screenshots = { cmd = "python tools/viewer_screenshots.py", env = { PYTHONPATH = "$PIXI_PROJECT_ROOT/src/py" }, description = "Render the viewer into docs/assets/img/viewer-*.png" }
+test-viewer = { cmd = "pytest tests/viewer", env = { PYTHONPATH = "$PIXI_PROJECT_ROOT/src/py", QT_QPA_PLATFORM = "offscreen" }, description = "Viewer smoke test (offscreen, mock SDK)" }
+
 [environments]
 default = { solve-group = "default" }
 test = { features = ["test"], solve-group = "default" }
 hw = { features = ["hw"], solve-group = "default" }
 docs = { features = ["docs"], no-default-feature = true }
+gui = { features = ["gui"], no-default-feature = true }  # own solve: Qt must not move the build pins

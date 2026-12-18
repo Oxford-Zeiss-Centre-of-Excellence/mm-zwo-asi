@@ -121,6 +121,7 @@ plugins:
             Calibrate your camera: 相機校準
             Troubleshooting: 疑難排解
             Developer guide: 開發者指南
+            Viewer: 檢視器
             Start here: 由此開始
             00 Hello world: 00 Hello world
             01 Settings: 01 設定
@@ -162,6 +163,7 @@ nav:
       - Micro-Manager:
           - Micro-Manager GUI: user/micro-manager.md
           - pymmcore-plus: user/pymmcore-plus.md
+          - Viewer: user/viewer.md
       - Hardware info:
           - Camera facts: user/camera-facts.md
           - Presets: user/presets.md

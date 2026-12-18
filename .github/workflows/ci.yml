@@ -1,5 +1,6 @@
 # Build and test on every push / PR.
 #  * test: mock-SDK workflow preset (ci-<os>) + pytest through pymmcore-plus
+#  * viewer: the pymmcore-widgets viewer, offscreen, on the mock SDK (Windows)
 #  * real-sdk: link against the pinned ZWO SDK (release-<os>), check the
 #    binary's dependencies, upload the zip as a build artifact
 # Every build step is a pixi task that calls a CMake preset; nothing here
@@ -51,6 +52,23 @@ jobs:
           name: test-logs-${{ matrix.os }}
           path: build/*/Testing/Temporary/LastTest.log
           if-no-files-found: ignore
+
+  viewer:
+    # Qt offscreen smoke test of the pymmcore-widgets viewer (pixi env "gui").
+    # Windows only for now: that is where it was checked on a real camera.
+    name: viewer (windows-2025)
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: prefix-dev/setup-pixi@v0.11.4
+        with:
+          pixi-version: ${{ env.PIXI_VERSION }}
+          environments: default gui
+          locked: true
+      - name: Build the mock adapter
+        run: pixi run build
+      - name: Viewer smoke test (offscreen, mock SDK)
+        run: pixi run -e gui test-viewer -v -p no:cacheprovider
 
   real-sdk:
     name: real SDK (${{ matrix.os }})
