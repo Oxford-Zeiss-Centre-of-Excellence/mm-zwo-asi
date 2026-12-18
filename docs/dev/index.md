@@ -1,41 +1,70 @@
-# Developer guide
+# Start here
 
-!!! summary "Read this first"
-    - `pixi install` gets the pinned toolchain (CMake, Ninja, compilers; on
-      Windows the MSVC Build Tools come from `.vsconfig`).
-    - `pixi run ci` = `cmake --workflow --preset ci-<os>`: configure, build,
-      and run the C++ tests against the **mock SDK**. `pixi run -e test pytest`
-      then loads the adapter in pymmcore-plus.
-    - `pixi run build-release` fetches the pinned ZWO SDK and builds the
-      release zip. Hardware tests: `pixi run -e test test-hardware`.
-    - `CMakePresets.json` is the only build configuration. Put personal
-      overrides in `CMakeUserPresets.json` (git-ignored).
-    - Every camera behaviour that surprised us is a numbered rule in
-      [camera rules](camera-rules.md), enforced in `src/core` and reproduced
-      by the mock SDK.
+!!! info "You'll learn / Needs"
+    **You'll learn:** how to build and test the adapter on your machine without a camera, and which track to follow next.
+    **Needs:** git and [pixi](https://pixi.sh) (install steps: [Install on Windows](../user/install-windows.md#1-pixi-and-the-repository)). On Windows, building also needs the Visual Studio 2022 Build Tools.
 
-## Understand
+## 1. Build and test on the mock SDK
 
-- [Architecture](architecture.md): core, adapter, mock SDK and how they fit.
-- [Camera rules](camera-rules.md): the 10 rules, with the measurements behind them.
-- [Differences from the official adapter](differences-official.md), with the hardware baseline.
+```
+git clone https://github.com/Oxford-Zeiss-Centre-of-Excellence/mm-zwo-asi.git
+cd mm-zwo-asi
+pixi run ci
+```
 
-## Build and test
+`pixi run ci` configures, builds and runs the C++ tests against the
+[mock SDK](mock-sdk.md), a stand-in for ZWO's library that replays the real
+camera's measured behaviour. It ends with:
 
-- [Build system](build-system.md): presets, the pinned dependency chain, how to bump each pin.
-- [Building per OS](building.md): Windows, Linux, macOS.
-- [Mock hardware/SDK](mock-sdk.md): the mock SDK and the fixtures it replays.
-- [Testing levels](testing.md): pure, mock, pymmcore-plus, hardware.
-- [CI and releasing](ci-release.md).
-- [Versioning and the device interface](versioning.md).
+```
+100% tests passed out of 3
+```
 
-## Extend
+Then load the adapter in pymmcore-plus, still without a camera:
 
-- [Template guide](template.md): start a new device from this repo.
-- [Porting guide](porting.md): port an existing Windows-only adapter.
-- [Contributing and upstreaming](contributing.md).
-- [Roadmap / reserved for later](roadmap.md).
+```
+pixi run -e test pytest tests/python
+```
 
-## Hardware sessions
+```
+34 passed, 17 skipped
+```
 
-- [Hardware sessions](hw-sessions/index.md): dated reports from real-camera runs.
+The 17 skipped tests need a real camera ([Testing](testing.md)).
+
+## 2. Snap a frame through the adapter
+
+```
+pixi run -e test python examples/quickstart.py build/win-mock/adapter
+```
+
+(`linux-mock` / `macos-mock` on the other systems.)
+
+```
+snap: (6388, 9576) uint16 mean 27462.0
+```
+
+The image is the mock SDK's test pattern. With a camera, pass your
+Micro-Manager folder instead of the mock build folder.
+
+## 3. Pick a track
+
+| Track | For you if… | Starts with |
+|---|---|---|
+| [Python](python/index.md) | you script a microscope with pymmcore-plus | [00 Hello world](python/00-hello.md) |
+| [C++](cpp/index.md) | you change the adapter or its core | [00 Hello world](cpp/00-hello.md) |
+
+Both tracks run on the mock SDK; each lesson ends with the one change needed
+for a real camera.
+
+## Where next
+
+| I want to… | Page |
+|---|---|
+| use the camera from Python | [Python track](python/index.md), then [Python API reference](python/api.md) |
+| change the adapter | [C++ track](cpp/index.md), then [C++ API reference](cpp/api.md) |
+| understand a behaviour | [Camera rules](camera-rules.md), [Architecture](architecture.md) |
+| release a version | [CI and releasing](ci-release.md) |
+| add a new device | [Template guide](template.md) (after C++ lessons 00–02) |
+
+Next: [Python track](python/index.md) or [C++ track](cpp/index.md).

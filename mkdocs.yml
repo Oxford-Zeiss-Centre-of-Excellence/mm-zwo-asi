@@ -106,19 +106,35 @@ nav:
           - Cooling: user/cooling.md
   - Troubleshooting: user/troubleshooting.md
   - Developer guide:
-      - dev/index.md
-      - Architecture: dev/architecture.md
-      - Camera rules: dev/camera-rules.md
-      - Differences from the official adapter: dev/differences-official.md
-      - Build system: dev/build-system.md
-      - Building per OS: dev/building.md
-      - Mock hardware/SDK: dev/mock-sdk.md
-      - Testing: dev/testing.md
-      - CI and releasing: dev/ci-release.md
-      - Versioning: dev/versioning.md
-      - Template guide: dev/template.md
-      - Porting guide: dev/porting.md
+      - Start here: dev/index.md
+      - Python:
+          - dev/python/index.md
+          - 00 Hello world: dev/python/00-hello.md
+          - 01 Settings: dev/python/01-settings.md
+          - 02 Sequence: dev/python/02-sequence.md
+          - 03 Cooling: dev/python/03-cooling.md
+          - Python API reference: dev/python/api.md
+      - C++:
+          - dev/cpp/index.md
+          - 00 Hello world: dev/cpp/00-hello.md
+          - 01 Stream: dev/cpp/01-stream.md
+          - 02 Add a property: dev/cpp/02-add-property.md
+          - C++ API reference: dev/cpp/api.md
+      - How it works:
+          - Architecture: dev/architecture.md
+          - Camera rules: dev/camera-rules.md
+          - Differences from the official adapter: dev/differences-official.md
+      - A new device:
+          - Template guide: dev/template.md
+          - Porting guide: dev/porting.md
+      - Release:
+          - CI and releasing: dev/ci-release.md
+          - Versioning: dev/versioning.md
+      - Reference:
+          - Build system: dev/build-system.md
+          - Building per OS: dev/building.md
+          - Mock SDK internals: dev/mock-sdk.md
+          - Testing and rule → test map: dev/testing.md
+          - Hardware sessions: dev/hw-sessions/index.md
       - Contributing: dev/contributing.md
       - Roadmap: dev/roadmap.md
-      - Hardware sessions:
-          - dev/hw-sessions/index.md
