@@ -1,0 +1,40 @@
+{
+  "_comment": "A made-up 12-bit, trigger-capable, small-sensor camera. It exists only so tests cover the BitDepth < 16 path (Rule 4) and the TriggerMode path (Rule 5). It does not describe a real ZWO model.",
+  "camera_info": {
+    "Name": "ZWO ASI-FAKE12 (synthetic 12-bit trigger camera)",
+    "CameraID": 0,
+    "MaxHeight": 1080,
+    "MaxWidth": 1936,
+    "IsColorCam": 0,
+    "BayerPattern": 0,
+    "SupportedBins": [1, 2],
+    "SupportedVideoFormat": [0, 2, 3],
+    "PixelSize": 2.9,
+    "MechanicalShutter": 0,
+    "ST4Port": 1,
+    "IsCoolerCam": 0,
+    "IsUSB3Host": 1,
+    "IsUSB3Camera": 1,
+    "ElecPerADU": 1.0,
+    "BitDepth": 12,
+    "IsTriggerCam": 1,
+    "sdk_version": "1.42 (synthetic)",
+    "serial": "0000000000000012"
+  },
+  "controls": [
+    {"ControlType": 0,  "Name": "Gain", "Description": "Gain", "MaxValue": 300, "MinValue": 0, "DefaultValue": 0, "IsAutoSupported": 1, "IsWritable": 1, "current_value": 0, "current_auto": 0},
+    {"ControlType": 1,  "Name": "Exposure", "Description": "Exposure Time(us)", "MaxValue": 2000000000, "MinValue": 32, "DefaultValue": 10000, "IsAutoSupported": 1, "IsWritable": 1, "current_value": 10000, "current_auto": 0},
+    {"ControlType": 5,  "Name": "Offset", "Description": "offset", "MaxValue": 100, "MinValue": 0, "DefaultValue": 8, "IsAutoSupported": 0, "IsWritable": 1, "current_value": 8, "current_auto": 0},
+    {"ControlType": 6,  "Name": "BandWidth", "Description": "The total data transfer rate percentage", "MaxValue": 100, "MinValue": 40, "DefaultValue": 50, "IsAutoSupported": 1, "IsWritable": 1, "current_value": 50, "current_auto": 0},
+    {"ControlType": 9,  "Name": "Flip", "Description": "Flip: 0->None 1->Horiz 2->Vert 3->Both", "MaxValue": 3, "MinValue": 0, "DefaultValue": 0, "IsAutoSupported": 0, "IsWritable": 1, "current_value": 0, "current_auto": 0},
+    {"ControlType": 8,  "Name": "Temperature", "Description": "Sensor temperature(degrees Celsius)", "MaxValue": 1000, "MinValue": -500, "DefaultValue": 20, "IsAutoSupported": 0, "IsWritable": 0, "current_value": 250, "current_auto": 0}
+  ],
+  "gain_offset": {"Offset_HighestDR": 4, "Offset_UnityGain": 8, "Gain_LowestRN": 120, "Offset_LowestRN": 12},
+  "modes": {"supported_modes": [0, 1, 2, 3]},
+  "roi_limits": {
+    "1": {"max_width": 1936, "max_height": 1080},
+    "2": {"max_width": 968, "max_height": 540},
+    "width_multiple": 8,
+    "height_multiple": 2
+  }
+}
