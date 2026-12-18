@@ -111,7 +111,6 @@ plugins:
           nav_translations:
             Home: 首頁
             User guide: 用戶指南
-            Overview: 概覽
             Install: 安裝
             Micro-Manager GUI: Micro-Manager GUI
             Hardware info: 硬件資料
@@ -125,7 +124,6 @@ plugins:
 nav:
   - Home: index.md
   - User guide:
-      - Overview: user/index.md
       - Install:
           - Windows: user/install-windows.md
           - Linux: user/install-linux.md
@@ -172,5 +170,6 @@ nav:
           - Hardware sessions:
               - dev/hw-sessions/index.md
               - 2026-12-18 adapter on the camera: dev/hw-sessions/20261218-asi6200mm-adapter.md
+              - 2026-12-18 official adapter baseline: dev/hw-sessions/20261218-asi6200mm-official-baseline.md
       - Contributing: dev/contributing.md
       - Roadmap: dev/roadmap.md

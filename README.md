@@ -30,7 +30,7 @@ Read only as far as you need. Each section ends with where to go next.
 
 | You are… | First step | Then read |
 |---|---|---|
-| **A microscope user** | Windows: `pixi run install-driver`, then unzip the release into your Micro-Manager folder. Linux/macOS: no driver, see the install page. | [User guide](docs/user/index.md) |
+| **A microscope user** | Windows: `pixi run install-driver`, then unzip the release into your Micro-Manager folder. Linux/macOS: no driver, see the install page. | Install: [Windows](docs/user/install-windows.md) · [Linux](docs/user/install-linux.md) · [macOS](docs/user/install-macos.md) |
 | **A developer** | `pixi run ci` — the same as `cmake --workflow --preset ci-<os>`: configure, build, test with the mock SDK. | [Developer guide](docs/dev/index.md) |
 | **Adding a new device** | Read how this repo is laid out, then copy it. | [Template guide](docs/dev/template.md) |
 
@@ -41,7 +41,7 @@ Next: if you use Python, the quickstart below gets a frame in a minute.
 ## 2. Sixty-second quickstart (pymmcore-plus)
 
 After installing the [release zip](https://github.com/Oxford-Zeiss-Centre-of-Excellence/mm-zwo-asi/releases/latest) into a Micro-Manager folder
-([install guide](docs/user/index.md)), snap a frame from Python:
+(install: [Windows](docs/user/install-windows.md) · [Linux](docs/user/install-linux.md) · [macOS](docs/user/install-macos.md)), snap a frame from Python:
 
 ```python
 import sys
@@ -82,7 +82,7 @@ Measured on a real ASI6200MM Pro on 2026-12-18.
 | **Offset 10 at gain 0 clips dark pixels to 0** | Use offset 20 or more at gain 0 | [Presets](docs/user/presets.md) |
 | **Hardware bin 3 has a bright stripe at the right edge** | The adapter limits the width to 3176 at hardware bin 3 | [Camera facts](docs/user/camera-facts.md) |
 
-Next: the [user guide](docs/user/index.md) covers install, all properties
+Next: the user guide ([install on Windows](docs/user/install-windows.md)) covers install, all properties
 and troubleshooting.
 
 ---

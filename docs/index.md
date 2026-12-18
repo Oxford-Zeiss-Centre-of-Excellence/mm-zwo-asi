@@ -9,7 +9,7 @@ Read only as far as you need; each layer links to the next.
 
 | You are… | Start here | In one line |
 |---|---|---|
-| A microscope user | [User guide](user/index.md) | Install the driver (Windows) and the adapter zip, then use it from Micro-Manager or Python. |
+| A microscope user | Install: [Windows](user/install-windows.md) · [Linux](user/install-linux.md) · [macOS](user/install-macos.md) | Install the driver (Windows) and the adapter zip, then use it from Micro-Manager or Python. |
 | A developer | [Developer guide](dev/index.md) | `pixi run ci` builds and tests everything against a mock camera. |
 | Adding a new device | [Template guide](dev/template.md) | Which files to copy, in which order, and which tests come with them. |
 
@@ -35,6 +35,6 @@ Snap a frame from Python (pymmcore-plus):
 --8<-- "examples/quickstart.py:snap"
 ```
 
-Unzip the release into the Micro-Manager folder first ([install](user/index.md)).
-Full example: sequence, cooler, closing safely → [pymmcore-plus](user/pymmcore-plus.md).
-Prefer a GUI? [Micro-Manager GUI](user/micro-manager.md).
+- Unzip the release into the Micro-Manager folder first (install: [Windows](user/install-windows.md) · [Linux](user/install-linux.md) · [macOS](user/install-macos.md)).
+- Full example: sequence, cooler, closing safely → [pymmcore-plus](user/pymmcore-plus.md).
+- Prefer a GUI? [Micro-Manager GUI](user/micro-manager.md).

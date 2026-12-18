@@ -9,7 +9,7 @@
 
 | 你是… | 由此開始 | 一句話 |
 |---|---|---|
-| 顯微鏡用戶 | [用戶指南](user/index.md) | 安裝驅動程式（Windows）及轉接器壓縮檔，然後在 Micro-Manager 或 Python 中使用。 |
+| 顯微鏡用戶 | 安裝：[Windows](user/install-windows.md) · [Linux](user/install-linux.md) · [macOS](user/install-macos.md) | 安裝驅動程式（Windows）及轉接器壓縮檔，然後在 Micro-Manager 或 Python 中使用。 |
 | 開發者 | [開發者指南](dev/index.md) | `pixi run ci` 以模擬相機編譯及測試所有內容。 |
 | 加入新裝置 | [範本指南](dev/template.md) | 要複製哪些檔案、按甚麼次序，以及隨附哪些測試。 |
 
@@ -35,6 +35,6 @@
 --8<-- "examples/quickstart.py:snap"
 ```
 
-請先把發佈壓縮檔解壓到 Micro-Manager 資料夾（[安裝](user/index.md)）。
-完整範例：序列擷取、冷卻器、安全關閉 → [pymmcore-plus](user/pymmcore-plus.md)。
-偏好圖形介面？[Micro-Manager GUI](user/micro-manager.md)。
+- 請先把發佈壓縮檔解壓到 Micro-Manager 資料夾（安裝：[Windows](user/install-windows.md) · [Linux](user/install-linux.md) · [macOS](user/install-macos.md)）。
+- 完整範例：序列擷取、冷卻器、安全關閉 → [pymmcore-plus](user/pymmcore-plus.md)。
+- 偏好圖形介面？[Micro-Manager GUI](user/micro-manager.md)。
