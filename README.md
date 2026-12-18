@@ -19,7 +19,7 @@ Read only as far as you need. Each section ends with where to go next.
 - **pymmcore-plus**: snaps and sequences from Python, sequence length honoured ([pymmcore-plus](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/user/pymmcore-plus.html)).
 - **Cooling** with a bounded warm-up on close, plus fan speed ([Cooling](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/user/cooling.html)).
 - **Gain/offset presets** checked on real dark frames ([Presets](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/user/presets.html)).
-- **Binning and ROI**: software and hardware bin; ROI aligned to the camera's steps and read back ([Properties](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/user/properties.html)).
+- **Binning and ROI**: software and hardware bin; ROI aligned to the camera's steps and read back ([Camera properties](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/user/properties.html)).
 - **Explicit speed modes**: `Hardware Bin`, row ROI, High Speed Mode only with RAW8 ([Camera facts](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/user/camera-facts.html#speed)).
 - **Per-frame metadata**, including the SDK's dropped-frame count ([pymmcore-plus](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/user/pymmcore-plus.html#sequences-and-the-circular-buffer)).
 - **Tested without hardware**: a mock SDK replays the real camera's measured behaviour ([Mock hardware/SDK](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/dev/mock-sdk.html)).
@@ -79,7 +79,7 @@ Measured on a real ASI6200MM Pro on 2026-12-18.
 |---|---|---|
 | A full frame is **122 MB** | Set the circular buffer to 2–4 GB or sequences overflow at once | [pymmcore-plus](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/user/pymmcore-plus.html) |
 | **Software binning does not raise the frame rate** (~3.2 fps at every bin) | For speed use `Hardware Bin` on (bin 2: 13 fps) or fewer rows (1000 rows: 20 fps) | [Camera facts](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/user/camera-facts.html) |
-| **High Speed Mode only works with RAW8** | Leave it off with RAW16; the adapter refuses the combination | [Properties](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/user/properties.html) |
+| **High Speed Mode only works with RAW8** | Leave it off with RAW16; the adapter refuses the combination | [Camera properties](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/user/properties.html) |
 | **Cooling reaches about 27 °C below ambient**, and closing the camera switches the cooler off | Aim for ambient − 20 °C; keep Micro-Manager open while cooled | [Cooling](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/user/cooling.html) |
 | **Offset 10 at gain 0 clips dark pixels to 0** | Use offset 20 or more at gain 0 | [Presets](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/user/presets.html) |
 | **Hardware bin 3 has a bright stripe at the right edge** | The adapter limits the width to 3176 at hardware bin 3 | [Camera facts](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/user/camera-facts.html) |

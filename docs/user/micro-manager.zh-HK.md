@@ -69,7 +69,7 @@ Micro-Manager、Python 程式）。同一時間只有一個程序可以開啟相
   *Preset Offset HighestDR* 是 ZWO 的建議值（10），在 gain 0 時會截斷；請用 20。
 - *Cooler Switch*、*Target Temperature*、*Cooler warm-up on close (s)*、*Fan*：
   見[冷卻](cooling.md)。
-- *Hardware Bin*、*High Speed Mode*、*Binning*、*PixelType*：見[屬性](properties.md)。
+- *Hardware Bin*、*High Speed Mode*、*Binning*、*PixelType*：見[相機屬性](properties.md)。
 
 ![Device Property Browser 及 Camera 屬性](../assets/img/mm-gui/07-property-browser.png)
 

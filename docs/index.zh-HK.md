@@ -20,7 +20,7 @@
 - **pymmcore-plus**：在 Python 中單幀拍攝及序列擷取，並遵從序列長度（[pymmcore-plus](user/pymmcore-plus.md)）。
 - **冷卻**：關閉時有限時回溫，另可調風扇速度（[冷卻](user/cooling.md)）。
 - **增益／偏置預設方案（preset）**：已用真實暗場（dark frame）驗證（[預設方案](user/presets.md)）。
-- **合併像素（binning）及感興趣區域（ROI）**：軟件及硬件合併像素；ROI 按相機的步距對齊並讀回實際值（[屬性](user/properties.md)）。
+- **合併像素（binning）及感興趣區域（ROI）**：軟件及硬件合併像素；ROI 按相機的步距對齊並讀回實際值（[相機屬性](user/properties.md)）。
 - **明確的速度模式**：`Hardware Bin`、按行設定 ROI、High Speed Mode 只限 RAW8（[相機要點](user/camera-facts.md#speed)）。
 - **逐幀元數據**，包括 SDK 的丟幀計數（[pymmcore-plus](user/pymmcore-plus.md#sequences-and-the-circular-buffer)）。
 - **無需硬件即可測試**：模擬 SDK（mock SDK）重現真實相機的實測行為（[模擬硬件／SDK](dev/mock-sdk.md)）。

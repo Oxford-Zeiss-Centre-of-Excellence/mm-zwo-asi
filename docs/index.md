@@ -20,7 +20,7 @@ Read only as far as you need; each layer links to the next.
 - **pymmcore-plus**: snaps and sequences from Python, sequence length honoured ([pymmcore-plus](user/pymmcore-plus.md)).
 - **Cooling** with a bounded warm-up on close, plus fan speed ([Cooling](user/cooling.md)).
 - **Gain/offset presets** checked on real dark frames ([Presets](user/presets.md)).
-- **Binning and ROI**: software and hardware bin; ROI aligned to the camera's steps and read back ([Properties](user/properties.md)).
+- **Binning and ROI**: software and hardware bin; ROI aligned to the camera's steps and read back ([Camera properties](user/properties.md)).
 - **Explicit speed modes**: `Hardware Bin`, row ROI, High Speed Mode only with RAW8 ([Camera facts](user/camera-facts.md#speed)).
 - **Per-frame metadata**, including the SDK's dropped-frame count ([pymmcore-plus](user/pymmcore-plus.md#sequences-and-the-circular-buffer)).
 - **Tested without hardware**: a mock SDK replays the real camera's measured behaviour ([Mock hardware/SDK](dev/mock-sdk.md)).

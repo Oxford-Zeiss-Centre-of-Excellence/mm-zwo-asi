@@ -1,4 +1,4 @@
-# Properties
+# Camera properties
 
 !!! summary "Read this first"
     Standard names (*Exposure*, *Binning*, *PixelType*, *Gain*, *Offset*,

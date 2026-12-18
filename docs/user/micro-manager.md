@@ -69,7 +69,7 @@ Before taking data:
   *Preset Offset HighestDR* is ZWO's suggestion (10), which clips at gain 0; use 20.
 - *Cooler Switch*, *Target Temperature*, *Cooler warm-up on close (s)*, *Fan*:
   see [Cooling](cooling.md).
-- *Hardware Bin*, *High Speed Mode*, *Binning*, *PixelType*: see [Properties](properties.md).
+- *Hardware Bin*, *High Speed Mode*, *Binning*, *PixelType*: see [Camera properties](properties.md).
 
 ![Device Property Browser with the Camera properties](../assets/img/mm-gui/07-property-browser.png)
 

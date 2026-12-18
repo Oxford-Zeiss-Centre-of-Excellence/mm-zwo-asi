@@ -115,7 +115,7 @@ plugins:
             Micro-Manager GUI: Micro-Manager GUI
             Hardware info: 硬件資料
             Camera facts: 相機要點
-            Properties: 屬性
+            Camera properties: 相機屬性
             Presets: 預設方案
             Cooling: 冷卻
             Troubleshooting: 疑難排解
@@ -133,9 +133,9 @@ nav:
           - pymmcore-plus: user/pymmcore-plus.md
       - Hardware info:
           - Camera facts: user/camera-facts.md
-          - Properties: user/properties.md
           - Presets: user/presets.md
           - Cooling: user/cooling.md
+          - Camera properties: user/properties.md
   - Troubleshooting: user/troubleshooting.md
   - Developer guide:
       - Start here: dev/index.md
