@@ -17,7 +17,7 @@ pixi run ci
 camera's measured behaviour. It ends with:
 
 ```
-100% tests passed out of 3
+100% tests passed out of 75
 ```
 
 Then load the adapter in pymmcore-plus, still without a camera:

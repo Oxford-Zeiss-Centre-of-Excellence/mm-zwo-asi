@@ -50,7 +50,7 @@ for the same device, so both can be installed side by side.
 | `src/core/` | rewrite | device class over the vendor C API + the rules |
 | `src/mock_sdk/` | rewrite, keep the shape | same exported C API, same library `OUTPUT_NAME`, `zwo_mock.h` hooks, JSON model loader, `CMakeLists.txt` with `zwo_embed_json()` |
 | `src/mm/` | rewrite, keep the shape | MM device class (`CCameraBase`, `CShutterBase`, `CStageBase`, ...) that only calls the core |
-| `tests/core/mini_test.hpp` | as is | nothing |
+| `tests/core/test_support.hpp`, `cmake/TestDependencies.cmake` | as is | nothing (doctest, `SKIP`) |
 | `tests/CMakeLists.txt`, `tests/python/conftest.py` | as is | names, models, the `mock` fixture's hook names |
 | `.github/workflows/*.yml` | as is | SDK hash variable, file names in the dependency checks |
 | `mkdocs.yml`, `overrides/`, `docs/stylesheets/`, `docs/assets/` | as is | names, logos, nav |
@@ -99,11 +99,11 @@ Output: `tests/fixtures/<model>/*.json` + `README.md` describing each file
 
 ### 4. C++ tests (`tests/core`)
 
-Copy `mini_test.hpp`. Write, per rule, one test that the core obeys it
+Keep doctest (`tests/core/test_support.hpp`). Write, per rule, one test that the core obeys it
 (`ViolationCount == 0`) and one that the mock reproduces the quirk (call the
 mock directly and see it fail). Add `mock_*_match_measurements` tests that
-compare the mock with the fixtures. Register one ctest per model in
-`tests/CMakeLists.txt`.
+compare the mock with the fixtures. Add one `add_zwo_test()` per mock model
+in `tests/CMakeLists.txt`; every test case becomes its own ctest test.
 
 ### 5. Micro-Manager adapter (`src/mm`)
 

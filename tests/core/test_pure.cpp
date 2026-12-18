@@ -4,7 +4,8 @@
 // Pure-function tests: no camera, no SDK calls. Run in every build
 // (real SDK or mock).
 
-#include "mini_test.hpp"
+#define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
+#include "test_support.hpp"
 #include "zwo/camera.hpp"
 
 #include <cstdint>
@@ -15,7 +16,7 @@ using zwo::Roi;
 // ASI6200: 9576 x 6388
 constexpr long W = 9576, H = 6388;
 
-TEST(align_full_frame_bin1) {
+TEST_CASE("align_full_frame_bin1") {
     const Roi r = zwo::align_roi(Roi{0, 0, 0, 0, 1}, W, H);
     CHECK_EQ(r.width, 9576);
     CHECK_EQ(r.height, 6388);
@@ -23,7 +24,7 @@ TEST(align_full_frame_bin1) {
     CHECK_EQ(r.y, 0);
 }
 
-TEST(align_full_frame_bin3_rounds_to_multiples) {
+TEST_CASE("align_full_frame_bin3_rounds_to_multiples") {
     // 9576/3 = 3192 (multiple of 8), 6388/3 = 2129 -> 2128
     const Roi r = zwo::align_roi(Roi{0, 0, 0, 0, 3}, W, H);
     CHECK_EQ(r.width, 3192);
@@ -31,7 +32,7 @@ TEST(align_full_frame_bin3_rounds_to_multiples) {
     CHECK_EQ(r.bin, 3);
 }
 
-TEST(align_rounds_inward) {
+TEST_CASE("align_rounds_inward") {
     const Roi r = zwo::align_roi(Roi{3, 5, 101, 51, 1}, W, H);
     // start rounded up to even: 4, 6; end 104/56 -> width 100 -> 96, height 50
     CHECK_EQ(r.x, 4);
@@ -40,11 +41,11 @@ TEST(align_rounds_inward) {
     CHECK_EQ(r.height, 50);
     CHECK(r.width % zwo::kWidthMultiple == 0);
     CHECK(r.height % zwo::kHeightMultiple == 0);
-    CHECK(r.x >= 3 && r.x + r.width <= 3 + 101);
-    CHECK(r.y >= 5 && r.y + r.height <= 5 + 51);
+    CHECK((r.x >= 3 && r.x + r.width <= 3 + 101));
+    CHECK((r.y >= 5 && r.y + r.height <= 5 + 51));
 }
 
-TEST(align_clips_to_binned_sensor) {
+TEST_CASE("align_clips_to_binned_sensor") {
     // bin 2: binned sensor is 4788 x 3194
     const Roi r = zwo::align_roi(Roi{4700, 3100, 400, 400, 2}, W, H);
     CHECK(r.x + r.width <= 4788);
@@ -53,25 +54,25 @@ TEST(align_clips_to_binned_sensor) {
     CHECK(r.height % 2 == 0);
 }
 
-TEST(align_tiny_roi_grows_to_minimum_non_strict) {
+TEST_CASE("align_tiny_roi_grows_to_minimum_non_strict") {
     const Roi r = zwo::align_roi(Roi{10, 10, 4, 1, 1}, W, H);
     CHECK_EQ(r.width, 8);
     CHECK_EQ(r.height, 2);
 }
 
-TEST(align_strict_rejects_illegal) {
-    CHECK_THROWS(zwo::UsageError, zwo::align_roi(Roi{0, 0, 100, 50, 1}, W, H, true));
-    CHECK_THROWS(zwo::UsageError, zwo::align_roi(Roi{1, 0, 96, 50, 1}, W, H, true));
-    CHECK_THROWS(zwo::UsageError, zwo::align_roi(Roi{0, 0, 4, 2, 1}, W, H, true));
+TEST_CASE("align_strict_rejects_illegal") {
+    CHECK_THROWS_AS(zwo::align_roi(Roi{0, 0, 100, 50, 1}, W, H, true), zwo::UsageError);
+    CHECK_THROWS_AS(zwo::align_roi(Roi{1, 0, 96, 50, 1}, W, H, true), zwo::UsageError);
+    CHECK_THROWS_AS(zwo::align_roi(Roi{0, 0, 4, 2, 1}, W, H, true), zwo::UsageError);
     const Roi ok{8, 4, 96, 50, 1};
     CHECK(zwo::align_roi(ok, W, H, true) == ok);
 }
 
-TEST(align_bad_bin_throws) {
-    CHECK_THROWS(zwo::UsageError, zwo::align_roi(Roi{0, 0, 0, 0, 0}, W, H));
+TEST_CASE("align_bad_bin_throws") {
+    CHECK_THROWS_AS(zwo::align_roi(Roi{0, 0, 0, 0, 0}, W, H), zwo::UsageError);
 }
 
-TEST(unflip_is_its_own_inverse) {
+TEST_CASE("unflip_is_its_own_inverse") {
     const Roi r{100, 50, 200, 120, 2};
     for (int flip = 0; flip < 4; ++flip) {
         const Roi u = zwo::unflip_roi(r, flip, W, H);
@@ -82,7 +83,7 @@ TEST(unflip_is_its_own_inverse) {
     CHECK_EQ(h.y, 50);
 }
 
-TEST(video_timeout_rule3) {
+TEST_CASE("video_timeout_rule3") {
     // 2 * exposure_ms + max(500, 2 * readout_ms); first frame assumes 1000 ms readout
     CHECK_EQ(zwo::kFirstFrameReadoutMs, 1000);
     CHECK_EQ(zwo::video_timeout_ms(0), 2000);
@@ -95,7 +96,7 @@ TEST(video_timeout_rule3) {
     CHECK_EQ(zwo::video_timeout_ms(2000000000L, 0), 4000500);
 }
 
-TEST(shift_only_below_16_bits) {
+TEST_CASE("shift_only_below_16_bits") {
     std::vector<std::uint16_t> d{0xFFF0, 0x1230, 0x0010};
     auto copy = d;
     zwo::shift_raw16_to_lsb(copy.data(), copy.size(), 16);  // ASI6200: untouched
@@ -106,7 +107,7 @@ TEST(shift_only_below_16_bits) {
     CHECK_EQ(copy[2], 0x0001);
 }
 
-TEST(pixel_format_helpers) {
+TEST_CASE("pixel_format_helpers") {
     CHECK_EQ(zwo::bytes_per_pixel(zwo::PixelFormat::RAW16), 2);
     CHECK_EQ(zwo::bytes_per_pixel(zwo::PixelFormat::RAW16_LSB), 2);
     CHECK_EQ(zwo::bytes_per_pixel(zwo::PixelFormat::RAW8), 1);
@@ -114,4 +115,3 @@ TEST(pixel_format_helpers) {
     CHECK_EQ(static_cast<int>(zwo::sdk_image_type(zwo::PixelFormat::RAW16_LSB)), static_cast<int>(ASI_IMG_RAW16));
 }
 
-MINI_MAIN

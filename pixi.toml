@@ -21,6 +21,7 @@ requires-pixi = ">=0.50"
 cmake = "4.*"
 ninja = "1.13.*"
 nlohmann_json = "3.12.*"
+doctest = "2.5.*"          # C++ test framework (tests/, cmake/TestDependencies.cmake)
 python = "3.12.*"          # only for the stdlib helper scripts
 
 [target.win-64.dependencies]
