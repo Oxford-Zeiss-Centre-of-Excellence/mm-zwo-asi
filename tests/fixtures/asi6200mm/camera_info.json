@@ -1,0 +1,29 @@
+{
+  "Name": "ZWO ASI6200MM Pro",
+  "CameraID": 0,
+  "MaxHeight": 6388,
+  "MaxWidth": 9576,
+  "IsColorCam": 0,
+  "BayerPattern": 0,
+  "SupportedBins": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "SupportedVideoFormat": [
+    0,
+    2
+  ],
+  "PixelSize": 3.76,
+  "MechanicalShutter": 0,
+  "ST4Port": 0,
+  "IsCoolerCam": 1,
+  "IsUSB3Host": 1,
+  "IsUSB3Camera": 1,
+  "ElecPerADU": 0.078,
+  "BitDepth": 16,
+  "IsTriggerCam": 0,
+  "sdk_version": "1, 42, 0, 0",
+  "serial": "REDACTED"
+}

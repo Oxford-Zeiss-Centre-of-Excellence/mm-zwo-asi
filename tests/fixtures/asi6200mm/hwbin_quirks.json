@@ -1,0 +1,17 @@
+{
+  "measured": "2026-12-18, SDK 1.42, ZWO ASI6200MM Pro, gain 0, offset 20, 10 ms, RAW16, HighSpeedMode 0, lens cap on",
+  "hardware_bin_3": {
+    "full_width": 3192,
+    "artifact": "bright stripe ~24600 ADU in every row, binned columns 3184-3191 (sensor right edge); column 3183 raised (mean ~188 vs ~112); identical in snap and video",
+    "clean_max_width": 3176,
+    "clean_check": {"roi": [3176, 2128], "start": [0, 0], "max_adu": 304, "std": 8.87, "fps": 26.56},
+    "edge_roi_check": {"roi": [1600, 2128], "requested_start_x": 1592, "readback_start_x": 1589, "stripe_cols_in_roi": [1596, 1597, 1598, 1599]},
+    "rule": "with HardwareBin=1 and bin 3, limit ROI so that start_x + width <= 3176 binned columns; read back start position (SDK adjusts it)"
+  },
+  "hardware_vs_software_bin_dark": {
+    "hw_bin2": {"median": 112, "std": 7.36, "max": 336},
+    "hw_bin3_interior": {"median": 112, "std": 8.87},
+    "sw_bin3": {"median": 202, "std": 1.61, "max": 354},
+    "note": "hardware bin is faster but noisier and has a different offset level; calibration darks must match bin mode"
+  }
+}

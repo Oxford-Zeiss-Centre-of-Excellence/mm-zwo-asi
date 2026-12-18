@@ -23,6 +23,9 @@ tests/fixtures/
     timings.json            (missing if captured with --skip-timings)
     presets.json
     capture_meta.json
+    speed_matrix.json       (tools/phase0/speed_matrix.py, optional)
+    hwbin_quirks.json       (hand-written from real frames, optional)
+    fake_extra.json         (fake-SDK-only parameters, optional)
     darks/                  (missing if captured with --no-darks)
       summary.json
       <preset>_bin<b>.npy
@@ -181,6 +184,63 @@ Every preset also has:
 clamped to the gain range). The SDK's own `Gain_LowestRN` is kept next to it
 for comparison. The unity gain is worked out from `ElecPerADU` unless
 `--unity-gain` was given.
+
+After validation a preset may carry:
+
+- `validation`: the measurements that justified the choice, e.g. an
+  `offsets` table of `{offset, mean, min, zeros_per_frame}` rows (ASI6200:
+  offset 10 clips 7–10 pixels per frame to 0, offset 20 does not).
+- `dropped: true` with a `reason`, when the preset cannot exist on this
+  model (ASI6200 `unity`: 0.078 e-/ADU even at gain 0).
+
+## `speed_matrix.json`
+
+Written by `tools/phase0/speed_matrix.py`: video-mode rate for every
+combination of HardwareBin (`hw`), HighSpeedMode (`hs`), bin, pixel type
+(`img`, SDK `ASI_IMG_TYPE`) and row range (`rows`: `"full"` or a row count).
+
+```json
+{"exposure_us": 1000, "sdk_version": "1, 42, 0, 0",
+ "results": [{"hw": 0, "hs": 0, "bin": 1, "img": 2, "rows": "full",
+              "width": 9576, "height": 6388, "set_roi_rc": 0,
+              "readback": {"width": 9576, "height": 6388, "bin": 1, "img": 2},
+              "first_frame_s": 1.10, "first_rc": 0, "frames_ok": 15, "errors": {},
+              "fps": 3.27, "period_ms_min_max": [67.2, 389.9], "MBps": 400.2,
+              "dark_mean": 102.6, "dark_max": 225, "sdk_dropped": 0, "stop_rc": 0}]}
+```
+
+The fake SDK uses it for:
+
+- frame period and first-frame latency per `(hw, hs, bin, bytes/pixel)`;
+- RAW16 + HighSpeedMode bins that never deliver (`frames_ok == 0`,
+  `first_rc == 11`) — Rule 8;
+- the dark level shift of each mode against software bin (`dark_mean`).
+
+Rows with a `dark_max` above 50× `dark_mean` (the hardware-bin-3 stripe) are
+not used for the level shift.
+
+## `hwbin_quirks.json`
+
+Measured on real frames, written by hand. The fake SDK reads
+`hardware_bin_3.full_width` (stripe in the last 8 binned columns, the one
+before raised) and `edge_roi_check.requested_start_x` /
+`readback_start_x` (the SDK's start-x adjustment). The core has the same
+limit in `zwo::quirks_for()` (Rule 9).
+
+```json
+{"hardware_bin_3": {
+   "full_width": 3192, "clean_max_width": 3176,
+   "artifact": "bright stripe ~24600 ADU in every row, binned columns 3184-3191",
+   "edge_roi_check": {"roi": [1600, 2128], "requested_start_x": 1592, "readback_start_x": 1589}},
+ "hardware_vs_software_bin_dark": {"hw_bin2": {"median": 112, "std": 7.36}, "sw_bin3": {"median": 202, "std": 1.61}}}
+```
+
+## `fake_extra.json` (optional)
+
+Parameters only the fake SDK needs, in the same form as the built-in model
+`src/fake_sdk/models/asi6200mm.json`: `cooler` (`ambient_c`, `max_delta_c`,
+`tau_s`), `darks` (`offset_adu_per_step`, `low_tail`) and `quirks`
+(`hsm_raw16_timeout_bins`, `hw_bin_stripes`, `hw_bin_dark`).
 
 ## `darks/summary.json` and `darks/*.npy`
 

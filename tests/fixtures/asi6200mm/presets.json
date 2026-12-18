@@ -1,0 +1,63 @@
+{
+  "highest_dr": {
+    "gain": 0,
+    "offset": 20,
+    "offset_source": "measured: lowest offset step with no zero pixels (+ margin)",
+    "purpose": "max full well / dynamic range",
+    "dark_zero_fraction_max": 0.0,
+    "dark_min_adu": 94,
+    "validated": true,
+    "validation": {
+      "conditions": "gain 0, bin 1, 10 ms, RAW16, HighSpeedMode 0, HardwareBin 0, 3 frames each, 2026-12-18",
+      "offsets": [
+        {
+          "offset": 10,
+          "mean": 102.7,
+          "min": 0,
+          "zeros_per_frame": "7-10 (random, non-repeating)",
+          "note": "SDK Offset_HighestDR; clips"
+        },
+        {
+          "offset": 15,
+          "mean": 152.7,
+          "min": 53,
+          "zeros_per_frame": 0
+        },
+        {
+          "offset": 20,
+          "mean": 202.7,
+          "min": 94,
+          "zeros_per_frame": 0
+        },
+        {
+          "offset": 30,
+          "mean": 302.7,
+          "min": 179,
+          "zeros_per_frame": 0,
+          "std": 4.71
+        }
+      ],
+      "adu_per_offset_step": 10
+    }
+  },
+  "hcg": {
+    "gain": 100,
+    "offset": 50,
+    "offset_source": "ASIGetGainOffset.Offset_LowestRN",
+    "gain_lowest_rn_from_sdk": 300,
+    "purpose": "HCG switch point (gain 100): low read noise",
+    "dark_zero_fraction_max": 0.0,
+    "dark_min_adu": 336,
+    "validated": true
+  },
+  "unity": {
+    "dropped": true,
+    "reason": "unreachable: ElecPerADU is 0.078 e-/ADU at gain 0, so no gain gives ~1 e-/ADU; use highest_dr (gain 0) instead",
+    "previous": {
+      "gain": 0,
+      "gain_source": "200*log10(ElecPerADU) (gain unit 0.1 dB)",
+      "offset": 10,
+      "offset_source": "ASIGetGainOffset.Offset_UnityGain"
+    }
+  }
+}

@@ -1,0 +1,213 @@
+{
+  "exposure_us": 10000,
+  "frames": [
+    {
+      "shape": [
+        6388,
+        9576
+      ],
+      "dtype": "uint16",
+      "mean": 102.684,
+      "std": 4.646,
+      "min": 0,
+      "max": 237,
+      "p0_1": 73.0,
+      "zero_fraction": 1.1443239700168811e-07,
+      "saturated_fraction": 0.0,
+      "low4bits_nonzero_fraction": 0.9745742003202538,
+      "file": "highest_dr_bin1.npy",
+      "preset": "highest_dr",
+      "gain": 0,
+      "offset": 10,
+      "bin": 1,
+      "exposure_us": 10000,
+      "snap_s": 0.7518,
+      "temperature_c": 2.3
+    },
+    {
+      "shape": [
+        3194,
+        4784
+      ],
+      "dtype": "uint16",
+      "mean": 102.313,
+      "std": 2.362,
+      "min": 68,
+      "max": 137,
+      "p0_1": 91.0,
+      "zero_fraction": 0.0,
+      "saturated_fraction": 0.0,
+      "low4bits_nonzero_fraction": 0.9953378565160848,
+      "file": "highest_dr_bin2.npy",
+      "preset": "highest_dr",
+      "gain": 0,
+      "offset": 10,
+      "bin": 2,
+      "exposure_us": 10000,
+      "snap_s": 0.8106,
+      "temperature_c": 2.3
+    },
+    {
+      "shape": [
+        1596,
+        2392
+      ],
+      "dtype": "uint16",
+      "mean": 102.222,
+      "std": 1.216,
+      "min": 91,
+      "max": 117,
+      "p0_1": 98.0,
+      "zero_fraction": 0.0,
+      "saturated_fraction": 0.0,
+      "low4bits_nonzero_fraction": 0.9998187358027175,
+      "file": "highest_dr_bin4.npy",
+      "preset": "highest_dr",
+      "gain": 0,
+      "offset": 10,
+      "bin": 4,
+      "exposure_us": 10000,
+      "snap_s": 0.8127,
+      "temperature_c": 2.3
+    },
+    {
+      "shape": [
+        6388,
+        9576
+      ],
+      "dtype": "uint16",
+      "mean": 502.851,
+      "std": 6.002,
+      "min": 336,
+      "max": 823,
+      "p0_1": 460.0,
+      "zero_fraction": 0.0,
+      "saturated_fraction": 0.0,
+      "low4bits_nonzero_fraction": 0.9646599736138509,
+      "file": "hcg_bin1.npy",
+      "preset": "hcg",
+      "gain": 100,
+      "offset": 50,
+      "bin": 1,
+      "exposure_us": 10000,
+      "snap_s": 0.8079,
+      "temperature_c": 2.4
+    },
+    {
+      "shape": [
+        3194,
+        4784
+      ],
+      "dtype": "uint16",
+      "mean": 502.479,
+      "std": 3.039,
+      "min": 462,
+      "max": 594,
+      "p0_1": 486.0,
+      "zero_fraction": 0.0,
+      "saturated_fraction": 0.0,
+      "low4bits_nonzero_fraction": 0.9917301566691727,
+      "file": "hcg_bin2.npy",
+      "preset": "hcg",
+      "gain": 100,
+      "offset": 50,
+      "bin": 2,
+      "exposure_us": 10000,
+      "snap_s": 0.8112,
+      "temperature_c": 2.3
+    },
+    {
+      "shape": [
+        1596,
+        2392
+      ],
+      "dtype": "uint16",
+      "mean": 502.395,
+      "std": 1.546,
+      "min": 485,
+      "max": 529,
+      "p0_1": 496.0,
+      "zero_fraction": 0.0,
+      "saturated_fraction": 0.0,
+      "low4bits_nonzero_fraction": 0.9990604123184215,
+      "file": "hcg_bin4.npy",
+      "preset": "hcg",
+      "gain": 100,
+      "offset": 50,
+      "bin": 4,
+      "exposure_us": 10000,
+      "snap_s": 0.9707,
+      "temperature_c": 2.3
+    },
+    {
+      "shape": [
+        6388,
+        9576
+      ],
+      "dtype": "uint16",
+      "mean": 102.691,
+      "std": 4.646,
+      "min": 0,
+      "max": 225,
+      "p0_1": 73.0,
+      "zero_fraction": 1.6347485285955444e-07,
+      "saturated_fraction": 0.0,
+      "low4bits_nonzero_fraction": 0.9746348821856352,
+      "file": "unity_bin1.npy",
+      "preset": "unity",
+      "gain": 0,
+      "offset": 10,
+      "bin": 1,
+      "exposure_us": 10000,
+      "snap_s": 0.7721,
+      "temperature_c": 2.5
+    },
+    {
+      "shape": [
+        3194,
+        4784
+      ],
+      "dtype": "uint16",
+      "mean": 102.319,
+      "std": 2.363,
+      "min": 66,
+      "max": 136,
+      "p0_1": 91.0,
+      "zero_fraction": 0.0,
+      "saturated_fraction": 0.0,
+      "low4bits_nonzero_fraction": 0.9953322282791941,
+      "file": "unity_bin2.npy",
+      "preset": "unity",
+      "gain": 0,
+      "offset": 10,
+      "bin": 2,
+      "exposure_us": 10000,
+      "snap_s": 0.8217,
+      "temperature_c": 2.5
+    },
+    {
+      "shape": [
+        1596,
+        2392
+      ],
+      "dtype": "uint16",
+      "mean": 102.22,
+      "std": 1.216,
+      "min": 91,
+      "max": 116,
+      "p0_1": 98.0,
+      "zero_fraction": 0.0,
+      "saturated_fraction": 0.0,
+      "low4bits_nonzero_fraction": 0.9998153305504565,
+      "file": "unity_bin4.npy",
+      "preset": "unity",
+      "gain": 0,
+      "offset": 10,
+      "bin": 4,
+      "exposure_us": 10000,
+      "snap_s": 0.7426,
+      "temperature_c": 2.5
+    }
+  ],
+  "cooler_on": 1
+}

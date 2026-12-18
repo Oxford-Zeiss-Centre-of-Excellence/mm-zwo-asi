@@ -1,0 +1,594 @@
+{
+  "exposure_us": 1000,
+  "sdk_version": "1, 42, 0, 0",
+  "results": [
+    {
+      "hw": 0,
+      "hs": 0,
+      "bin": 1,
+      "img": 2,
+      "rows": "full",
+      "width": 9576,
+      "height": 6388,
+      "set_roi_rc": 0,
+      "readback": {
+        "width": 9576,
+        "height": 6388,
+        "bin": 1,
+        "img": 2
+      },
+      "first_frame_s": 1.1046,
+      "first_rc": 0,
+      "frames_ok": 15,
+      "errors": {},
+      "fps": 3.271,
+      "period_ms_min_max": [
+        67.2,
+        389.9
+      ],
+      "MBps": 400.2,
+      "dark_mean": 102.63,
+      "dark_max": 225,
+      "sdk_dropped": 0,
+      "stop_rc": 0
+    },
+    {
+      "hw": 0,
+      "hs": 0,
+      "bin": 2,
+      "img": 2,
+      "rows": "full",
+      "width": 4784,
+      "height": 3194,
+      "set_roi_rc": 0,
+      "readback": {
+        "width": 4784,
+        "height": 3194,
+        "bin": 2,
+        "img": 2
+      },
+      "first_frame_s": 0.8872,
+      "first_rc": 0,
+      "frames_ok": 15,
+      "errors": {},
+      "fps": 3.173,
+      "period_ms_min_max": [
+        182.5,
+        428.2
+      ],
+      "MBps": 97.0,
+      "dark_mean": 102.25,
+      "dark_max": 142,
+      "sdk_dropped": 0,
+      "stop_rc": 0
+    },
+    {
+      "hw": 0,
+      "hs": 0,
+      "bin": 3,
+      "img": 2,
+      "rows": "full",
+      "width": 3192,
+      "height": 2128,
+      "set_roi_rc": 0,
+      "readback": {
+        "width": 3192,
+        "height": 2128,
+        "bin": 3,
+        "img": 2
+      },
+      "first_frame_s": 0.7406,
+      "first_rc": 0,
+      "frames_ok": 15,
+      "errors": {},
+      "fps": 3.209,
+      "period_ms_min_max": [
+        250.0,
+        409.9
+      ],
+      "MBps": 43.6,
+      "dark_mean": 102.17,
+      "dark_max": 125,
+      "sdk_dropped": 0,
+      "stop_rc": 0
+    },
+    {
+      "hw": 0,
+      "hs": 0,
+      "bin": 4,
+      "img": 2,
+      "rows": "full",
+      "width": 2392,
+      "height": 1596,
+      "set_roi_rc": 0,
+      "readback": {
+        "width": 2392,
+        "height": 1596,
+        "bin": 4,
+        "img": 2
+      },
+      "first_frame_s": 0.7547,
+      "first_rc": 0,
+      "frames_ok": 15,
+      "errors": {},
+      "fps": 3.276,
+      "period_ms_min_max": [
+        256.5,
+        378.5
+      ],
+      "MBps": 25.0,
+      "dark_mean": 102.14,
+      "dark_max": 116,
+      "sdk_dropped": 0,
+      "stop_rc": 0
+    },
+    {
+      "hw": 0,
+      "hs": 1,
+      "bin": 1,
+      "img": 2,
+      "rows": "full",
+      "width": 9576,
+      "height": 6388,
+      "set_roi_rc": 0,
+      "readback": {
+        "width": 9576,
+        "height": 6388,
+        "bin": 1,
+        "img": 2
+      },
+      "first_frame_s": 3.0156,
+      "first_rc": 11,
+      "frames_ok": 0,
+      "errors": {
+        "11": 15
+      },
+      "dark_mean": 0.0,
+      "dark_max": 0,
+      "sdk_dropped": 58,
+      "stop_rc": 0
+    },
+    {
+      "hw": 0,
+      "hs": 1,
+      "bin": 2,
+      "img": 2,
+      "rows": "full",
+      "width": 4784,
+      "height": 3194,
+      "set_roi_rc": 0,
+      "readback": {
+        "width": 4784,
+        "height": 3194,
+        "bin": 2,
+        "img": 2
+      },
+      "first_frame_s": 0.7899,
+      "first_rc": 0,
+      "frames_ok": 15,
+      "errors": {},
+      "fps": 3.025,
+      "period_ms_min_max": [
+        170.4,
+        405.7
+      ],
+      "MBps": 92.4,
+      "dark_mean": 98.46,
+      "dark_max": 128,
+      "sdk_dropped": 0,
+      "stop_rc": 0
+    },
+    {
+      "hw": 0,
+      "hs": 1,
+      "bin": 3,
+      "img": 2,
+      "rows": "full",
+      "width": 3192,
+      "height": 2128,
+      "set_roi_rc": 0,
+      "readback": {
+        "width": 3192,
+        "height": 2128,
+        "bin": 3,
+        "img": 2
+      },
+      "first_frame_s": 3.0101,
+      "first_rc": 11,
+      "frames_ok": 0,
+      "errors": {
+        "11": 15
+      },
+      "dark_mean": 0.0,
+      "dark_max": 0,
+      "sdk_dropped": 57,
+      "stop_rc": 0
+    },
+    {
+      "hw": 0,
+      "hs": 1,
+      "bin": 4,
+      "img": 2,
+      "rows": "full",
+      "width": 2392,
+      "height": 1596,
+      "set_roi_rc": 0,
+      "readback": {
+        "width": 2392,
+        "height": 1596,
+        "bin": 4,
+        "img": 2
+      },
+      "first_frame_s": 0.7582,
+      "first_rc": 0,
+      "frames_ok": 15,
+      "errors": {},
+      "fps": 3.355,
+      "period_ms_min_max": [
+        176.0,
+        442.2
+      ],
+      "MBps": 25.6,
+      "dark_mean": 98.52,
+      "dark_max": 112,
+      "sdk_dropped": 0,
+      "stop_rc": 0
+    },
+    {
+      "hw": 1,
+      "hs": 0,
+      "bin": 1,
+      "img": 2,
+      "rows": "full",
+      "width": 9576,
+      "height": 6388,
+      "set_roi_rc": 0,
+      "readback": {
+        "width": 9576,
+        "height": 6388,
+        "bin": 1,
+        "img": 2
+      },
+      "first_frame_s": 0.9208,
+      "first_rc": 0,
+      "frames_ok": 15,
+      "errors": {},
+      "fps": 3.091,
+      "period_ms_min_max": [
+        179.2,
+        450.2
+      ],
+      "MBps": 378.2,
+      "dark_mean": 102.64,
+      "dark_max": 242,
+      "sdk_dropped": 0,
+      "stop_rc": 0
+    },
+    {
+      "hw": 1,
+      "hs": 0,
+      "bin": 2,
+      "img": 2,
+      "rows": "full",
+      "width": 4784,
+      "height": 3194,
+      "set_roi_rc": 0,
+      "readback": {
+        "width": 4784,
+        "height": 3194,
+        "bin": 2,
+        "img": 2
+      },
+      "first_frame_s": 0.2432,
+      "first_rc": 0,
+      "frames_ok": 15,
+      "errors": {},
+      "fps": 13.144,
+      "period_ms_min_max": [
+        44.3,
+        120.1
+      ],
+      "MBps": 401.7,
+      "dark_mean": 94.68,
+      "dark_max": 144,
+      "sdk_dropped": 0,
+      "stop_rc": 0
+    },
+    {
+      "hw": 1,
+      "hs": 0,
+      "bin": 3,
+      "img": 2,
+      "rows": "full",
+      "width": 3192,
+      "height": 2128,
+      "set_roi_rc": 0,
+      "readback": {
+        "width": 3192,
+        "height": 2128,
+        "bin": 3,
+        "img": 2
+      },
+      "first_frame_s": 0.1505,
+      "first_rc": 0,
+      "frames_ok": 15,
+      "errors": {},
+      "fps": 29.076,
+      "period_ms_min_max": [
+        20.6,
+        48.0
+      ],
+      "MBps": 395.0,
+      "dark_mean": 161.48,
+      "dark_max": 24672,
+      "sdk_dropped": 0,
+      "stop_rc": 0
+    },
+    {
+      "hw": 1,
+      "hs": 0,
+      "bin": 4,
+      "img": 2,
+      "rows": "full",
+      "width": 2392,
+      "height": 1596,
+      "set_roi_rc": 0,
+      "readback": {
+        "width": 2392,
+        "height": 1596,
+        "bin": 4,
+        "img": 2
+      },
+      "first_frame_s": 0.2372,
+      "first_rc": 0,
+      "frames_ok": 15,
+      "errors": {},
+      "fps": 12.441,
+      "period_ms_min_max": [
+        52.7,
+        103.9
+      ],
+      "MBps": 95.0,
+      "dark_mean": 94.67,
+      "dark_max": 112,
+      "sdk_dropped": 0,
+      "stop_rc": 0
+    },
+    {
+      "hw": 1,
+      "hs": 1,
+      "bin": 1,
+      "img": 2,
+      "rows": "full",
+      "width": 9576,
+      "height": 6388,
+      "set_roi_rc": 0,
+      "readback": {
+        "width": 9576,
+        "height": 6388,
+        "bin": 1,
+        "img": 2
+      },
+      "first_frame_s": 3.0159,
+      "first_rc": 11,
+      "frames_ok": 0,
+      "errors": {
+        "11": 15
+      },
+      "dark_mean": 0.0,
+      "dark_max": 0,
+      "sdk_dropped": 58,
+      "stop_rc": 0
+    },
+    {
+      "hw": 1,
+      "hs": 1,
+      "bin": 2,
+      "img": 2,
+      "rows": "full",
+      "width": 4784,
+      "height": 3194,
+      "set_roi_rc": 0,
+      "readback": {
+        "width": 4784,
+        "height": 3194,
+        "bin": 2,
+        "img": 2
+      },
+      "first_frame_s": 0.2548,
+      "first_rc": 0,
+      "frames_ok": 15,
+      "errors": {},
+      "fps": 12.501,
+      "period_ms_min_max": [
+        41.9,
+        104.6
+      ],
+      "MBps": 382.0,
+      "dark_mean": 94.66,
+      "dark_max": 144,
+      "sdk_dropped": 0,
+      "stop_rc": 0
+    },
+    {
+      "hw": 1,
+      "hs": 1,
+      "bin": 3,
+      "img": 2,
+      "rows": "full",
+      "width": 3192,
+      "height": 2128,
+      "set_roi_rc": 0,
+      "readback": {
+        "width": 3192,
+        "height": 2128,
+        "bin": 3,
+        "img": 2
+      },
+      "first_frame_s": 0.1255,
+      "first_rc": 0,
+      "frames_ok": 15,
+      "errors": {},
+      "fps": 28.726,
+      "period_ms_min_max": [
+        12.8,
+        57.2
+      ],
+      "MBps": 390.2,
+      "dark_mean": 161.53,
+      "dark_max": 24672,
+      "sdk_dropped": 0,
+      "stop_rc": 0
+    },
+    {
+      "hw": 1,
+      "hs": 1,
+      "bin": 4,
+      "img": 2,
+      "rows": "full",
+      "width": 2392,
+      "height": 1596,
+      "set_roi_rc": 0,
+      "readback": {
+        "width": 2392,
+        "height": 1596,
+        "bin": 4,
+        "img": 2
+      },
+      "first_frame_s": 0.2581,
+      "first_rc": 0,
+      "frames_ok": 15,
+      "errors": {},
+      "fps": 12.773,
+      "period_ms_min_max": [
+        37.5,
+        120.5
+      ],
+      "MBps": 97.5,
+      "dark_mean": 94.67,
+      "dark_max": 116,
+      "sdk_dropped": 0,
+      "stop_rc": 0
+    },
+    {
+      "hw": 0,
+      "hs": 0,
+      "bin": 1,
+      "img": 2,
+      "rows": 1000,
+      "width": 9576,
+      "height": 1000,
+      "set_roi_rc": 0,
+      "readback": {
+        "width": 9576,
+        "height": 1000,
+        "bin": 1,
+        "img": 2
+      },
+      "first_frame_s": 0.1715,
+      "first_rc": 0,
+      "frames_ok": 15,
+      "errors": {},
+      "fps": 20.227,
+      "period_ms_min_max": [
+        30.8,
+        81.9
+      ],
+      "MBps": 387.4,
+      "dark_mean": 102.67,
+      "dark_max": 194,
+      "sdk_dropped": 0,
+      "stop_rc": 0
+    },
+    {
+      "hw": 0,
+      "hs": 0,
+      "bin": 1,
+      "img": 0,
+      "rows": "full",
+      "width": 9576,
+      "height": 6388,
+      "set_roi_rc": 0,
+      "readback": {
+        "width": 9576,
+        "height": 6388,
+        "bin": 1,
+        "img": 0
+      },
+      "first_frame_s": 0.7742,
+      "first_rc": 0,
+      "frames_ok": 15,
+      "errors": {},
+      "fps": 3.526,
+      "period_ms_min_max": [
+        243.7,
+        321.4
+      ],
+      "MBps": 215.7,
+      "dark_mean": 0.0,
+      "dark_max": 1,
+      "sdk_dropped": 0,
+      "stop_rc": 0
+    },
+    {
+      "hw": 0,
+      "hs": 1,
+      "bin": 1,
+      "img": 2,
+      "rows": 1000,
+      "width": 9576,
+      "height": 1000,
+      "set_roi_rc": 0,
+      "readback": {
+        "width": 9576,
+        "height": 1000,
+        "bin": 1,
+        "img": 2
+      },
+      "first_frame_s": 0.2268,
+      "first_rc": 0,
+      "frames_ok": 15,
+      "errors": {},
+      "fps": 20.576,
+      "period_ms_min_max": [
+        8.5,
+        71.8
+      ],
+      "MBps": 394.1,
+      "dark_mean": 98.58,
+      "dark_max": 176,
+      "sdk_dropped": 0,
+      "stop_rc": 0
+    },
+    {
+      "hw": 0,
+      "hs": 1,
+      "bin": 1,
+      "img": 0,
+      "rows": "full",
+      "width": 9576,
+      "height": 6388,
+      "set_roi_rc": 0,
+      "readback": {
+        "width": 9576,
+        "height": 6388,
+        "bin": 1,
+        "img": 0
+      },
+      "first_frame_s": 0.5415,
+      "first_rc": 0,
+      "frames_ok": 15,
+      "errors": {},
+      "fps": 6.131,
+      "period_ms_min_max": [
+        118.3,
+        218.8
+      ],
+      "MBps": 375.0,
+      "dark_mean": 0.0,
+      "dark_max": 1,
+      "sdk_dropped": 0,
+      "stop_rc": 0
+    }
+  ]
+}

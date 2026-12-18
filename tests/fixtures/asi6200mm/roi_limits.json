@@ -1,0 +1,233 @@
+{
+  "1": {
+    "max_width": 9576,
+    "max_height": 6388
+  },
+  "2": {
+    "max_width": 4784,
+    "max_height": 3194
+  },
+  "3": {
+    "max_width": 3192,
+    "max_height": 2128
+  },
+  "4": {
+    "max_width": 2392,
+    "max_height": 1596
+  },
+  "width_multiple": 8,
+  "height_multiple": 2,
+  "probe": [
+    {
+      "desc": "width not multiple of 8 (max-4)",
+      "bin": 1,
+      "width": 9572,
+      "height": 6388,
+      "img_type": 2,
+      "rc": 8,
+      "rc_name": "ASI_ERROR_INVALID_SIZE",
+      "readback": {
+        "width": 2392,
+        "height": 1596,
+        "bin": 4,
+        "img_type": 2
+      }
+    },
+    {
+      "desc": "width multiple of 4 only (1004)",
+      "bin": 1,
+      "width": 1004,
+      "height": 1000,
+      "img_type": 2,
+      "rc": 8,
+      "rc_name": "ASI_ERROR_INVALID_SIZE",
+      "readback": {
+        "width": 2392,
+        "height": 1596,
+        "bin": 4,
+        "img_type": 2
+      }
+    },
+    {
+      "desc": "height odd (max-1)",
+      "bin": 1,
+      "width": 9576,
+      "height": 6387,
+      "img_type": 2,
+      "rc": 8,
+      "rc_name": "ASI_ERROR_INVALID_SIZE",
+      "readback": {
+        "width": 2392,
+        "height": 1596,
+        "bin": 4,
+        "img_type": 2
+      }
+    },
+    {
+      "desc": "width > max (max+8)",
+      "bin": 1,
+      "width": 9584,
+      "height": 6388,
+      "img_type": 2,
+      "rc": 8,
+      "rc_name": "ASI_ERROR_INVALID_SIZE",
+      "readback": {
+        "width": 2392,
+        "height": 1596,
+        "bin": 4,
+        "img_type": 2
+      }
+    },
+    {
+      "desc": "height > max (max+2)",
+      "bin": 1,
+      "width": 9576,
+      "height": 6390,
+      "img_type": 2,
+      "rc": 8,
+      "rc_name": "ASI_ERROR_INVALID_SIZE",
+      "readback": {
+        "width": 2392,
+        "height": 1596,
+        "bin": 4,
+        "img_type": 2
+      }
+    },
+    {
+      "desc": "tiny 8 x 2",
+      "bin": 1,
+      "width": 8,
+      "height": 2,
+      "img_type": 2,
+      "rc": 0,
+      "rc_name": "ASI_SUCCESS",
+      "readback": {
+        "width": 8,
+        "height": 2,
+        "bin": 1,
+        "img_type": 2
+      }
+    },
+    {
+      "desc": "unsupported bin 5",
+      "bin": 5,
+      "width": 64,
+      "height": 64,
+      "img_type": 2,
+      "rc": 8,
+      "rc_name": "ASI_ERROR_INVALID_SIZE",
+      "readback": {
+        "width": 8,
+        "height": 2,
+        "bin": 1,
+        "img_type": 2
+      }
+    },
+    {
+      "desc": "bin4 with bin1 full size",
+      "bin": 4,
+      "width": 9576,
+      "height": 6388,
+      "img_type": 2,
+      "rc": 8,
+      "rc_name": "ASI_ERROR_INVALID_SIZE",
+      "readback": {
+        "width": 8,
+        "height": 2,
+        "bin": 1,
+        "img_type": 2
+      }
+    },
+    {
+      "desc": "bin4 width not multiple of 8",
+      "bin": 4,
+      "width": 2388,
+      "height": 1596,
+      "img_type": 2,
+      "rc": 0,
+      "rc_name": "ASI_SUCCESS",
+      "readback": {
+        "width": 2388,
+        "height": 1596,
+        "bin": 4,
+        "img_type": 2
+      }
+    },
+    {
+      "desc": "img type RGB24 on mono",
+      "bin": 1,
+      "width": 64,
+      "height": 64,
+      "img_type": 1,
+      "rc": 0,
+      "rc_name": "ASI_SUCCESS",
+      "readback": {
+        "width": 64,
+        "height": 64,
+        "bin": 1,
+        "img_type": 1
+      }
+    }
+  ],
+  "start_pos_probe": [
+    {
+      "desc": "after SetROIFormat (SDK auto-centres?)",
+      "readback": [
+        4272,
+        2682
+      ]
+    },
+    {
+      "desc": "in bounds (0,0)",
+      "x": 0,
+      "y": 0,
+      "rc": 0,
+      "rc_name": "ASI_SUCCESS",
+      "readback": [
+        0,
+        0
+      ]
+    },
+    {
+      "desc": "x past edge",
+      "x": 8560,
+      "y": 0,
+      "rc": 0,
+      "rc_name": "ASI_SUCCESS",
+      "readback": [
+        8552,
+        0
+      ]
+    },
+    {
+      "desc": "odd x (3,0)",
+      "x": 3,
+      "y": 0,
+      "rc": 0,
+      "rc_name": "ASI_SUCCESS",
+      "readback": [
+        0,
+        0
+      ]
+    },
+    {
+      "desc": "odd y (0,3)",
+      "x": 0,
+      "y": 3,
+      "rc": 0,
+      "rc_name": "ASI_SUCCESS",
+      "readback": [
+        0,
+        2
+      ]
+    },
+    {
+      "desc": "start (1000,600)@bin1 then SetROIFormat(256,256,bin2)",
+      "rc": 0,
+      "readback": [
+        2264,
+        1469
+      ]
+    }
+  ]
+}

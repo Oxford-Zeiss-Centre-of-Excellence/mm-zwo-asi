@@ -1,0 +1,85 @@
+{
+  "exposure_us": 1000,
+  "img_type": 2,
+  "video_frames_requested": 10,
+  "bins": {
+    "1": {
+      "width": 9576,
+      "height": 6388,
+      "frame_bytes": 122342976,
+      "snap_s": [
+        1.3525,
+        0.7505,
+        0.7239
+      ],
+      "snap_s_median": 0.7505,
+      "video_wait_ms": 502,
+      "stop_video_rc": 0,
+      "video_frames": 10,
+      "video_timeouts": 2,
+      "video_errors": {},
+      "sdk_dropped_frames": 0,
+      "video_fps": 3.036,
+      "video_MBps": 371.4
+    },
+    "2": {
+      "width": 4784,
+      "height": 3194,
+      "frame_bytes": 30560192,
+      "snap_s": [
+        1.0125,
+        0.9234,
+        0.964
+      ],
+      "snap_s_median": 0.964,
+      "video_wait_ms": 502,
+      "stop_video_rc": 0,
+      "video_frames": 10,
+      "video_timeouts": 1,
+      "video_errors": {},
+      "sdk_dropped_frames": 0,
+      "video_fps": 3.153,
+      "video_MBps": 96.3
+    },
+    "3": {
+      "width": 3192,
+      "height": 2128,
+      "frame_bytes": 13585152,
+      "snap_s": [
+        0.7994,
+        0.8301,
+        0.7843
+      ],
+      "snap_s_median": 0.7994,
+      "video_wait_ms": 502,
+      "stop_video_rc": 0,
+      "video_frames": 10,
+      "video_timeouts": 1,
+      "video_errors": {},
+      "sdk_dropped_frames": 0,
+      "video_fps": 3.075,
+      "video_MBps": 41.8
+    },
+    "4": {
+      "width": 2392,
+      "height": 1596,
+      "frame_bytes": 7635264,
+      "snap_s": [
+        0.9685,
+        0.7954,
+        0.8397
+      ],
+      "snap_s_median": 0.8397,
+      "video_wait_ms": 502,
+      "stop_video_rc": 0,
+      "video_frames": 10,
+      "video_timeouts": 1,
+      "video_errors": {},
+      "sdk_dropped_frames": 0,
+      "video_fps": 3.176,
+      "video_MBps": 24.2
+    }
+  },
+  "BandWidth": 100,
+  "HighSpeedMode": 0
+}
