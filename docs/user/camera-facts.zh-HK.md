@@ -86,3 +86,5 @@ NVMe 高速磁碟。
 | 開啟後第一次讀取的溫度為 0.0 °C | 最多等候 1.5 s 取得真實讀數 |
 | gain 0 時 offset 10 會把隨機的暗像素截斷為 0 | 建議用 offset 20（[預設方案](presets.md)） |
 | ZWO 的 LowestRN 預設方案（gain 300 / offset 50）每幀截斷約 22 000 個像素 | 不建議使用；即使 offset 100 仍剩約 200 個 |
+
+下一步：[預設方案](presets.md)

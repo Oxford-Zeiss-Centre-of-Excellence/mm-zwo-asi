@@ -111,4 +111,4 @@ installed: the names do not clash. Do not open the camera from both at once.
 pixi run -e test python examples/quickstart.py "C:\Program Files\Micro-Manager-2.0"
 ```
 
-Then [Micro-Manager GUI](micro-manager.md) or [pymmcore-plus](pymmcore-plus.md).
+Next: [Micro-Manager GUI](micro-manager.md) or [pymmcore-plus](pymmcore-plus.md)

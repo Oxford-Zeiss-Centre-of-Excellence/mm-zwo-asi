@@ -68,3 +68,5 @@ one down with its measurement, then add a mock-SDK test, so the port is
    adapter's numbers ([example](differences-official.md)).
 4. State clearly on the user pages which platforms have **not** run with real
    hardware (here: macOS).
+
+Next: [CI and releasing](ci-release.md)

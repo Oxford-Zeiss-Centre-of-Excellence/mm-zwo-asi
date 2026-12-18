@@ -101,3 +101,5 @@ core.setProperty("Camera", "Offset", 20)
 or in a Micro-Manager configuration group. Take calibration darks with the
 **same gain, offset, binning and Hardware Bin setting** as the data:
 hardware bin changes the dark level (see [Camera facts](camera-facts.md)).
+
+Next: [Cooling](cooling.md)

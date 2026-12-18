@@ -99,3 +99,5 @@ core.setProperty("Camera", "Offset", 20)
 或使用 Micro-Manager 的設定組（configuration group）。拍攝校準用暗場時，
 請用與數據**相同的 gain、offset、合併像素及 Hardware Bin 設定**：
 硬件合併像素會改變暗場水平（見[相機要點](camera-facts.md)）。
+
+下一步：[冷卻](cooling.md)

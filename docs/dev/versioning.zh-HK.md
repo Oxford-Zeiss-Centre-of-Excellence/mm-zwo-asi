@@ -32,3 +32,5 @@ Micro-Manager 會拒絕裝置介面與自身不同的轉接器
 
 `CHANGELOG.md` 遵循 [Keep a Changelog](https://keepachangelog.com)。
 每個 pull request 都在 `Unreleased` 之下加一行。
+
+下一步：[建置系統](build-system.md)

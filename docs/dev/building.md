@@ -53,3 +53,5 @@ Keep the clone in your home directory and move commits with a bundle:
 git bundle create mmzwo.bundle main && scp mmzwo.bundle host:src/
 ssh host 'cd ~/src/mm-zwo-asi && git pull ~/src/mmzwo.bundle main && pixi run ci'
 ```
+
+Next: [Mock SDK internals](mock-sdk.md)

@@ -143,3 +143,5 @@
 [13:32:10] cooler at end: stepped up to 20 C, then cooler off
 [13:32:11] devices unloaded (camera closed)
 ```
+
+下一步：[參與貢獻](../contributing.md)

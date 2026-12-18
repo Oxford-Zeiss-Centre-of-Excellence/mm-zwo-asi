@@ -117,3 +117,5 @@ Exposure 設為 SDK 預設值、Gain / Offset 設為該型號的實測預設值�
 這不是一條編號規則，但經過實測：`ASICloseCamera` 會關掉 TEC。
 `Camera::warm_up_and_cooler_off()` 會分步提高目標溫度（預設每 60 s
 提高 5 °C，有上限），然後關掉它；轉接器在 `Shutdown()` 中呼叫它。
+
+下一步：[與官方轉接器的分別](differences-official.md)

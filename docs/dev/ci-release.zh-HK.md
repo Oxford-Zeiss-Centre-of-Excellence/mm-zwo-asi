@@ -73,3 +73,5 @@ macOS zip。請人手檢查 macOS job。
 3. 提交，然後 `git tag vX.Y.Z && git push origin vX.Y.Z`。
 4. `release.yml` 檢查壓縮檔名稱與標籤相符，然後發佈
    `mm-zwo-asi-X.Y.Z-di75-{win-64,linux-64,osx-arm64}.zip`。
+
+下一步：[版本編號](versioning.md)

@@ -24,3 +24,5 @@ Copy the structure of the last report:
 5. **Raw log**: path of the pytest log and JUnit XML.
 
 Name it `YYYYMMDD-<camera>-<topic>.md` in this folder and add a row above.
+
+Next: [2026-12-18 adapter on the camera](20261218-asi6200mm-adapter.md)

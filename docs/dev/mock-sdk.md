@@ -54,3 +54,5 @@ Captured with the camera by `pixi run -e hw capture-fixtures`
 `hwbin_quirks.json` and the presets' `validation` were written by hand from
 real frames. A capture whose `capture_meta.json` has `exit_code != 0` is
 refused. The full schema is in `tests/fixtures/README.md`.
+
+Next: [Testing](testing.md)

@@ -90,3 +90,5 @@ C++ 測試名稱帶有規則編號：
 
 按名稱選擇測試：`ctest --preset win-mock -R core.mock.asi6200mm -V`、
 `pytest tests/python -k "bin3"`。
+
+下一步：[硬件測試記錄](hw-sessions/index.md)

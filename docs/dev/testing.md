@@ -90,3 +90,5 @@ The C++ test names carry the rule number:
 
 Select tests by name: `ctest --preset win-mock -R core.mock.asi6200mm -V`,
 `pytest tests/python -k "bin3"`.
+
+Next: [Hardware sessions](hw-sessions/index.md)

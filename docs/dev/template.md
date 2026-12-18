@@ -141,3 +141,5 @@ what you left out.
 - [ ] Every rule has a mock test and a hardware test.
 - [ ] A dated hardware session report is committed.
 - [ ] `mkdocs build --strict` passes; user pages say what was *not* tested.
+
+Next: [Porting guide](porting.md)

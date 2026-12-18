@@ -52,3 +52,5 @@
 （`tools/phase0/capture_fixtures.py`）及 `tools/phase0/speed_matrix.py` 擷取；
 `hwbin_quirks.json` 及預設方案（preset）的 `validation` 是根據真實幀人手編寫的。
 `capture_meta.json` 中 `exit_code != 0` 的擷取會被拒絕。完整格式見 `tests/fixtures/README.md`。
+
+下一步：[測試](testing.md)

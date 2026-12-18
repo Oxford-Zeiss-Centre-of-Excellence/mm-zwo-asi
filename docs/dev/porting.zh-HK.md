@@ -67,3 +67,5 @@ MMDevice（`cmake/FetchMMDevice.cmake`），並靜態連結。
    （[範例](differences-official.md)）。
 4. 在用戶頁面上清楚說明哪些平台**未**以真實硬件運行過
    （在本儲存庫中：macOS）。
+
+下一步：[CI 及發佈](ci-release.md)

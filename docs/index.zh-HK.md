@@ -38,3 +38,5 @@
 - 請先把發佈壓縮檔解壓到 Micro-Manager 資料夾（安裝：[Windows](user/install-windows.md) · [Linux](user/install-linux.md) · [macOS](user/install-macos.md)）。
 - 完整範例：序列擷取、冷卻器、安全關閉 → [pymmcore-plus](user/pymmcore-plus.md)。
 - 偏好圖形介面？[Micro-Manager GUI](user/micro-manager.md)。
+
+下一步：[在 Windows 安裝](user/install-windows.md) / [Linux](user/install-linux.md) / [macOS](user/install-macos.md)

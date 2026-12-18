@@ -13,3 +13,5 @@
 | **macOS validated with a camera** | No Mac with the camera yet | CI builds and checks the dylib; [install page](../user/install-macos.md) lists the steps |
 | **Hardware trigger** | The ASI6200MM Pro has no trigger port | Rule 5 and the `synthetic12` model test trigger handling |
 | **Actions pinned by SHA** | Tags are easier to read during set-up | Replace `@vX.Y.Z` with commit SHAs once the repository is public |
+
+Next: [Start here](index.md)

@@ -81,4 +81,4 @@ Configuration Wizard lists **ZWOASI**.
 pixi run -e test python examples/quickstart.py "$(pixi run -e hw mmcore find)"
 ```
 
-Then [pymmcore-plus](pymmcore-plus.md).
+Next: [pymmcore-plus](pymmcore-plus.md)

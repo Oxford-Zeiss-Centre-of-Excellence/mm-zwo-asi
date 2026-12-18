@@ -61,3 +61,5 @@ The core is a static library (`zwo::core`); the adapter is a `MODULE`
 | macOS | `libmmgr_dal_ZWOASI` | `libASICamera2.dylib` (`@rpath` id) | `@loader_path` |
 
 The names are what MMCore's `PluginManager` looks for.
+
+Next: [Camera rules](camera-rules.md)

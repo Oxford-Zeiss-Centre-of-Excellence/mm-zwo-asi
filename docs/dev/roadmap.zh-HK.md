@@ -13,3 +13,5 @@
 | **macOS 以相機驗證** | 暫時沒有連接該相機的 Mac | CI 會編譯並檢查 dylib；[安裝頁面](../user/install-macos.md)列出了步驟 |
 | **硬件觸發** | ASI6200MM Pro 沒有觸發接口 | 規則 5 及 `synthetic12` 型號會測試觸發處理 |
 | **以 SHA 鎖定 Actions** | 在設定階段，標籤（tag）較易閱讀 | 儲存庫公開後，把 `@vX.Y.Z` 換成 commit SHA |
+
+下一步：[由此開始](index.md)

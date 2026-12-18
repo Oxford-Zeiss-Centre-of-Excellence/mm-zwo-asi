@@ -73,3 +73,5 @@ macOS zip if its build fails. Check the macOS jobs by hand.
 3. Commit, then `git tag vX.Y.Z && git push origin vX.Y.Z`.
 4. `release.yml` checks that the zip name matches the tag, then publishes
    `mm-zwo-asi-X.Y.Z-di75-{win-64,linux-64,osx-arm64}.zip`.
+
+Next: [Versioning](versioning.md)

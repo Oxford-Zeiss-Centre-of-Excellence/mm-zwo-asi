@@ -23,3 +23,5 @@
 5. **原始日誌**：pytest 日誌及 JUnit XML 的路徑。
 
 把它命名為 `YYYYMMDD-<camera>-<topic>.md`，放在這個資料夾，並在上表加一行。
+
+下一步：[2026-12-18 轉接器實機測試](20261218-asi6200mm-adapter.md)

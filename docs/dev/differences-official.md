@@ -55,3 +55,5 @@ scopectl end-to-end test, 2026-12-18: the Oxford-ZEISS Centre of
 Excellence's (private) microscope-control platform drove both adapters on
 the same camera through pymmcore-plus 0.19 with Micro-Manager 2.0.3
 (nightly 20261216).
+
+Next: [Template guide](template.md)

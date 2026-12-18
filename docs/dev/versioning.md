@@ -32,3 +32,5 @@ matches pymmcore (`test_device_interface_version_matches_pymmcore`).
 
 `CHANGELOG.md` follows [Keep a Changelog](https://keepachangelog.com).
 Each pull request adds a line under `Unreleased`.
+
+Next: [Build system](build-system.md)

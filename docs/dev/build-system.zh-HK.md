@@ -138,3 +138,5 @@ ZWO 的下載 URL 永遠提供**最新**的 SDK，所以 CI 從不從 ZWO 下載
 `fetch_sdk.py` 的來源次序：`--from` / `ZWO_SDK_ZIP` → 快取
 `.cache/zwo/` → 鏡像（`ZWO_DEPS_REPO` 或 `GITHUB_REPOSITORY`）→ ZWO
 上游。內層壓縮檔的雜湊值一律會強制核對。
+
+下一步：[各作業系統的編譯](building.md)

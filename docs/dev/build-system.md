@@ -139,3 +139,5 @@ from ZWO. The exact zip is mirrored as a release asset of this repository.
 Source order in `fetch_sdk.py`: `--from` / `ZWO_SDK_ZIP` → cache
 `.cache/zwo/` → mirror (`ZWO_DEPS_REPO` or `GITHUB_REPOSITORY`) → ZWO
 upstream. The inner archive hashes are always enforced.
+
+Next: [Building per OS](building.md)

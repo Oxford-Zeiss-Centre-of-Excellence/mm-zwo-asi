@@ -38,3 +38,5 @@ Snap a frame from Python (pymmcore-plus):
 - Unzip the release into the Micro-Manager folder first (install: [Windows](user/install-windows.md) · [Linux](user/install-linux.md) · [macOS](user/install-macos.md)).
 - Full example: sequence, cooler, closing safely → [pymmcore-plus](user/pymmcore-plus.md).
 - Prefer a GUI? [Micro-Manager GUI](user/micro-manager.md).
+
+Next: [Install on Windows](user/install-windows.md) / [Linux](user/install-linux.md) / [macOS](user/install-macos.md)

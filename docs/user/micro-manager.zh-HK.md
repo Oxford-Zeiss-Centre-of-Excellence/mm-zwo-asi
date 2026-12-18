@@ -88,3 +88,5 @@ ConfigGroup,System,Startup,Camera,Offset,20
 
 關閉 Micro-Manager（或卸載設定）會在回溫過程後
 關掉冷卻器：見[冷卻](cooling.md)。
+
+下一步：[pymmcore-plus](pymmcore-plus.md)

@@ -88,3 +88,5 @@ ConfigGroup,System,Startup,Camera,Offset,20
 
 Closing Micro-Manager (or unloading the configuration) switches the cooler
 off after a warm-up ramp: see [Cooling](cooling.md).
+
+Next: [pymmcore-plus](pymmcore-plus.md)

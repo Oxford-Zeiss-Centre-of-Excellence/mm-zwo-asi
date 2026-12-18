@@ -53,3 +53,5 @@ MMCore 12.5.1，裝置介面（device interface）75：
 表格末尾三行標明 2026-12-18 的資料，來自 2026-12-18 的 scopectl 端對端測試：
 Oxford-ZEISS Centre of Excellence 的（非公開）顯微鏡控制平台，在同一部相機上
 透過 pymmcore-plus 0.19 及 Micro-Manager 2.0.3（nightly 20261216）驅動兩個轉接器。
+
+下一步：[範本指南](template.md)

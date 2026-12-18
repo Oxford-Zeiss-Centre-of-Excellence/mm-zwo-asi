@@ -22,3 +22,5 @@
 
 Logs: Micro-Manager's *CoreLog* contains every adapter message, including SDK
 error names (`ZWO SDK error: ASI_ERROR_TIMEOUT`, …).
+
+Next: [Developer guide](../dev/index.md)

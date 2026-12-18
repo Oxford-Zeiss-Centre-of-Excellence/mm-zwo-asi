@@ -4,10 +4,10 @@ All notable changes are listed here. Versions follow
 `<major>.<minor>.<patch>`; release zips also carry the Micro-Manager device
 interface version (`-di75-`), see `docs/dev/versioning.md`.
 
-## [Unreleased] — 0.1.0
+## [0.1.0] — unreleased (not tagged)
 
 First release: a portable C++17 Micro-Manager adapter for ZWO ASI cameras,
-tested against a loaned ASI6200MM Pro.
+tested on an ASI6200MM Pro.
 
 ### Added
 
@@ -26,6 +26,47 @@ tested against a loaned ASI6200MM Pro.
 - Per-frame metadata: `ImageNumber`, `ZWOASI-SDKDroppedFrames`,
   `ZWOASI-HardwareBin`, `ZWOASI-HighSpeedMode`, `ZWOASI-PixelType`,
   `ZWOASI-ElapsedMs`.
+- Read-only `SerialNumber` property (`zwo::Camera::serial_number()`), added
+  test-first as C++ lesson 02.
+- Opens the ASI6200 at gain 0 / offset 20; USB bandwidth set to the maximum on
+  open; every mode set on open instead of trusting the last session.
+- Linux: GCC 12 toolchain (GLIBCXX <= 3.4.30), static libstdc++, `$ORIGIN`
+  rpath, libusb linked explicitly.
+- Viewer: a minimal pymmcore-widgets window (`pixi run viewer`, env `gui`),
+  tested offscreen in CI.
+
+### Tests and CI
+
+- C++ tests on doctest, one ctest test per test case, run against both mock
+  camera models; examples registered as ctest tests.
+- pytest through pymmcore-plus on the mock SDK; hardware tests for the real
+  camera (see `docs/dev/testing.md`), last real-camera report 15/15.
+- Tool tests (fetch_sdk, install_driver, metadata paths), docs drift tests
+  (API pages, README links, snippets) and a test that no local paths are
+  committed.
+- GitHub Actions: Windows / Linux / macOS (best-effort) matrix with the mock
+  and the real SDK, viewer job, tagged releases, docs built and deployed to
+  GitHub Pages.
+
+### Tools
+
+- `tools/install_driver.py` (pinned ZWO driver, SHA256 and Authenticode check,
+  interactive installer only; udev rule on Linux), `tools/fetch_sdk.py`.
+- Fixture capture, speed matrix and dark-frame capture tools; the ASI6200MM Pro
+  fixtures (timing, darks, cooler limit, hardware-bin quirks) drive the mock.
+- `tools/docs_figures.py` draws the speed and cooling plots from measured data.
+
+### Documentation
+
+- MkDocs site in English and Traditional Chinese (繁體中文).
+- User guide: install per OS, Micro-Manager GUI, pymmcore-plus, Viewer,
+  camera facts, gain/offset presets with real dark frames, cooling,
+  calibration, camera properties, troubleshooting.
+- Developer guide: Start here, Python lessons 00–04 and C++ lessons 00–02
+  (example-driven, each example run in CI), Python and C++ API pages,
+  architecture, camera rules, differences from the official adapter, template
+  for adding a new device, porting, CI and release, versioning, build system,
+  mock SDK, testing, hardware sessions, contributing, roadmap.
 
 ### Differences from the official ZWO adapter
 

@@ -22,3 +22,5 @@
 
 日誌：Micro-Manager 的 *CoreLog* 包含轉接器的每一條訊息，包括 SDK
 錯誤名稱（`ZWO SDK error: ASI_ERROR_TIMEOUT`，…）。
+
+下一步：[開發者指南](../dev/index.md)

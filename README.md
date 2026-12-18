@@ -32,9 +32,10 @@ Read only as far as you need. Each section ends with where to go next.
 
 | You are… | First step | Then read |
 |---|---|---|
-| **A microscope user** | Windows: `pixi run install-driver`, then unzip the release into your Micro-Manager folder. Linux/macOS: no driver, see the install page. | Install: [Windows](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/user/install-windows.html) · [Linux](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/user/install-linux.html) · [macOS](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/user/install-macos.html) |
-| **A developer** | `pixi run ci` — the same as `cmake --workflow --preset ci-<os>`: configure, build, test with the mock SDK. | [Developer guide](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/dev/index.html) |
-| **Adding a new device** | Read how this repo is laid out, then copy it. | [Template guide](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/dev/template.html) |
+| **A microscope user** | Windows: `pixi run install-driver`, then unzip the release into your Micro-Manager folder. Linux/macOS: no driver, see the install page. | Install: [Windows](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/user/install-windows.html) · [Linux](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/user/install-linux.html) · [macOS](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/user/install-macos.html); then [Micro-Manager GUI](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/user/micro-manager.html) or the [Viewer](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/user/viewer.html) |
+| **Scripting in Python** | Install as above, then run the quickstart below. | [pymmcore-plus](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/user/pymmcore-plus.html), then the [Python lessons](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/dev/python/00-hello.html) |
+| **A developer** | `pixi run ci` — the same as `cmake --workflow --preset ci-<os>`: configure, build, test with the mock SDK. | [Start here](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/dev/index.html), then the [C++ lessons](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/dev/cpp/00-hello.html) |
+| **Adding a new device** | Work through C++ lessons 00–02, then copy this repo's layout. | [Template guide](https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/dev/template.html) |
 
 Next: if you use Python, the quickstart below gets a frame in a minute.
 

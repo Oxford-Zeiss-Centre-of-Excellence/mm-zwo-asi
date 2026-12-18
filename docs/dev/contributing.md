@@ -40,3 +40,5 @@ The adapter could live in `mmCoreAndDevices/DeviceAdapters/ZWOASI`. Before propo
   installed with the official adapter, so `ASICamera2.dll` is already present.
 - Discuss it on the Micro-Manager forum or a `mmCoreAndDevices` issue first,
   and with ZWO, since the official adapter is theirs.
+
+Next: [Roadmap](roadmap.md)

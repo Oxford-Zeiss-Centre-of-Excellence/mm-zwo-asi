@@ -107,4 +107,4 @@ Configuration Wizard 會列出 **ZWOASI**。
 pixi run -e test python examples/quickstart.py /path/to/Micro-Manager
 ```
 
-然後閱讀 [pymmcore-plus](pymmcore-plus.md)。
+下一步：[pymmcore-plus](pymmcore-plus.md)

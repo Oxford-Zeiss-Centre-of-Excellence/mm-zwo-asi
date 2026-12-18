@@ -39,3 +39,5 @@ runs without it (USB power) but cannot cool.
 
 `Anti-dew Switch` heats the sensor window to stop condensation when cooling
 far below the dew point.
+
+Next: [Calibrate your camera](calibration.md)

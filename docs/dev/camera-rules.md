@@ -121,3 +121,5 @@ Not a numbered rule, but measured: `ASICloseCamera` switches the TEC off.
 `Camera::warm_up_and_cooler_off()` raises the target in steps (default 5 °C
 every 60 s, bounded), then switches it off; the adapter calls it from
 `Shutdown()`.
+
+Next: [Differences from the official adapter](differences-official.md)

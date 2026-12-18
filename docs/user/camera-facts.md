@@ -86,3 +86,5 @@ Offset adds about 10 ADU per step in software bin, much less in hardware bin.
 | First temperature reading after opening is 0.0 °C | waits up to 1.5 s for a real reading |
 | Offset 10 at gain 0 clips random dark pixels to 0 | recommends offset 20 ([Presets](presets.md)) |
 | ZWO's LowestRN preset (gain 300 / offset 50) clips ~22 000 pixels per frame | not recommended; even offset 100 leaves ~200 |
+
+Next: [Presets](presets.md)

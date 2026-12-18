@@ -61,3 +61,5 @@ flowchart LR
 | macOS | `libmmgr_dal_ZWOASI` | `libASICamera2.dylib`（`@rpath` id） | `@loader_path` |
 
 這些名稱就是 MMCore 的 `PluginManager` 會尋找的名稱。
+
+下一步：[相機規則](camera-rules.md)

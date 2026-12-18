@@ -39,3 +39,5 @@
   官方轉接器安裝，因此 `ASICamera2.dll` 已經存在。
 - 先在 Micro-Manager 論壇或 `mmCoreAndDevices` 的 issue 中討論，
   亦要與 ZWO 商討，因為官方轉接器是他們的。
+
+下一步：[路線圖](roadmap.md)

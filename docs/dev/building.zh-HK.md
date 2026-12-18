@@ -53,3 +53,5 @@ otool -L build/macos-release/adapter/libmmgr_dal_ZWOASI
 git bundle create mmzwo.bundle main && scp mmzwo.bundle host:src/
 ssh host 'cd ~/src/mm-zwo-asi && git pull ~/src/mmzwo.bundle main && pixi run ci'
 ```
+
+下一步：[模擬 SDK 內部](mock-sdk.md)
