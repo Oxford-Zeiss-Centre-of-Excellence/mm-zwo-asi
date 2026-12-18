@@ -422,19 +422,51 @@ def write_json(path: Path, data: Any) -> Path:
     return path
 
 
+def public_path(path: str | os.PathLike[str] | None) -> str | None:
+    """A path that is safe to commit: no user name, no local folders.
+
+    Inside a ZWO SDK tree: relative to it ("ASI SDK/lib/x64/ASICamera2.dll").
+    Inside this repository: relative to the repository. Otherwise: the last
+    folder and the file name ("<...>/Micro-Manager_2.0.3_20261216/ASICamera2.dll").
+    """
+    if path is None:
+        return None
+    parts = Path(path).parts
+    for i, part in enumerate(parts):
+        if part.lower() in ("asi sdk", "asi_camera_sdk", "asi_windows_sdk", "asi_linux_mac_sdk"):
+            return "/".join(parts[i:])
+    repo = Path(__file__).resolve().parents[2]
+    try:
+        return Path(path).resolve().relative_to(repo).as_posix()
+    except (ValueError, OSError):
+        pass
+    return "<...>/" + "/".join(parts[-2:]) if len(parts) > 1 else str(path)
+
+
+def public_args(args: Any) -> dict[str, Any]:
+    """vars(args) with every path-like value passed through public_path()."""
+    out: dict[str, Any] = {}
+    for k, v in vars(args).items():
+        if isinstance(v, Path) or (isinstance(v, str) and ("/" in v or "\\" in v)):
+            out[k] = public_path(v)
+        else:
+            out[k] = v
+    return out
+
+
 def file_fingerprint(path: str | os.PathLike[str]) -> dict[str, Any]:
     """Size, mtime and short sha256 of a file (to record which DLL was used)."""
     p = Path(path)
     try:
         st = p.stat()
     except OSError:
-        return {"path": str(p), "exists": False}
+        return {"path": public_path(p), "exists": False}
     h = hashlib.sha256()
     with p.open("rb") as fh:
         for chunk in iter(lambda: fh.read(1 << 20), b""):
             h.update(chunk)
     return {
-        "path": str(p),
+        "path": public_path(p),
         "size": st.st_size,
         "mtime": _dt.datetime.fromtimestamp(st.st_mtime).isoformat(timespec="seconds"),
         "sha256_16": h.hexdigest()[:16],

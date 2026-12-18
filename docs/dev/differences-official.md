@@ -31,7 +31,7 @@ numbers come from the smoke test on the camera.
 
 ## Baseline: official adapter on the ASI6200MM Pro
 
-Smoke test 2026-12-18 (`tools/phase0`, report `tools/phase0/out/20261218-132230/results.md`),
+Smoke test 2026-12-18 (`tools/phase0/smoke_official.py`, [report](hw-sessions/20261218-asi6200mm-official-baseline.md)),
 MMCore 12.5.1, device interface 75:
 
 | Measurement | Official adapter | Target for this adapter |

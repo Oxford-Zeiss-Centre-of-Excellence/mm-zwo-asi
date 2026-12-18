@@ -8,7 +8,7 @@
 
 | Date | Camera | Adapter | Report |
 |---|---|---|---|
-| 2026-12-18 | ASI6200MM Pro | official `ZWO` (baseline, Phase 0) | `tools/phase0/out/20261218-132230/results.md` |
+| 2026-12-18 | ASI6200MM Pro | official `ZWO` (baseline, Phase 0) | [Official adapter baseline](20261218-asi6200mm-official-baseline.md) |
 | 2026-12-18 | ASI6200MM Pro | mm-zwo-asi 0.1.0 (15/15 hardware tests) | [Adapter on the real camera](20261218-asi6200mm-adapter.md) |
 
 ## Writing a report

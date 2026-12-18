@@ -501,7 +501,7 @@ def run(args: argparse.Namespace) -> int:
     out_dir = (args.out or (SP.OUT_DIR / ts)).resolve()
     rep = Report(out_dir=out_dir)
     rep.data["host"] = SP.host_info()
-    rep.data["args"] = {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(args).items()}
+    rep.data["args"] = SP.public_args(args)
     rep.data["notes"] = []
     exit_code = 0
     try:
@@ -534,7 +534,7 @@ class _Abort(Exception):
 def _run(args: argparse.Namespace, rep: Report, cam: str) -> int:
     # ------------------------------------------------------------ preflight
     mm = SP.find_mm_path(args.mm_path)
-    rep.data["mm"] = {"path": str(mm) if mm else None}
+    rep.data["mm"] = {"path": SP.public_path(mm) if mm else None}
     official = args.adapter == "ZWO"
     if official:
         pf = SP.preflight_mm_folder(mm)
@@ -544,7 +544,7 @@ def _run(args: argparse.Namespace, rep: Report, cam: str) -> int:
         if not pf.ok:
             rep.check("preflight", "FAIL", "missing: " + ", ".join(pf.missing))
             raise _Abort(3)
-        rep.check("preflight", "PASS", f"{mm}")
+        rep.check("preflight", "PASS", f"{SP.public_path(mm)}")
     elif mm is None or not mm.is_dir():
         rep.check("preflight", "FAIL", "Micro-Manager folder not found; pass --mm-path")
         raise _Abort(3)

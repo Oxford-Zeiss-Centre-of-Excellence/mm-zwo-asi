@@ -513,7 +513,7 @@ def run(args: argparse.Namespace) -> int:
             return 3
         if sdk.missing_symbols:
             log(f"  note: library lacks {', '.join(sdk.missing_symbols)}")
-        lib_fp = SP.file_fingerprint(lib) if Path(lib).is_file() else {"path": str(lib)}
+        lib_fp = SP.file_fingerprint(lib) if Path(lib).is_file() else {"path": SP.public_path(lib)}
 
     sdk_version = sdk.sdk_version()
     log(f"SDK version: {sdk_version}")
@@ -566,7 +566,7 @@ def run(args: argparse.Namespace) -> int:
         "host": SP.host_info(),
         "sdk_library": lib_fp,
         "sdk_version": sdk_version,
-        "args": {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(args).items()},
+        "args": SP.public_args(args),
         "steps": {},
     }
     # Record the installed zwoasi version without importing it: importing
