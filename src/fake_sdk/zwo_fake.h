@@ -38,6 +38,11 @@ ZWOFAKE_API const char* ZWOFake_LastViolation(int id);
 /** The iWaitms argument of the most recent ASIGetVideoData call (-1 if none). */
 ZWOFAKE_API int ZWOFake_LastVideoWaitMs(int id);
 
+/** Simulated readout time per frame in ms (not time-scaled) for the current
+ *  format, HardwareBin and HighSpeedMode, i.e. the period of a video stream
+ *  with a short exposure. -1 for an unknown id. */
+ZWOFAKE_API double ZWOFake_ReadoutMs(int id);
+
 /** The synthetic pixel value (native bit depth, before MSB alignment) at
  *  binned sensor coordinate (sx, sy) of frame `frame` with the Offset control
  *  at `offset`. Formula: (offset * 16 + sx + 7 * sy + 13 * frame) mod 2^bit_depth. */

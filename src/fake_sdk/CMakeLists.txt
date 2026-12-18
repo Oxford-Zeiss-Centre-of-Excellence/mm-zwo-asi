@@ -2,8 +2,25 @@
 # the adapter link against it exactly as they would against the real SDK.
 
 # Embed the built-in synthetic models (same JSON schema as captured fixtures).
-file(READ "${CMAKE_CURRENT_SOURCE_DIR}/models/asi6200mm.json" ZWO_MODEL_ASI6200MM)
-file(READ "${CMAKE_CURRENT_SOURCE_DIR}/models/synthetic12.json" ZWO_MODEL_SYNTHETIC12)
+# MSVC limits one string literal to ~16 KB (C2026), so the JSON is split into
+# adjacent raw-string pieces that the compiler concatenates.
+function(zwo_embed_json file out_var)
+  file(READ "${file}" text)
+  string(LENGTH "${text}" len)
+  set(result "")
+  set(pos 0)
+  while(pos LESS len)
+    string(SUBSTRING "${text}" ${pos} 8000 piece)
+    if(pos GREATER 0)
+      string(APPEND result ")zwojson\"\n        R\"zwojson(")
+    endif()
+    string(APPEND result "${piece}")
+    math(EXPR pos "${pos} + 8000")
+  endwhile()
+  set(${out_var} "${result}" PARENT_SCOPE)
+endfunction()
+zwo_embed_json("${CMAKE_CURRENT_SOURCE_DIR}/models/asi6200mm.json" ZWO_MODEL_ASI6200MM)
+zwo_embed_json("${CMAKE_CURRENT_SOURCE_DIR}/models/synthetic12.json" ZWO_MODEL_SYNTHETIC12)
 configure_file(fake_models.hpp.in "${CMAKE_CURRENT_BINARY_DIR}/generated/fake_models.hpp" @ONLY)
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
     models/asi6200mm.json models/synthetic12.json)

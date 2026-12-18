@@ -34,7 +34,9 @@
 #include <mutex>
 #include <sstream>
 #include <string>
+#include <set>
 #include <thread>
+#include <tuple>
 #include <type_traits>
 #include <vector>
 
@@ -68,6 +70,46 @@ struct Model {
         double mean, std;
     };
     std::vector<DarkStat> darks;  // from darks/summary.json (captured fixtures only)
+    // Timing (timings.json): full-frame video period and first-frame latency
+    // per software bin. Measured on the ASI6200MM Pro (2026-12-18): ~3.1 fps
+    // at every bin (binning is done after a full readout) and ~0.75 s until
+    // the first frame / a snap.
+    std::map<int, std::pair<double, double>> timing;  // bin -> (frame period ms, first-frame latency ms)
+
+    // speed_matrix.json: (HardwareBin, HighSpeedMode, bin, bytes/pixel) ->
+    // (full-frame period ms, first-frame latency ms). Measured 2026-12-18:
+    // software bin ~3.2 fps at every bin, hardware bin 2/4 ~13 fps, bin 3 ~29 fps.
+    std::map<std::tuple<int, int, int, int>, std::pair<double, double>> speed;
+    // RAW16 dark level shift vs software bin for (HardwareBin, HighSpeedMode, bin)
+    // (hardware bin ~94.7 vs 102.6 ADU; HighSpeedMode ~98.5).
+    std::map<std::tuple<int, int, int>, double> dark_shift;
+    // Bins at which RAW16 + HighSpeedMode never delivers a frame (rc 11).
+    std::set<int> hsm_raw16_timeout_bins;
+    // Hardware-bin quirks (hwbin_quirks.json). ASI6200 hardware bin 3: binned
+    // columns 3184-3191 are a constant ~24600 ADU stripe in every row, column
+    // 3183 is raised; ASISetStartPos moved start x 1592 to 1589.
+    struct Stripe {
+        int col_lo = 0, col_hi = -1;
+        double adu = 0;
+        int edge_col = -1;
+        double edge_add = 0;
+    };
+    std::map<int, Stripe> hw_stripes;          // bin -> stripe
+    std::map<int, int> hw_start_x_adjust;      // bin -> applied start x shift
+    // Hardware-bin dark level: its own offset scale and more noise
+    // (offset 10: 94.7 ADU, offset 20: median 112; std 7.4 bin 2, 8.9 bin 3).
+    double hw_ref_offset = 10, hw_ref_mean = std::nan(""), hw_adu_per_step = 1.73;
+    std::map<int, double> hw_dark_std;
+
+    // dark synthesis
+    double offset_adu_per_step = 10.0;
+    double tail_fraction = 0, tail_depth_lo = 0, tail_depth_hi = 0;
+    double deep_fraction = 0, deep_depth_lo = 0, deep_depth_hi = 0;
+
+    // TEC: the cooler can hold at most max_delta_c below ambient (power 100 %).
+    double cooler_ambient_c = std::nan("");
+    double cooler_max_delta_c = 35.0;
+    double cooler_tau_s = 30.0;
 };
 
 template <typename T>
@@ -164,12 +206,108 @@ Model parse_model(const json& camera_info, const json& controls, const json& gai
     }
 
     for (auto it = roi_limits.begin(); it != roi_limits.end(); ++it) {
+        if (it->is_null()) continue;
         if (it.key() == "width_multiple") m.width_multiple = it->get<int>();
         else if (it.key() == "height_multiple") m.height_multiple = it->get<int>();
         else if (it->is_object())
             m.roi_limits[std::stoi(it.key())] = {jget<int>(*it, "max_width", 0), jget<int>(*it, "max_height", 0)};
     }
     return m;
+}
+
+void parse_timings(Model& m, const json& t) {
+    if (!t.is_object() || !t.contains("bins")) return;
+    const double exp_ms = jget<double>(t, "exposure_us", 1000.0) / 1000.0;
+    for (auto it = t["bins"].begin(); it != t["bins"].end(); ++it) {
+        const double fps = jget<double>(*it, "video_fps", 0.0);
+        const double snap_s = jget<double>(*it, "snap_s_median", 0.0);
+        if (fps <= 0 || snap_s <= 0) continue;
+        m.timing[std::stoi(it.key())] = {1000.0 / fps, std::max(0.0, snap_s * 1000.0 - exp_ms)};
+    }
+}
+
+void parse_speed_matrix(Model& m, const json& t) {
+    if (!t.is_object() || !t.contains("results")) return;
+    const double exp_ms = jget<double>(t, "exposure_us", 1000.0) / 1000.0;
+    std::map<std::tuple<int, int, int>, double> dark_mean;
+    for (const auto& r : t["results"]) {
+        if (!r.is_object()) continue;
+        const json rows = r.value("rows", json("full"));
+        if (!(rows.is_string() && rows.get<std::string>() == "full")) continue;
+        const int hw = jget<int>(r, "hw", 0), hs = jget<int>(r, "hs", 0), bin = jget<int>(r, "bin", 1);
+        const int img = jget<int>(r, "img", 2);
+        const int bytes = (img == ASI_IMG_RAW16) ? 2 : 1;
+        const double fps = jget<double>(r, "fps", 0.0);
+        const int frames_ok = jget<int>(r, "frames_ok", 0);
+        if (fps > 0 && frames_ok > 0)
+            m.speed[{hw, hs, bin, bytes}] = {1000.0 / fps,
+                                             std::max(0.0, jget<double>(r, "first_frame_s", 0.0) * 1000.0 - exp_ms)};
+        if (img != ASI_IMG_RAW16) continue;
+        if (hs && frames_ok == 0 && jget<int>(r, "first_rc", 0) == ASI_ERROR_TIMEOUT)
+            m.hsm_raw16_timeout_bins.insert(bin);
+        const double mean = jget<double>(r, "dark_mean", 0.0), mx = jget<double>(r, "dark_max", 0.0);
+        if (mean > 0 && mx < 50.0 * mean) dark_mean[{hw, hs, bin}] = mean;  // skip striped frames
+    }
+    for (const auto& [key, mean] : dark_mean) {
+        auto base = dark_mean.find({0, 0, std::get<2>(key)});
+        if (base != dark_mean.end()) m.dark_shift[key] = mean - base->second;
+    }
+}
+
+void parse_dark_model(Model& m, const json& d) {
+    if (!d.is_object()) return;
+    if (d.contains("frames"))
+        for (const auto& f : d["frames"])
+            m.darks.push_back({jget<int>(f, "bin", 1), jget<int>(f, "gain", 0), jget<int>(f, "offset", 0),
+                               jget<double>(f, "mean", 0.0), jget<double>(f, "std", 0.0)});
+    m.offset_adu_per_step = jget<double>(d, "offset_adu_per_step", m.offset_adu_per_step);
+    if (d.contains("low_tail") && d["low_tail"].is_object()) {
+        const json& t = d["low_tail"];
+        m.tail_fraction = jget<double>(t, "fraction", 0.0);
+        m.deep_fraction = jget<double>(t, "deep_fraction", 0.0);
+        if (t.contains("depth_adu") && t["depth_adu"].size() == 2) {
+            m.tail_depth_lo = t["depth_adu"][0].get<double>();
+            m.tail_depth_hi = t["depth_adu"][1].get<double>();
+        }
+        if (t.contains("deep_depth_adu") && t["deep_depth_adu"].size() == 2) {
+            m.deep_depth_lo = t["deep_depth_adu"][0].get<double>();
+            m.deep_depth_hi = t["deep_depth_adu"][1].get<double>();
+        }
+    }
+}
+
+void parse_cooler(Model& m, const json& c) {
+    if (!c.is_object()) return;
+    m.cooler_ambient_c = jget<double>(c, "ambient_c", m.cooler_ambient_c);
+    m.cooler_max_delta_c = jget<double>(c, "max_delta_c", m.cooler_max_delta_c);
+    m.cooler_tau_s = jget<double>(c, "tau_s", m.cooler_tau_s);
+}
+
+void parse_quirks(Model& m, const json& q) {
+    if (!q.is_object()) return;
+    if (auto it = q.find("hsm_raw16_timeout_bins"); it != q.end() && it->is_array())
+        for (const auto& b : *it)
+            if (b.is_number_integer()) m.hsm_raw16_timeout_bins.insert(b.get<int>());
+    if (auto it = q.find("hw_bin_stripes"); it != q.end() && it->is_object())
+        for (auto s = it->begin(); s != it->end(); ++s) {
+            Model::Stripe st;
+            if ((*s).contains("cols") && (*s)["cols"].size() == 2) {
+                st.col_lo = (*s)["cols"][0].get<int>();
+                st.col_hi = (*s)["cols"][1].get<int>();
+            }
+            st.adu = jget<double>(*s, "adu", 24600.0);
+            st.edge_col = jget<int>(*s, "edge_col", -1);
+            st.edge_add = jget<double>(*s, "edge_add", 0.0);
+            m.hw_stripes[std::stoi(s.key())] = st;
+            m.hw_start_x_adjust[std::stoi(s.key())] = jget<int>(*s, "start_x_adjust", 0);
+        }
+    if (auto it = q.find("hw_bin_dark"); it != q.end() && it->is_object()) {
+        m.hw_ref_offset = jget<double>(*it, "ref_offset", m.hw_ref_offset);
+        m.hw_ref_mean = jget<double>(*it, "ref_mean", m.hw_ref_mean);
+        m.hw_adu_per_step = jget<double>(*it, "adu_per_offset_step", m.hw_adu_per_step);
+        if (auto sd = it->find("std"); sd != it->end() && sd->is_object())
+            for (auto b = sd->begin(); b != sd->end(); ++b) m.hw_dark_std[std::stoi(b.key())] = b->get<double>();
+    }
 }
 
 json read_json_file(const std::string& path, bool required) {
@@ -193,11 +331,35 @@ Model load_fixture(const std::string& dir) {
                           read_json_file(dir + "/roi_limits.json", false));
     // Dark frames are synthesised from the captured statistics; the .npy
     // files themselves are not needed (and the big ones are not in git).
-    const json darks = read_json_file(dir + "/darks/summary.json", false);
-    if (darks.is_object() && darks.contains("frames"))
-        for (const auto& f : darks["frames"])
-            m.darks.push_back({jget<int>(f, "bin", 1), jget<int>(f, "gain", 0), jget<int>(f, "offset", 0),
-                               jget<double>(f, "mean", 0.0), jget<double>(f, "std", 0.0)});
+    parse_timings(m, read_json_file(dir + "/timings.json", false));
+    parse_speed_matrix(m, read_json_file(dir + "/speed_matrix.json", false));
+    parse_dark_model(m, read_json_file(dir + "/darks/summary.json", false));
+    // hwbin_quirks.json (measured hardware-bin 3 stripe, start-x adjustment)
+    const json hq = read_json_file(dir + "/hwbin_quirks.json", false);
+    if (hq.is_object() && hq.contains("hardware_bin_3")) {
+        const json& h3 = hq["hardware_bin_3"];
+        const int full = jget<int>(h3, "full_width", 0);
+        if (full > 0) {
+            Model::Stripe st;
+            st.col_lo = full - 8;
+            st.col_hi = full - 1;
+            st.adu = 24600;
+            st.edge_col = full - 9;
+            st.edge_add = 76;
+            m.hw_stripes[3] = st;
+        }
+        if (h3.contains("edge_roi_check")) {
+            const json& e = h3["edge_roi_check"];
+            m.hw_start_x_adjust[3] = jget<int>(e, "readback_start_x", 0) - jget<int>(e, "requested_start_x", 0);
+        }
+    }
+    // optional fake-only extras (cooler, low-tail) next to the captured files
+    const json extra = read_json_file(dir + "/fake_extra.json", false);
+    if (extra.is_object()) {
+        parse_cooler(m, extra.value("cooler", json::object()));
+        parse_dark_model(m, extra.value("darks", json::object()));
+        parse_quirks(m, extra.value("quirks", json::object()));
+    }
     return m;
 }
 
@@ -209,8 +371,14 @@ Model load_model() {
     const char* text = zwo_fake_models::find(model);
     if (!text) throw std::runtime_error("fake ASI SDK: unknown ZWO_FAKE_MODEL '" + model + "'");
     const json j = json::parse(text);
-    return parse_model(j.at("camera_info"), j.at("controls"), j.value("gain_offset", json::object()),
-                       j.value("modes", json::object()), j.value("roi_limits", json::object()));
+    Model m = parse_model(j.at("camera_info"), j.at("controls"), j.value("gain_offset", json::object()),
+                          j.value("modes", json::object()), j.value("roi_limits", json::object()));
+    parse_timings(m, j.value("timings", json::object()));
+    parse_speed_matrix(m, j.value("speed_matrix", json::object()));
+    parse_dark_model(m, j.value("darks", json::object()));
+    parse_cooler(m, j.value("cooler", json::object()));
+    parse_quirks(m, j.value("quirks", json::object()));
+    return m;
 }
 
 double env_double(const char* key, double fallback) {
@@ -312,12 +480,50 @@ struct FakeCamera {
     long frame_bytes() const { return static_cast<long>(width) * height * bytes_per_pixel(); }
 
     double exposure_ms() { return control_value(ASI_EXPOSURE, 10000) / 1000.0 * time_scale; }
-    double readout_ms() const {
-        // ~350 MB/s over USB3 (ASI6200 16-bit full frame ~3 fps), 40 MB/s over USB2.
-        const double bytes_per_ms = model.info.IsUSB3Host ? 350e3 : 40e3;
-        return static_cast<double>(frame_bytes()) / bytes_per_ms * time_scale;
+    // (full-frame period, first-frame latency) in unscaled ms for the current bin
+    std::pair<double, double> timing_ms() {
+        const int hw = control_value(ASI_HARDWARE_BIN, 0) ? 1 : 0;
+        const int hs = control_value(ASI_HIGH_SPEED_MODE, 0) ? 1 : 0;
+        const int bytes = img_type == ASI_IMG_RAW16 ? 2 : 1;
+        for (const auto& key : {std::make_tuple(hw, hs, bin, bytes), std::make_tuple(hw, hs, bin, 2),
+                                std::make_tuple(0, 0, bin, bytes), std::make_tuple(0, 0, bin, 2)}) {
+            auto s = model.speed.find(key);
+            if (s != model.speed.end()) return s->second;
+        }
+        auto it = model.timing.find(bin);
+        if (it == model.timing.end()) it = model.timing.find(1);
+        if (it != model.timing.end()) return it->second;
+        // no timings: ~350 MB/s for a 16-bit full frame over USB3 (40 MB/s USB2)
+        const double full = static_cast<double>(model.info.MaxWidth) * model.info.MaxHeight * 2.0;
+        const double period = full / (model.info.IsUSB3Host ? 350e3 : 40e3);
+        return {period, 2.0 * period};
     }
+    // The sensor reads every row of the ROI at full resolution; binning does
+    // not shorten it, a smaller row range does (measured: 1000 rows -> 20 fps,
+    // close to linear).
+    double row_fraction() const {
+        return std::clamp(static_cast<double>(height) * bin / std::max(1L, model.info.MaxHeight), 0.02, 1.0);
+    }
+    double readout_ms() { return timing_ms().first * row_fraction() * time_scale; }
+    double first_frame_latency_ms() { return timing_ms().second * row_fraction() * time_scale; }
     double frame_period_ms() { return std::max(exposure_ms(), readout_ms()) + 0.05; }
+    // ASI6200 (measured): RAW16 + HighSpeedMode never delivers at bin 1 / 3.
+    bool hsm_broken() {
+        return img_type == ASI_IMG_RAW16 && control_value(ASI_HIGH_SPEED_MODE, 0) != 0 &&
+               model.hsm_raw16_timeout_bins.count(bin) != 0;
+    }
+    const Model::Stripe* hw_stripe() {
+        if (control_value(ASI_HARDWARE_BIN, 0) == 0) return nullptr;
+        auto it = model.hw_stripes.find(bin);
+        return it == model.hw_stripes.end() ? nullptr : &it->second;
+    }
+    // Stripe value for binned sensor column sx, or < 0 if none.
+    static double stripe_value(const Model::Stripe* s, int sx, double level) {
+        if (!s) return -1;
+        if (sx >= s->col_lo && sx <= s->col_hi) return s->adu;
+        if (sx == s->edge_col) return level + s->edge_add;
+        return -1;
+    }
 
     void update_temperature() {
         const auto now = Clock::now();
@@ -325,15 +531,17 @@ struct FakeCamera {
         temp_updated = now;
         const bool cooler_on = model.info.IsCoolerCam && control_value(ASI_COOLER_ON, 0) != 0;
         double goal = ambient_c;
-        double tau_s = 60.0;
+        double tau_s = 2.0 * model.cooler_tau_s;
+        const double max_delta = std::max(1.0, model.cooler_max_delta_c);
         if (cooler_on) {
-            // A TEC can pull at most ~35 C below ambient.
-            goal = std::max(static_cast<double>(control_value(ASI_TARGET_TEMP, 0)), ambient_c - 35.0);
-            tau_s = 30.0;
+            // The TEC holds at most max_delta below ambient, at 100 % power.
+            goal = std::max(static_cast<double>(control_value(ASI_TARGET_TEMP, 0)), ambient_c - max_delta);
+            tau_s = model.cooler_tau_s;
         }
         temperature_c += (goal - temperature_c) * (1.0 - std::exp(-dt_s / tau_s));
         if (ControlState* p = control(ASI_COOLER_POWER_PERC))
-            p->value = cooler_on ? std::lround(std::clamp((ambient_c - temperature_c) / 35.0 * 100.0, 0.0, 100.0)) : 0;
+            p->value = cooler_on ? std::lround(std::clamp((ambient_c - temperature_c) / max_delta * 100.0, 0.0, 100.0))
+                                 : 0;
         if (ControlState* t = control(ASI_TEMPERATURE)) t->value = std::lround(temperature_c * 10.0);
     }
 
@@ -361,14 +569,46 @@ struct FakeCamera {
                 best_score = score;
             }
         }
+        // offset shifts the level linearly (~10 ADU/step on the ASI6200);
+        // hardware bin / HighSpeedMode change it too (speed_matrix dark_mean).
+        double mean = best->mean + (static_cast<double>(offset) - best->offset) * model.offset_adu_per_step;
+        const int hw = control_value(ASI_HARDWARE_BIN, 0) ? 1 : 0;
+        const int hs = control_value(ASI_HIGH_SPEED_MODE, 0) ? 1 : 0;
+        double sigma = best->std;
+        if (hw && !std::isnan(model.hw_ref_mean)) {
+            // hardware bin: own level and offset scale, more noise
+            mean = model.hw_ref_mean + (static_cast<double>(offset) - model.hw_ref_offset) * model.hw_adu_per_step;
+            if (auto it = model.dark_shift.find({0, hs, bin}); hs && it != model.dark_shift.end()) mean += it->second;
+            if (auto it = model.hw_dark_std.find(bin); it != model.hw_dark_std.end()) sigma = it->second;
+        } else if (auto it = model.dark_shift.find({hw, hs, bin}); it != model.dark_shift.end()) {
+            mean += it->second;
+        }
+        const Model::Stripe* stripe = hw_stripe();
+        // A random low tail (bin 1 only; binning averages it away): a few
+        // pixels per frame fall ~40-105 ADU below the level, so offset 10
+        // (mean ~103) clips some to 0 while offset >= 15 does not.
+        const bool tail = bin == 1 && (model.tail_fraction > 0 || model.deep_fraction > 0);
+        auto uniform = [this] {
+            noise_state = noise_state * 6364136223846793005ull + 1442695040888963407ull;
+            return static_cast<double>(noise_state >> 11) / 9007199254740992.0;
+        };
         const std::size_t n = static_cast<std::size_t>(width) * height;
         for (std::size_t i = 0; i < n; ++i) {
             double u = 0;  // Irwin-Hall(4): mean 2, variance 1/3
-            for (int k = 0; k < 4; ++k) {
-                noise_state = noise_state * 6364136223846793005ull + 1442695040888963407ull;
-                u += static_cast<double>(noise_state >> 11) / 9007199254740992.0;
+            for (int k = 0; k < 4; ++k) u += uniform();
+            double level = mean + (u - 2.0) * std::sqrt(3.0) * sigma;
+            if (tail) {
+                const double r = uniform();
+                if (r < model.deep_fraction)
+                    level = mean - (model.deep_depth_lo + uniform() * (model.deep_depth_hi - model.deep_depth_lo));
+                else if (r < model.deep_fraction + model.tail_fraction)
+                    level = mean - (model.tail_depth_lo + uniform() * (model.tail_depth_hi - model.tail_depth_lo));
             }
-            const double v = std::clamp(best->mean + (u - 2.0) * std::sqrt(3.0) * best->std, 0.0, 65535.0);
+            if (stripe) {
+                const double sv = stripe_value(stripe, start_x + static_cast<int>(i % static_cast<std::size_t>(width)), level);
+                if (sv >= 0) level = sv;
+            }
+            const double v = std::clamp(level, 0.0, 65535.0);
             const auto v16 = static_cast<std::uint16_t>(v);
             if (img_type == ASI_IMG_RAW16) std::memcpy(buf + 2 * i, &v16, 2);
             else if (img_type == ASI_IMG_RGB24) buf[3 * i] = buf[3 * i + 1] = buf[3 * i + 2] = static_cast<unsigned char>(v16 >> 8);
@@ -387,11 +627,16 @@ struct FakeCamera {
         const bool fv = (flip == ASI_FLIP_VERT || flip == ASI_FLIP_BOTH);
         const unsigned mask = (depth >= 32) ? 0xFFFFFFFFu : ((1u << depth) - 1u);
         const unsigned base = static_cast<unsigned>(offset * 16 + 13 * frame);
+        const Model::Stripe* stripe = hw_stripe();
         for (int row = 0; row < height; ++row) {
             const int sy = start_y + (fv ? (height - 1 - row) : row);
             for (int col = 0; col < width; ++col) {
                 const int sx = start_x + (fh ? (width - 1 - col) : col);
-                const unsigned v = (base + static_cast<unsigned>(sx) + 7u * static_cast<unsigned>(sy)) & mask;
+                unsigned v = (base + static_cast<unsigned>(sx) + 7u * static_cast<unsigned>(sy)) & mask;
+                if (stripe) {
+                    const double sv = stripe_value(stripe, sx, static_cast<double>(v));
+                    if (sv >= 0) v = static_cast<unsigned>(std::min(sv, static_cast<double>(mask)));
+                }
                 const std::size_t i = static_cast<std::size_t>(row) * width + col;
                 switch (img_type) {
                     case ASI_IMG_RAW16: {
@@ -462,6 +707,8 @@ void ensure_loaded() {
             cam->model.info.CameraID = k;
             cam->time_scale = std::max(1e-4, env_double("ZWO_FAKE_TIME_SCALE", 1.0));
             if (ControlState* t = cam->control(ASI_TEMPERATURE)) cam->ambient_c = t->value / 10.0;
+            if (!std::isnan(m.cooler_ambient_c)) cam->ambient_c = m.cooler_ambient_c;
+            cam->ambient_c = env_double("ZWO_FAKE_AMBIENT_C", cam->ambient_c);
             cam->temperature_c = cam->ambient_c;
             cam->reset_format();
             g_cameras.push_back(std::move(cam));
@@ -551,8 +798,10 @@ ASI_ERROR_CODE ASIInitCamera(int iCameraID) {
         cam->violate("ASIInitCamera while capturing");
         return ASI_ERROR_INVALID_SEQUENCE;
     }
+    // The real SDK keeps the last ROI format and control values across
+    // close/open (measured 2026-12-18: a reopened ASI6200 came back in RAW8
+    // with HighSpeedMode on), so ASIInitCamera does not reset them here.
     cam->initialized = true;
-    cam->reset_format();
     return ASI_SUCCESS;
 }
 
@@ -564,6 +813,12 @@ ASI_ERROR_CODE ASICloseCamera(int iCameraID) {
     cam->video_stopped = true;
     cam->state = State::Idle;
     cam->open = false;
+    // ASICloseCamera switches the TEC off (measured 2026-12-18); the sensor
+    // then warms back to ambient.
+    if (ControlState* c = cam->control(ASI_COOLER_ON)) {
+        cam->update_temperature();
+        c->value = 0;
+    }
     return ASI_SUCCESS;
 }
 
@@ -655,6 +910,13 @@ ASI_ERROR_CODE ASISetStartPos(int iCameraID, int iStartX, int iStartY) {
         return ASI_ERROR_OUTOF_BOUNDARY;
     cam->start_x = iStartX;
     cam->start_y = iStartY;
+    // The SDK may silently move the start (measured at hardware bin 3:
+    // 1592 -> 1589); callers must read it back.
+    if (cam->control_value(ASI_HARDWARE_BIN, 0) != 0) {
+        auto adj = cam->model.hw_start_x_adjust.find(cam->bin);
+        if (adj != cam->model.hw_start_x_adjust.end() && iStartX > 0)
+            cam->start_x = std::max(0, iStartX + adj->second);
+    }
     return ASI_SUCCESS;
 }
 
@@ -732,10 +994,17 @@ ASI_ERROR_CODE ASIGetVideoData(int iCameraID, unsigned char* pBuffer, long lBuff
         const double period = cam->frame_period_ms();
         const auto now = Clock::now();
         long long frame = -1;
-        if (cam->camera_mode == ASI_MODE_NORMAL) {
-            const double elapsed = std::chrono::duration<double, std::milli>(now - cam->video_start).count();
-            const long long available = static_cast<long long>(elapsed / period) - 1;
-            if (available > cam->last_video_frame) frame = available;
+        if (cam->hsm_broken()) {
+            // RAW16 + HighSpeedMode at this bin: the camera never delivers
+        } else if (cam->camera_mode == ASI_MODE_NORMAL) {
+            // first frame after exposure + start-up latency, then one per period
+            const double elapsed = std::chrono::duration<double, std::milli>(now - cam->video_start).count() -
+                                   cam->first_frame_latency_ms() - cam->exposure_ms();
+            const long long available = elapsed < 0 ? -1 : static_cast<long long>(elapsed / period);
+            // The SDK queues a few frames; only older ones are dropped.
+            constexpr long long kQueuedFrames = 4;
+            if (available > cam->last_video_frame)
+                frame = std::max(cam->last_video_frame + 1, available - kQueuedFrames + 1);
         } else if (cam->pending_soft_triggers > 0) {
             // trigger modes: one frame per ASISendSoftTrigger (hardware edges are never simulated)
             --cam->pending_soft_triggers;
@@ -789,7 +1058,7 @@ ASI_ERROR_CODE ASIStartExposure(int iCameraID, ASI_BOOL bIsDark) {
     cam->exposure_is_dark = (bIsDark == ASI_TRUE);
     cam->exp_status = ASI_EXP_WORKING;
     cam->exp_start = Clock::now();
-    cam->exp_total_ms = cam->exposure_ms() + cam->readout_ms();
+    cam->exp_total_ms = cam->exposure_ms() + cam->first_frame_latency_ms();
     return ASI_SUCCESS;
 }
 
@@ -806,7 +1075,10 @@ ASI_ERROR_CODE ASIGetExpStatus(int iCameraID, ASI_EXPOSURE_STATUS* pExpStatus) {
     FAKE_CAMERA_OR_RETURN(iCameraID, cam);
     if (cam->state == State::Exposing && cam->exp_status == ASI_EXP_WORKING) {
         const double elapsed = std::chrono::duration<double, std::milli>(Clock::now() - cam->exp_start).count();
-        if (elapsed >= cam->exp_total_ms) cam->exp_status = ASI_EXP_SUCCESS;
+        if (elapsed >= cam->exp_total_ms) {
+            cam->exp_status = cam->hsm_broken() ? ASI_EXP_FAILED : ASI_EXP_SUCCESS;
+            if (cam->exp_status == ASI_EXP_FAILED) cam->state = State::Idle;
+        }
     }
     if (pExpStatus) *pExpStatus = cam->exp_status;
     return ASI_SUCCESS;
@@ -974,6 +1246,13 @@ int ZWOFake_LastVideoWaitMs(int id) {
     if (!cam) return -1;
     std::lock_guard<std::mutex> lock(cam->mutex);
     return cam->last_wait_ms;
+}
+
+double ZWOFake_ReadoutMs(int id) {
+    FakeCamera* cam = find(id);
+    if (!cam) return -1;
+    std::lock_guard<std::mutex> lock(cam->mutex);
+    return cam->readout_ms() / cam->time_scale;
 }
 
 unsigned ZWOFake_PatternValue(int sx, int sy, unsigned long long frame, int offset, int bit_depth) {
