@@ -10,7 +10,7 @@ Read only as far as you need; each layer links to the next.
 | You are… | Start here | In one line |
 |---|---|---|
 | A microscope user | [User guide](user/index.md) | Install the driver (Windows) and the adapter zip, then use it from Micro-Manager or Python. |
-| A developer | [Developer guide](dev/index.md) | `pixi run ci` builds and tests everything against a fake camera. |
+| A developer | [Developer guide](dev/index.md) | `pixi run ci` builds and tests everything against a mock camera. |
 | Adding a new device | [Template guide](dev/template.md) | Which files to copy, in which order, and which tests come with them. |
 
 ## Features
@@ -23,7 +23,7 @@ Read only as far as you need; each layer links to the next.
 - **Binning and ROI**: software and hardware bin; ROI aligned to the camera's steps and read back ([Properties](user/properties.md)).
 - **Explicit speed modes**: `Hardware Bin`, row ROI, High Speed Mode only with RAW8 ([Camera facts](user/camera-facts.md#speed)).
 - **Per-frame metadata**, including the SDK's dropped-frame count ([pymmcore-plus](user/pymmcore-plus.md#sequences-and-the-circular-buffer)).
-- **Tested without hardware**: a fake SDK replays the real camera's measured behaviour ([Fake SDK](dev/fake-sdk.md)).
+- **Tested without hardware**: a mock SDK replays the real camera's measured behaviour ([Mock hardware/SDK](dev/fake-sdk.md)).
 - **Pinned, reproducible dependencies**: `pixi.lock`, CMake presets, hash-checked SDK download ([Build system](dev/build-system.md)).
 - **A template for new devices**: which files to copy and in which order ([Template guide](dev/template.md)).
 

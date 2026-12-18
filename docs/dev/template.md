@@ -3,7 +3,7 @@
 !!! summary "Read this first"
     This repo is meant to be copied. A new device adapter (camera, stage,
     laser, filter wheel) follows the same eight steps in the same order:
-    **measure → capture fixtures → core library → fake SDK → C++ tests →
+    **measure → capture fixtures → core library → mock SDK → C++ tests →
     adapter → pytest → hardware run**, then CI and docs. Each step below names
     the files to copy, what to rename and which tests come with it.
     The ZWO camera is the worked example.
@@ -12,10 +12,10 @@
 
 Vendor SDKs are poorly documented, and hardware is on the desk for a limited
 time. So the device's real behaviour is **measured first** and stored as JSON
-fixtures. A **fake SDK** with the vendor's C API replays those fixtures, so
+fixtures. A **mock SDK** with the vendor's C API replays those fixtures, so
 everything above it is developed and tested in CI without hardware. Every
 surprise found on the hardware becomes a numbered **rule**, and each rule gets
-code in the core, behaviour in the fake, a fake test and a hardware test.
+code in the core, behaviour in the mock, a mock test and a hardware test.
 
 ## Names to replace
 
@@ -67,7 +67,7 @@ for the same device, so both can be installed side by side.
 3. Record everything the SDK reports and how the device behaves
    (`capture_fixtures.py`): identity, every control's min/max/default, ROI
    limits, timings, darks, modes. A capture that failed is marked
-   (`capture_meta.json` `exit_code`) and refused by the fake, so half a fixture never gets in.
+   (`capture_meta.json` `exit_code`) and refused by the mock, so half a fixture never gets in.
 4. Record speed/latency per mode (`speed_matrix.py`). Restore the device's
    state at the end, in a safe order.
 5. Write a [hardware session report](hw-sessions/index.md).
@@ -85,7 +85,7 @@ Output: `tests/fixtures/<model>/*.json` + `README.md` describing each file
   so `tests/core/test_pure.cpp` tests them without any SDK.
 - Write the rules into [camera rules](camera-rules.md) as you go.
 
-### 3. Fake SDK (`src/fake_sdk`)
+### 3. Mock SDK (`src/fake_sdk`)
 
 - Export the same C functions as the vendor library, with the same
   `OUTPUT_NAME`, so the core and adapter link to it unchanged.
@@ -100,9 +100,9 @@ Output: `tests/fixtures/<model>/*.json` + `README.md` describing each file
 ### 4. C++ tests (`tests/core`)
 
 Copy `mini_test.hpp`. Write, per rule, one test that the core obeys it
-(`ViolationCount == 0`) and one that the fake reproduces the quirk (call the
-fake directly and see it fail). Add `fake_*_match_measurements` tests that
-compare the fake with the fixtures. Register one ctest per model in
+(`ViolationCount == 0`) and one that the mock reproduces the quirk (call the
+mock directly and see it fail). Add `fake_*_match_measurements` tests that
+compare the mock with the fixtures. Register one ctest per model in
 `tests/CMakeLists.txt`.
 
 ### 5. Micro-Manager adapter (`src/mm`)
@@ -117,7 +117,7 @@ compare the fake with the fixtures. Register one ctest per model in
 
 Copy `conftest.py` (adapter discovery, `--run-hardware`, the `fake` ctypes
 fixture). `test_adapter_fake.py` loads the adapter in CMMCorePlus against the
-fake, one test per user-visible behaviour, plus the two "plumbing" tests to
+mock, one test per user-visible behaviour, plus the two "plumbing" tests to
 copy verbatim: `test_adapter_file_name_matches_plugin_manager` and
 `test_device_interface_version_matches_pymmcore`.
 
@@ -126,7 +126,7 @@ copy verbatim: `test_adapter_file_name_matches_plugin_manager` and
 `test_hardware.py`: one `@pytest.mark.hardware` test per rule and per
 baseline number, printing `HW-RESULT` lines. Run it, write the session
 report, and turn every failure into either a fix or a new rule
-(rule → core → fake → fake test → hardware test → docs).
+(rule → core → mock → mock test → hardware test → docs).
 
 ### 8. Release, CI, docs
 
@@ -138,6 +138,6 @@ what you left out.
 
 - [ ] `pixi run ci` and `pixi run -e test pytest tests/python` pass on each platform.
 - [ ] `pixi run build-release` zip loads in a clean Micro-Manager install.
-- [ ] Every rule has a fake test and a hardware test.
+- [ ] Every rule has a mock test and a hardware test.
 - [ ] A dated hardware session report is committed.
 - [ ] `mkdocs build --strict` passes; user pages say what was *not* tested.

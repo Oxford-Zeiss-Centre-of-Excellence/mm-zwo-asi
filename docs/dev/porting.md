@@ -35,7 +35,7 @@ statically.
 
 Move every vendor call into a library with no Micro-Manager headers
 (`src/core`). The adapter (`src/mm`) keeps only properties, ROI and
-sequence-to-MM plumbing. Only the core needs the fake SDK and the rules; the
+sequence-to-MM plumbing. Only the core needs the mock SDK and the rules; the
 adapter shrinks to a thin, readable layer. Here, `MyASICam2.cpp` +
 `SequenceThread.cpp` became `camera.cpp` (core) and `ZWOASI.cpp` (adapter).
 
@@ -57,12 +57,12 @@ folder to the RPATH unless it is reset.
 Porting is when the original's assumptions surface. Here they became
 [camera rules](camera-rules.md): binning before ROI, a readout-aware video
 wait, stopping video before snapping, setting every mode on open. Write each
-one down with its measurement, then add a fake-SDK test, so the port is
+one down with its measurement, then add a mock-SDK test, so the port is
 *better tested* than the original rather than merely compiling elsewhere.
 
 ## 6. Prove it on each platform
 
-1. `pixi run ci` and pytest (fake SDK) on Windows, Linux and macOS: CI does this.
+1. `pixi run ci` and pytest (mock SDK) on Windows, Linux and macOS: CI does this.
 2. `pixi run build-release` on each platform: CI checks link dependencies.
 3. A real device on at least one platform, compared against the original
    adapter's numbers ([example](differences-official.md)).

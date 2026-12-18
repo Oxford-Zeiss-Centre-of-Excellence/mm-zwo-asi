@@ -2,7 +2,7 @@
 
 !!! summary "Read this first"
     Each rule is a behaviour of the ZWO SDK or the ASI6200 that broke
-    something. Each is **enforced in `src/core`**, **reproduced by the fake
+    something. Each is **enforced in `src/core`**, **reproduced by the mock
     SDK** (so a regression fails a test) and **tested** (test names below).
     Code comments cite rules as `Rule N`.
 

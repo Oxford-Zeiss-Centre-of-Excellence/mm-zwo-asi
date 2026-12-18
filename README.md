@@ -20,7 +20,7 @@ Read only as far as you need. Each section ends with where to go next.
 - **Binning and ROI**: software and hardware bin; ROI aligned to the camera's steps and read back ([Properties](docs/user/properties.md)).
 - **Explicit speed modes**: `Hardware Bin`, row ROI, High Speed Mode only with RAW8 ([Camera facts](docs/user/camera-facts.md#speed)).
 - **Per-frame metadata**, including the SDK's dropped-frame count ([pymmcore-plus](docs/user/pymmcore-plus.md#sequences-and-the-circular-buffer)).
-- **Tested without hardware**: a fake SDK replays the real camera's measured behaviour ([Fake SDK](docs/dev/fake-sdk.md)).
+- **Tested without hardware**: a mock SDK replays the real camera's measured behaviour ([Mock hardware/SDK](docs/dev/fake-sdk.md)).
 - **Pinned, reproducible dependencies**: `pixi.lock`, CMake presets, hash-checked SDK download ([Build system](docs/dev/build-system.md)).
 - **A template for new devices**: which files to copy and in which order ([Template guide](docs/dev/template.md)).
 
@@ -31,7 +31,7 @@ Read only as far as you need. Each section ends with where to go next.
 | You are… | First step | Then read |
 |---|---|---|
 | **A microscope user** | Windows: `pixi run install-driver`, then unzip the release into your Micro-Manager folder. Linux/macOS: no driver, see the install page. | [User guide](docs/user/index.md) |
-| **A developer** | `pixi run ci` — the same as `cmake --workflow --preset ci-<os>`: configure, build, test with the fake SDK. | [Developer guide](docs/dev/index.md) |
+| **A developer** | `pixi run ci` — the same as `cmake --workflow --preset ci-<os>`: configure, build, test with the mock SDK. | [Developer guide](docs/dev/index.md) |
 | **Adding a new device** | Read how this repo is laid out, then copy it. | [Template guide](docs/dev/template.md) |
 
 Next: if you use Python, the quickstart below gets a frame in a minute.
@@ -87,7 +87,7 @@ and troubleshooting.
 |---|---|
 | `src/core/` | `zwo::Camera`: portable C++17 wrapper over the ZWO SDK; enforces the camera rules |
 | `src/mm/` | The Micro-Manager adapter `mmgr_dal_ZWOASI` (device `ZWOASI-Camera`) |
-| `src/fake_sdk/` | A fake `ASICamera2` library driven by measured data, so CI needs no camera |
+| `src/fake_sdk/` | A mock `ASICamera2` library driven by measured data, so CI needs no camera |
 | `tests/` | C++ tests (ctest), Python tests through pymmcore-plus, hardware tests, fixtures |
 | `cmake/`, `CMakePresets.json` | Build configuration; presets are the only entry point |
 | `pixi.toml`, `pixi.lock` | Pinned toolchain and tasks |

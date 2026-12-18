@@ -8,7 +8,7 @@
 
 | Workflow | Trigger | Does |
 |---|---|---|
-| `ci.yml` | push to `main`, pull request, manual | **test**: `pixi run ci` + pytest (fake SDK) on Windows, Ubuntu 24.04, macOS 14 (arm64). **real-sdk**: `fetch-sdk` + `build-release`, check `RPATH`/`otool -L`/signature, upload the zip as an artifact |
+| `ci.yml` | push to `main`, pull request, manual | **test**: `pixi run ci` + pytest (mock SDK) on Windows, Ubuntu 24.04, macOS 14 (arm64). **real-sdk**: `fetch-sdk` + `build-release`, check `RPATH`/`otool -L`/signature, upload the zip as an artifact |
 | `release.yml` | tag `v*` | tests, then release zips on all three platforms, then `gh release create` with the zips |
 | `docs.yml` | pull request (build only), push to `main` (build + deploy) | `mkdocs build --strict`, deploy to GitHub Pages |
 
@@ -24,7 +24,7 @@
 - The SDK download is cached under the pinned SHA256 (`ZWO_SDK_SHA256` in the
   workflows). Change it together with the pin in `third_party/fetch_sdk.py`.
 
-The fake-SDK job never downloads anything from ZWO.
+The mock-SDK job never downloads anything from ZWO.
 
 ## One-time set-up after the first push
 

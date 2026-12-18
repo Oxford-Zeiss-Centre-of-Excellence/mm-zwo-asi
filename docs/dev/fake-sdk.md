@@ -1,8 +1,10 @@
-# Fake SDK and fixtures
+# Mock hardware/SDK
 
 !!! summary "Read this first"
-    `src/fake_sdk` builds a library with the **same name and C API** as ZWO's
-    `ASICamera2`. It simulates a camera from JSON (a built-in model, or a
+    The **mock SDK** is a library with the **same name and C API** as ZWO's
+    `ASICamera2`. In the code it is still called "fake": it lives in
+    `src/fake_sdk` and is enabled with `ZWO_USE_FAKE_SDK` / the `*-fake`
+    presets. It simulates a camera from JSON (a built-in model, or a
     captured fixture folder), **counts protocol violations** (mode mixing, ROI
     change during video, …) and reproduces every measured quirk, so the
     [camera rules](camera-rules.md) are tested without hardware.

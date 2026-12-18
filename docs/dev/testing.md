@@ -2,7 +2,7 @@
 
 !!! summary "Read this first"
     `pixi run test` runs everything that needs no camera: C++ tests against
-    the [fake SDK](fake-sdk.md), then pytest loading the real adapter into
+    the [mock SDK](fake-sdk.md), then pytest loading the real adapter into
     pymmcore-plus. Tests that need a camera are marked `hardware` and only run
     with `--run-hardware`.
 
@@ -11,8 +11,8 @@
 | Layer | Files | Runs with | Needs |
 |---|---|---|---|
 | Pure C++ (no SDK calls) | `tests/core/test_pure.cpp` | `ctest` (test `core.pure`) | nothing |
-| `zwo::Camera` against the fake SDK | `tests/core/test_camera_fake.cpp` | `ctest` (`core.fake.asi6200mm`, `core.fake.synthetic12`) | fake build |
-| Adapter in pymmcore-plus, fake SDK | `tests/python/test_adapter_fake.py` | `pixi run -e test pytest tests/python` | fake build |
+| `zwo::Camera` against the mock SDK | `tests/core/test_camera_fake.cpp` | `ctest` (`core.fake.asi6200mm`, `core.fake.synthetic12`) | mock build |
+| Adapter in pymmcore-plus, mock SDK | `tests/python/test_adapter_fake.py` | `pixi run -e test pytest tests/python` | mock build |
 | Adapter in pymmcore-plus, real camera | `tests/python/test_hardware.py` | `--run-hardware` | release build + camera |
 
 The C++ tests use a 115-line header (`tests/core/mini_test.hpp`), no framework.
@@ -30,7 +30,7 @@ ctest --preset win-fake -R core.fake.synthetic12 -V # one suite (or linux-/macos
 
 pytest finds the adapter in this order: `--adapter-dir`, `$MM_ZWO_ADAPTER_DIR`,
 then `build/<os>-fake/adapter` (or `build/<os>-release/adapter` for hardware
-tests). The fake tests set `ZWO_FAKE_TIME_SCALE=0.01`, so a 10 s cooler test
+tests). The mock tests set `ZWO_FAKE_TIME_SCALE=0.01`, so a 10 s cooler test
 takes 0.1 s.
 
 ## Hardware tests
@@ -48,10 +48,10 @@ pixi run -e test pytest tests/python -m hardware --run-hardware \
 
 ## Rule → test map
 
-Every [camera rule](camera-rules.md) has a fake test **and** a hardware test.
+Every [camera rule](camera-rules.md) has a mock test **and** a hardware test.
 The C++ test names carry the rule number:
 
-| Rule | C++ (fake, `TEST(...)`) | pytest (fake) | pytest (hardware) |
+| Rule | C++ (mock, `TEST(...)`) | pytest (mock) | pytest (hardware) |
 |---|---|---|---|
 | 1 ROI alignment / read-back | `rule1_*`, `align_*` | `test_roi_aligned_and_visible_in_pixels`, `test_binning_resets_to_full_frame_without_rounding_loss` | `test_hw_snap_roi_and_binning`, `test_hw_rule9_hw_bin3_width_and_start_readback` |
 | 2 Snap / video never mixed | `rule2_*` | `test_continuous_then_snap`, `test_sequence_honours_num_images` | `test_hw_sequence_bin1_no_sdk_drops` |
@@ -62,7 +62,7 @@ The C++ test names carry the rule number:
 | 9 Hardware bin 3 width | `rule9_*` | `test_hardware_bin3_width_limited` | `test_hw_rule9_hw_bin3_width_and_start_readback` |
 | 10 Open sets every mode | `rule10_*` | `test_reopen_ignores_leftover_camera_state` | `test_hw_rule10_reopen_resets_leftover_state` |
 | Cooler + warm-up | `cooler_*`, `close_switches_the_cooler_off`, `warm_up_*` | `test_cooler_drifts`, `test_shutdown_warm_up_is_bounded` | `test_hw_zz_cooling_and_warm_up_on_close` |
-| Fake matches the camera | `fake_darks_match_measurements`, `fake_frame_rates_match_measurements` | `test_captured_fixture_loads` | `test_hw_dark_not_clipped`, `test_hw_sdk_lowest_rn_preset_clips` |
+| Mock matches the camera | `fake_darks_match_measurements`, `fake_frame_rates_match_measurements` | `test_captured_fixture_loads` | `test_hw_dark_not_clipped`, `test_hw_sdk_lowest_rn_preset_clips` |
 
 Select tests by name: `ctest --preset win-fake -R core.fake.asi6200mm -V`,
 `pytest tests/python -k "bin3"`.

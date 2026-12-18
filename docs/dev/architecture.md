@@ -34,7 +34,7 @@ flowchart LR
 |---|---|---|---|
 | Core | `src/core/` | the ZWO C API, camera rules, threads | Micro-Manager |
 | Adapter | `src/mm/` | MMDevice, property names, metadata | SDK calls (goes through the core) |
-| Fake SDK | `src/fake_sdk/` | the C API contract, measured behaviour | the core and the adapter |
+| Mock SDK | `src/fake_sdk/` | the C API contract, measured behaviour | the core and the adapter |
 
 The core is a static library (`zwo::core`); the adapter is a `MODULE`
 (`zwo::mm_adapter`) that links it and a static MMDevice (`mm::device`).

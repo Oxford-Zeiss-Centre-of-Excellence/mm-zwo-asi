@@ -14,10 +14,10 @@
 
 | Kind | Names | What |
 |---|---|---|
-| configure / build / test | `win-fake`, `linux-fake`, `macos-fake` | fake SDK, Release, all tests |
+| configure / build / test | `win-fake`, `linux-fake`, `macos-fake` | mock SDK, Release, all tests |
 | configure / build / test / package | `win-release`, `linux-release`, `macos-release` | real ZWO SDK, release zip |
-| configure / build / test | `dev` | Debug, fake SDK, any OS |
-| workflow | `ci-win`, `ci-linux`, `ci-macos` | configure → build → test (fake) |
+| configure / build / test | `dev` | Debug, mock SDK, any OS |
+| workflow | `ci-win`, `ci-linux`, `ci-macos` | configure → build → test (mock) |
 | workflow | `release-win`, `release-linux`, `release-macos` | configure → build → test → package |
 
 Hidden base presets: `base` (Ninja, `build/<preset>`, C++17,
@@ -30,7 +30,7 @@ Options (set by presets only):
 | Option | Default | Meaning |
 |---|---|---|
 | `ZWO_BUILD_MM_ADAPTER` | ON | build `mmgr_dal_ZWOASI` |
-| `ZWO_USE_FAKE_SDK` | ON in `*-fake`, OFF in `*-release` | link the fake `ASICamera2` |
+| `ZWO_USE_FAKE_SDK` | ON in `*-fake`, OFF in `*-release` | link the mock `ASICamera2` |
 | `ZWO_BUILD_TESTS` | ON | ctest targets |
 
 pixi tasks pick the preset family from `ZWO_OS` (`win` / `linux` / `macos`,

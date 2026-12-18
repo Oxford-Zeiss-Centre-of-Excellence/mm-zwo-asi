@@ -3,7 +3,7 @@
 !!! summary "Read this first"
     Open an issue or a pull request. Before pushing, run `pixi run test`; CI
     runs the same tests on all three platforms. If a change affects camera
-    behaviour, it needs a fake-SDK test, and a hardware test if you have the
+    behaviour, it needs a mock-SDK test, and a hardware test if you have the
     camera.
 
 ## Pull requests
