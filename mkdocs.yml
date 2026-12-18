@@ -64,7 +64,8 @@ markdown_extensions:
   - tables
   - toc:
       permalink: true
-  - pymdownx.highlight
+  - pymdownx.highlight:
+      pygments_lang_class: true  # language-<x> class, used by extra.css (powershell wraps)
   - pymdownx.snippets:
       base_path: ["."]   # repo root: docs/user/_pixi.md, examples/quickstart.py
       check_paths: true  # a missing file or section fails the build
