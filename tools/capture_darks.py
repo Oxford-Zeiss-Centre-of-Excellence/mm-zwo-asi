@@ -36,6 +36,7 @@ import time
 from pathlib import Path
 
 import numpy as np
+import pymmcore
 
 REPO = Path(__file__).resolve().parents[1]
 FIX = REPO / "tests" / "fixtures" / "asi6200mm" / "darks"
@@ -267,6 +268,7 @@ def main() -> int:
     finally:
         t0 = time.monotonic()
         core.unloadAllDevices()  # warm-up rule, then close
+        pymmcore.CMMCore.registerCallback(core, None)  # stop MM's event thread before exit (Linux/macOS)
         print(f"camera closed ({time.monotonic() - t0:.0f} s)", flush=True)
         (FIX / "dark_views.json").write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8", newline="\n")
     if done:

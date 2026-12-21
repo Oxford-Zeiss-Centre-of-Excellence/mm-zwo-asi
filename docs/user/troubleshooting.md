@@ -19,6 +19,7 @@
 | "binning … not supported" or ROI smaller than requested | ROI alignment (width × 8, height × 2) or hardware bin 3 width limit | read back the applied size with `getROI` |
 | Dark frames contain pure-zero (0) pixels | offset too low for the selected gain | use a recommended [preset](presets.md) (e.g. Gain 0 / Offset 20) |
 | macOS: "cannot be opened" | macOS quarantine flag | run `xattr -d com.apple.quarantine <files>` |
+| Linux / macOS: a Python script finishes, then aborts with `FATAL: exception not rethrown` | Micro-Manager was still sending an event to Python as Python shut down (more likely on a busy computer) | after `unloadAllDevices()`, end your script with `pymmcore.CMMCore.registerCallback(core, None)`, as the examples do |
 
 **Logs:** Micro-Manager's *CoreLog* records every adapter message, including SDK
 error names (for example `ZWO SDK error: ASI_ERROR_TIMEOUT`).

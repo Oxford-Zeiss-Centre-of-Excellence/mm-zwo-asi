@@ -49,3 +49,9 @@ core.unloadAllDevices()  # ramps the target up, then switches the cooler off, th
 print(f"closed after a {time.monotonic() - t0:.0f} s warm-up")
 # --8<-- [end:close]
 # --8<-- [end:example]
+
+# Before Python exits, stop Micro-Manager's event thread. Without this, Linux and
+# macOS can abort at exit ("FATAL: exception not rethrown"; see Troubleshooting).
+import pymmcore  # noqa: E402
+
+pymmcore.CMMCore.registerCallback(core, None)

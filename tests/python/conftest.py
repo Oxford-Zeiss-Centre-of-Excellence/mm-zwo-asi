@@ -89,6 +89,19 @@ def mock(adapter_dir: Path, build_info: dict):
     return lib
 
 
+def _stop_events(core) -> None:
+    """Stop Micro-Manager's event thread while Python is fully alive.
+
+    MMCore delivers events to pymmcore-plus on its own thread. If one is still
+    in flight when Python shuts down, Python 3.12 ends that thread with
+    pthread_exit, MMCore's catch (...) swallows the forced unwind and glibc
+    aborts ("FATAL: exception not rethrown"). Seen on loaded Linux CI runners.
+    """
+    import pymmcore
+
+    pymmcore.CMMCore.registerCallback(core, None)
+
+
 def _make_core(adapter_dir: Path):
     from pymmcore_plus import CMMCorePlus
 
@@ -133,6 +146,7 @@ def load_camera(adapter_dir: Path, mock, mock_env):
         if core.isSequenceRunning():
             core.stopSequenceAcquisition()
         core.unloadAllDevices()
+        _stop_events(core)
         assert violations == 0, f"mock SDK protocol violation: {last}"
 
 
@@ -155,3 +169,4 @@ def hw_core(request: pytest.FixtureRequest):
     if core.isSequenceRunning():
         core.stopSequenceAcquisition()
     core.unloadAllDevices()
+    _stop_events(core)

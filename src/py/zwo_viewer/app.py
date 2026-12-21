@@ -202,4 +202,9 @@ def main(argv: list[str] | None = None) -> int:
     core = load_camera(argv[0] if argv else None)
     win = ViewerWindow(core)
     win.show()
-    return app.exec()
+    rc = app.exec()
+    # Stop Micro-Manager's event thread before Python exits (Linux/macOS abort otherwise).
+    import pymmcore
+
+    pymmcore.CMMCore.registerCallback(core, None)
+    return rc

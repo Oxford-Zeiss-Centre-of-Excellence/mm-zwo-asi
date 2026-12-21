@@ -46,3 +46,9 @@ core.setProperty("Camera", "Hardware Bin", "off")
 # --8<-- [end:hwbin]
 core.unloadAllDevices()
 # --8<-- [end:example]
+
+# Before Python exits, stop Micro-Manager's event thread. Without this, Linux and
+# macOS can abort at exit ("FATAL: exception not rethrown"; see Troubleshooting).
+import pymmcore  # noqa: E402
+
+pymmcore.CMMCore.registerCallback(core, None)

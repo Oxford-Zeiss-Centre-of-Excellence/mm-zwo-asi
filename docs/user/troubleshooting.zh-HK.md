@@ -17,6 +17,7 @@
 | 「binning … not supported」或 ROI 比要求的小 | ROI 尺寸需對齊步距（寬度 × 8、高度 × 2），或硬件合併像素 3 的寬度上限 | 使用 `getROI` 讀回實際套用的尺寸 |
 | 暗場影像出現純黑（0 值）像素 | 該增益下的偏置（offset）太低 | 參考[預設方案](presets.md)（例如 Gain 0 / Offset 20） |
 | macOS：「cannot be opened」 | 系統隔離標記（quarantine flag） | 執行 `xattr -d com.apple.quarantine <files>` |
+| Linux / macOS：Python 程式完成後以 `FATAL: exception not rethrown` 中止 | Python 關閉時，Micro-Manager 仍在向 Python 傳送事件（電腦繁忙時較易發生） | 在 `unloadAllDevices()` 之後，以 `pymmcore.CMMCore.registerCallback(core, None)` 結束程式，與範例相同 |
 
 **查看日誌：** Micro-Manager 的 *CoreLog* 記錄了所有轉接器訊息與 SDK 錯誤代碼（例如 `ZWO SDK error: ASI_ERROR_TIMEOUT`）。
 

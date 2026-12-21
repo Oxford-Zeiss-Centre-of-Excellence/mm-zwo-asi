@@ -23,6 +23,7 @@ import time
 from pathlib import Path
 
 import numpy as np
+import pymmcore
 from pymmcore_plus import CMMCorePlus, find_micromanager
 
 
@@ -169,6 +170,8 @@ def main() -> None:
     print(f"hot {s['hot_pixels']}, noisy {s['noisy_pixels']}, column std {s['column_mean_std_adu']} ADU")
     print("wrote", ", ".join(sorted(p.name for p in args.out.iterdir())))
     core.unloadAllDevices()
+    # Stop Micro-Manager's event thread before Python exits (Linux/macOS abort otherwise; see Troubleshooting).
+    pymmcore.CMMCore.registerCallback(core, None)
 
 
 if __name__ == "__main__":

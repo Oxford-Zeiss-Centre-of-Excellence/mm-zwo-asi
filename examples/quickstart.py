@@ -52,3 +52,9 @@ print("sensor", core.getProperty("Camera", "CCDTemperature"), "C")
 core.setProperty("Camera", "Cooler warm-up on close (s)", 0)
 core.unloadAllDevices()
 # --8<-- [end:quickstart]
+
+# Before Python exits, stop Micro-Manager's event thread. Without this, Linux and
+# macOS can abort at exit ("FATAL: exception not rethrown"; see Troubleshooting).
+import pymmcore  # noqa: E402
+
+pymmcore.CMMCore.registerCallback(core, None)
