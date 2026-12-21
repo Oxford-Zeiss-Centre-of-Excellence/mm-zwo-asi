@@ -11,7 +11,7 @@
 winget install --id Microsoft.VisualStudio.2022.BuildTools --exact --override "--quiet --wait --norestart --config <repo>\.vsconfig"
 pixi run ci                    # mock SDK: configure, build, ctest
 pixi run -e test pytest tests/python
-pixi run build-release         # real SDK -> build\win-release\dist\mm-zwo-asi-<v>-di75-win-64.zip
+pixi run build-release         # real SDK -> build\win-release\dist\zwo-asi-microscopy-<v>-di75-win-64.zip
 ```
 
 已在 Windows 11 配合 Build Tools 17.14（MSVC 14.44.35207，SDK 10.0.26100）驗證。
@@ -25,7 +25,7 @@ Ninja、GCC 12、libusb、patchelf）：
 curl -fsSL https://pixi.sh/install.sh | bash
 pixi run ci
 pixi run -e test pytest tests/python
-pixi run build-release         # build/linux-release/dist/mm-zwo-asi-<v>-di75-linux-64.zip
+pixi run build-release         # build/linux-release/dist/zwo-asi-microscopy-<v>-di75-linux-64.zip
 ```
 
 已在 Ubuntu 24.04（x86_64）驗證。發佈版轉接器的
@@ -51,7 +51,7 @@ otool -L build/macos-release/adapter/libmmgr_dal_ZWOASI
 
 ```
 git bundle create mmzwo.bundle main && scp mmzwo.bundle host:src/
-ssh host 'cd ~/src/mm-zwo-asi && git pull ~/src/mmzwo.bundle main && pixi run ci'
+ssh host 'cd ~/src/zwo-asi-microscopy && git pull ~/src/mmzwo.bundle main && pixi run ci'
 ```
 
 下一步：[模擬 SDK 內部](mock-sdk.md)

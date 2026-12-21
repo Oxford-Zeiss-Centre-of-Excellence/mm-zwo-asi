@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Copyright (c) 2023, ZWO Development Team
-// Copyright (c) 2026, the mm-zwo-asi contributors
+// Copyright (c) 2026, the zwo-asi-microscopy contributors
 //
 // See ZWOASI.h. Property names follow the official ZWO adapter where one
 // exists, so existing Micro-Manager configurations translate directly.
@@ -110,7 +110,7 @@ bool IsColorFormat(zwo::PixelFormat f) { return f == zwo::PixelFormat::RGB24; }
 // ============================================================================
 
 MODULE_API void InitializeModuleData() {
-    RegisterDevice(g_CameraDeviceName, MM::CameraDevice, "ZWO ASI camera (portable adapter, mm-zwo-asi)");
+    RegisterDevice(g_CameraDeviceName, MM::CameraDevice, "ZWO ASI camera (portable adapter, zwo-asi-microscopy)");
     // TODO(EFW): the ZWO EFW filter wheel is out of scope for now; see
     // docs/dev/roadmap.md. It would be a second device "ZWOASI-EFW" here.
 }
@@ -132,7 +132,7 @@ ZwoAsiCamera::ZwoAsiCamera() {
         SetErrorText(kErrSdkBase + code, (std::string("ZWO SDK error: ") + zwo::error_name(code)).c_str());
     SetErrorText(kErrUsage, "Invalid request for this camera");
 
-    CreateStringProperty(MM::g_Keyword_Description, "ZWO ASI camera (mm-zwo-asi portable adapter)", true);
+    CreateStringProperty(MM::g_Keyword_Description, "ZWO ASI camera (zwo-asi-microscopy portable adapter)", true);
 
     // Pre-init property: which camera to open. Enumeration does not open anything.
     const int n = zwo::camera_count();

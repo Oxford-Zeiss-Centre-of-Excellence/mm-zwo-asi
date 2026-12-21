@@ -1,4 +1,4 @@
-mm-zwo-asi — Micro-Manager adapter for ZWO ASI cameras
+zwo-asi-microscopy — Micro-Manager adapter for ZWO ASI cameras
 ======================================================
 
 Full documentation: docs/user/ in the source repository.

@@ -21,8 +21,8 @@ code in the core, behaviour in the mock, a mock test and a hardware test.
 
 | In this repo | In yours (example: a "Foo" laser) |
 |---|---|
-| repo / pixi workspace `mm-zwo-asi` | `mm-foo-laser` |
-| CMake project `mm_zwo_asi`, option prefix `ZWO_` | `mm_foo_laser`, `FOO_` |
+| repo / pixi workspace `zwo-asi-microscopy` | `mm-foo-laser` |
+| CMake project `zwo_asi_microscopy`, option prefix `ZWO_` | `mm_foo_laser`, `FOO_` |
 | C++ namespace `zwo`, targets `zwo::core`, `zwo::mock_sdk`, `zwo::asisdk`, `zwo::mm_adapter` | `foo`, `foo::core`, ... |
 | MM module `ZWOASI` (`ZWO_MM_MODULE_NAME`), device `ZWOASI-Camera` | `FooLaser`, `FooLaser-Laser` |
 | vendor library `ASICamera2`, header `ASICamera2.h` | the vendor's library and header |

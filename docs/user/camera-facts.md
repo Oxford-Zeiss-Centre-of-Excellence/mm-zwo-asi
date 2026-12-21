@@ -12,7 +12,7 @@
        [Presets](presets.md)).
 
 All numbers were measured on an ASI6200MM Pro on 2026-12-18 (USB3, SDK 1.42,
-lens cap on). Raw data: `tests/fixtures/asi6200mm/`.
+lens cap on). [Raw data](https://github.com/Oxford-Zeiss-Centre-of-Excellence/zwo-asi-microscopy/tree/main/tests/fixtures/asi6200mm).
 
 ## Sensor
 
@@ -32,8 +32,8 @@ Video mode, 1 ms exposure, USB traffic 100:
 ![Horizontal bar chart of frame rate by mode: hardware bin 3 26.6 fps, 1000 rows 20.2, hardware bin 2 13.1, hardware bin 4 12.4, RAW8 with High Speed Mode 6.1, RAW8 3.5, software bin 1 to 4 about 3.2 to 3.3 fps; RAW16 with High Speed Mode at bin 1 and 3 times out](../assets/img/plots/speed.png){ width="400" }
 
 *Measured on the ASI6200MM Pro, 2026-12-18, 15 frames per mode
-(`tests/fixtures/asi6200mm/speed_matrix.json`; hardware bin 3 at the 3176-pixel
-width the adapter uses: `hwbin_quirks.json`).*
+([data](https://github.com/Oxford-Zeiss-Centre-of-Excellence/zwo-asi-microscopy/blob/main/tests/fixtures/asi6200mm/speed_matrix.json); hardware bin 3 at the 3176-pixel
+width the adapter uses: [data](https://github.com/Oxford-Zeiss-Centre-of-Excellence/zwo-asi-microscopy/blob/main/tests/fixtures/asi6200mm/hwbin_quirks.json)).*
 
 
 | Mode | Frame | Rate |

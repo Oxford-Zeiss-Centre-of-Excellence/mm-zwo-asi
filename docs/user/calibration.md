@@ -15,26 +15,35 @@
 
 Each pixel reports
 
-```text
-y = g · n + o + ε        n ~ Poisson(photoelectrons),   ε ~ Normal(0, σ²)
-```
+$$
+y = g\,n + o + \varepsilon, \qquad n \sim \operatorname{Poisson}(\text{photoelectrons}), \qquad \varepsilon \sim \mathcal{N}(0,\ \sigma^2)
+$$
 
 | Term | Meaning | Unit | From |
 |---|---|---|---|
-| y | the pixel value | ADU | the image |
-| g | gain: ADU per photoelectron | ADU/e⁻ | flats (photon transfer) |
-| o | offset: the value with no light | ADU | darks |
-| σ² | read-noise variance | ADU² | darks |
+| $y$ | the pixel value | ADU | the image |
+| $g$ | gain: ADU per photoelectron | ADU/e⁻ | flats (photon transfer) |
+| $o$ | offset: the value with no light | ADU | darks |
+| $\sigma^2$ | read-noise variance | ADU² | darks |
 
-This is the EMVA 1288 photon-transfer model: darks give o and σ² per pixel;
-a series of evenly lit frames then gives g from how the variance grows with
+This is the EMVA 1288 photon-transfer model: darks give $o$ and $\sigma^2$ per pixel;
+a series of evenly lit frames then gives $g$ from how the variance grows with
 the mean.
 
 ## What you can do now: darks only
 
-`examples/python/04_dark_calibration.py` (the [Dark calibration lesson](../dev/python/04-dark-calibration.md))
-captures a dark stack through pymmcore-plus and reduces it frame by frame,
-so a full-frame stack never sits in memory. It writes:
+The [Dark calibration lesson](../dev/python/04-dark-calibration.md) captures a dark
+stack through pymmcore-plus and reduces it frame by frame, so a full-frame
+stack never sits in memory. Run it from the repository folder:
+
+```bash
+# Try it on the mock camera first
+pixi run example py-04
+# Real camera, lens cap on: 32 full-frame darks at gain 0 / offset 20
+pixi run example py-04 --mm "C:\Program Files\Micro-Manager-2.0" -- --frames 32 --gain 0 --offset 20 --roi 0 0 0 0 --out darks/gain0
+```
+
+It writes, into the `--out` folder:
 
 | File | Content |
 |---|---|
@@ -46,7 +55,7 @@ so a full-frame stack never sits in memory. It writes:
 ![Three panels for gain 0 offset 20. Left: offset map, 202.5 to 202.9 ADU, a faint left-to-right gradient. Middle: read-noise map, 3.9 to 4.7 ADU, uniform. Right: histogram of per-pixel read noise on a log scale, median 3.83 ADU, with a long tail to 40 ADU](../assets/img/plots/calibration.png)
 
 *Real 32-frame dark stack, ASI6200MM Pro, gain 0 / offset 20, bin 1, 10 ms,
-cap on, cooler off, 35.5 °C, 2026-12-18 (`tests/fixtures/asi6200mm/darks/cal_highest_dr.npz`).
+cap on, cooler off, 35.5 °C, 2026-12-18 ([data](https://github.com/Oxford-Zeiss-Centre-of-Excellence/zwo-asi-microscopy/blob/main/tests/fixtures/asi6200mm/darks/cal_highest_dr.npz)).
 The maps are 16 × 16 block means of the per-pixel maps.*
 
 Measured the same way at each preset:
@@ -59,7 +68,7 @@ Measured the same way at each preset:
 
 The e⁻ column uses ZWO's quoted figures, not a measurement: about 0.78 e⁻/ADU
 at gain 0 (51.4 ke⁻ full well over 16 bits) and gain in 0.1 dB steps, so
-e⁻/ADU = 0.78 × 10^(−gain/200). The SDK's `ElecPerADU` (0.078) matches this
+$\text{e}^-/\text{ADU} = 0.78 \times 10^{-\text{gain}/200}$. The SDK's `ElecPerADU` (0.078) matches this
 at gain 200. Measure it with flats before you rely on it.
 
 The *noisy* pixels are the long tail of the histogram (random telegraph

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: BSD-3-Clause
-# Copyright (c) 2026, the mm-zwo-asi contributors
+# Copyright (c) 2026, the zwo-asi-microscopy contributors
 """The ZWOASI adapter inside pymmcore-plus, against the mock SDK.
 
 Every test that loads the camera also checks (in conftest) that the mock SDK

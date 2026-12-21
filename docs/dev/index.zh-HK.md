@@ -7,8 +7,8 @@
 ## 1. 以模擬 SDK 編譯及測試 {#1-build-and-test-on-the-mock-sdk}
 
 ```
-git clone https://github.com/Oxford-Zeiss-Centre-of-Excellence/mm-zwo-asi.git
-cd mm-zwo-asi
+git clone https://github.com/Oxford-Zeiss-Centre-of-Excellence/zwo-asi-microscopy.git
+cd zwo-asi-microscopy
 pixi run ci
 ```
 

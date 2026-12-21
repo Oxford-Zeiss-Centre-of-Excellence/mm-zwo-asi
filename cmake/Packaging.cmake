@@ -1,5 +1,5 @@
 # Release archive: everything a user drops into their Micro-Manager folder.
-#   mm-zwo-asi-<version>-di<interface>-<platform>.zip
+#   zwo-asi-microscopy-<version>-di<interface>-<platform>.zip
 #     mmgr_dal_ZWOASI.dll | libmmgr_dal_ZWOASI.so.0 | libmmgr_dal_ZWOASI
 #     ASICamera2 runtime (ZWO SDK, MIT)
 #     licences, README-INSTALL.txt, asi.rules (Linux)
@@ -17,7 +17,7 @@ endif()
 
 install(FILES
     "${PROJECT_SOURCE_DIR}/LICENSE"
-    DESTINATION licenses RENAME mm-zwo-asi-LICENSE.txt)
+    DESTINATION licenses RENAME zwo-asi-microscopy-LICENSE.txt)
 install(FILES
     "${PROJECT_SOURCE_DIR}/third_party/ZWO_SDK_LICENSE.txt"
     DESTINATION licenses)
@@ -36,11 +36,11 @@ if(ZWO_USE_MOCK_SDK)
 endif()
 
 set(CPACK_GENERATOR "ZIP")
-set(CPACK_PACKAGE_NAME "mm-zwo-asi")
-set(CPACK_PACKAGE_VENDOR "the mm-zwo-asi contributors")
+set(CPACK_PACKAGE_NAME "zwo-asi-microscopy")
+set(CPACK_PACKAGE_VENDOR "the zwo-asi-microscopy contributors")
 set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
 set(CPACK_PACKAGE_FILE_NAME
-    "mm-zwo-asi-${PROJECT_VERSION}-di${MM_DEVICE_INTERFACE_VERSION}-${ZWO_PLATFORM}${_zwo_pkg_suffix}")
+    "zwo-asi-microscopy-${PROJECT_VERSION}-di${MM_DEVICE_INTERFACE_VERSION}-${ZWO_PLATFORM}${_zwo_pkg_suffix}")
 set(CPACK_PACKAGE_DIRECTORY "${PROJECT_BINARY_DIR}/dist")
 set(CPACK_INCLUDE_TOPLEVEL_DIRECTORY ON)
 set(CPACK_STRIP_FILES OFF)

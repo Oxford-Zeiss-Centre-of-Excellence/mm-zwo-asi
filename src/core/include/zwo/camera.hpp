@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Copyright (c) 2023, ZWO Development Team
-// Copyright (c) 2026, the mm-zwo-asi contributors
+// Copyright (c) 2026, the zwo-asi-microscopy contributors
 //
 // zwo::Camera — a portable C++17 RAII wrapper over the ZWO ASICamera2 C SDK.
 //

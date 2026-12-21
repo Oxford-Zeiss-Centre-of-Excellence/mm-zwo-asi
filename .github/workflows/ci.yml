@@ -114,5 +114,5 @@ jobs:
           codesign --verify --verbose build/macos-release/adapter/libASICamera2.dylib
       - uses: actions/upload-artifact@v7.0.2
         with:
-          name: mm-zwo-asi-${{ matrix.platform }}
+          name: zwo-asi-microscopy-${{ matrix.platform }}
           path: build/*-release/dist/*.zip

@@ -46,8 +46,8 @@ sudo udevadm trigger --subsystem-match=usb --attr-match=idVendor=03c3
 sudo sh -c 'echo 200 > /sys/module/usbcore/parameters/usbfs_memory_mb'
 ```
 
-Without pixi, the release zip contains `linux/asi.rules`; run the
-same commands with that file.
+Without pixi, use the udev rule file `asi.rules` from the release zip's
+`linux` folder in the same commands.
 
 The default `usbfs_memory_mb` is **16** MB. A 122 MB ASI6200 frame then times
 out or drops. ZWO's rule raises it to 200 each time a camera is plugged in, so
@@ -72,11 +72,11 @@ folder is wherever your MMCore looks.
 
 === "Release zip"
 
-    1. Download [`mm-zwo-asi-<version>-di75-linux-64.zip`][releases page] from the [releases page].
+    1. Download [`zwo-asi-microscopy-<version>-di75-linux-64.zip`][releases page] from the [releases page].
     2. Unzip, then copy `libmmgr_dal_ZWOASI.so.0`, `libASICamera2.so.1.42`
        and the `libASICamera2.so` link into the folder Micro-Manager loads
        adapters from. The adapter finds the SDK next to itself
-       (`RPATH=$ORIGIN`). `linux/asi.rules` is the udev rule of step 2.
+       (`RPATH=$ORIGIN`). The zip's `asi.rules` is the udev rule of step 2.
 
 
 === "Build from source"
@@ -87,8 +87,8 @@ folder is wherever your MMCore looks.
     ```
 
     `build-release` downloads the pinned ZWO SDK (hash-checked), builds, runs
-    the tests and writes `build/linux-release/adapter/` (the files to
-    install) and `build/linux-release/dist/*.zip`. `install-adapter`
+    the tests, and writes the files to install and a release zip into the
+    build folder. `install-adapter`
     copies the adapter folder into Micro-Manager. Details:
     [Building per OS](../dev/building.md).
 

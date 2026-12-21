@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: BSD-3-Clause
-# Copyright (c) 2026, the mm-zwo-asi contributors
+# Copyright (c) 2026, the zwo-asi-microscopy contributors
 """Download the pinned ZWO SDKs and unpack this platform's runtime.
 
 Standard library only. Run through pixi:  ``pixi run fetch-sdk``
@@ -171,7 +171,7 @@ def cache_dir() -> Path:
 
 def download(url: str, target: Path) -> bool:
     print(f"  downloading {url.split('?')[0]} ...", flush=True)
-    req = urllib.request.Request(url, headers={"User-Agent": "mm-zwo-asi-fetch-sdk"})
+    req = urllib.request.Request(url, headers={"User-Agent": "zwo-asi-microscopy-fetch-sdk"})
     tmp = target.with_suffix(".part")
     try:
         with urllib.request.urlopen(req, timeout=300) as r, tmp.open("wb") as f:

@@ -46,7 +46,7 @@ pixi run -e hw mmcore install                  # Micro-Manager build for pymmcor
 
 === "發佈壓縮檔"
 
-    1. 從[發佈頁面][releases page]下載 [`mm-zwo-asi-<version>-di75-osx-arm64.zip`][releases page]。
+    1. 從[發佈頁面][releases page]下載 [`zwo-asi-microscopy-<version>-di75-osx-arm64.zip`][releases page]。
     2. 解壓後，把 `libmmgr_dal_ZWOASI`（沒有副檔名）及
        `libASICamera2.dylib` 複製到 `pixi run -e hw mmcore find`
        印出的資料夾。如果 macOS 封鎖它們，請執行
@@ -61,8 +61,8 @@ pixi run -e hw mmcore install                  # Micro-Manager build for pymmcor
     ```
 
     `build-release` 會下載固定版本的 ZWO SDK（核對雜湊值）、編譯、執行
-    測試，並寫出 `build/macos-release/adapter/`（要安裝的檔案）
-    及 `build/macos-release/dist/*.zip`。`install-adapter`
+    測試，並把要安裝的檔案及發佈壓縮檔寫入 build 資料夾。
+    `install-adapter`
     會把轉接器資料夾複製到 Micro-Manager。詳情：
     [各作業系統的編譯](../dev/building.md)。
 

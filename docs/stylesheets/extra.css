@@ -86,7 +86,7 @@
   .ph-tabs-dropdown { display: none; }
 }
 
-/* -- mm-zwo-asi additions ------------------------------------------------- */
+/* -- zwo-asi-microscopy additions ------------------------------------------------- */
 /* ZWO's logo is black on transparent: a light badge keeps it legible on the
    Oxford-blue footer, at the same height as the other partner logos. */
 .ph-logo--badge { display: block; background: #ffffff; border-radius: .3rem; padding: .15rem .45rem; }
@@ -94,3 +94,7 @@
 
 /* Long one-line install commands (pixi, PowerShell) wrap instead of scrolling. */
 .md-typeset .language-powershell pre > code { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Site title at the top left links home (javascripts/home-title.js). */
+.md-header__title a.zwo-home-title { color: inherit; }
+.md-header__title a.zwo-home-title:hover { opacity: 0.8; }

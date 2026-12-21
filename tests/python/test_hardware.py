@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: BSD-3-Clause
-# Copyright (c) 2026, the mm-zwo-asi contributors
+# Copyright (c) 2026, the zwo-asi-microscopy contributors
 """Tests on a real camera. Skipped unless: pytest -m hardware --run-hardware
 
 Build against the real SDK first (`pixi run build-release`); the tests load

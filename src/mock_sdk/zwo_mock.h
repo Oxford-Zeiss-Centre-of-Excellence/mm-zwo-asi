@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: BSD-3-Clause
- * Copyright (c) 2026, the mm-zwo-asi contributors
+ * Copyright (c) 2026, the zwo-asi-microscopy contributors
  *
  * Extra functions exported by the MOCK ASICamera2 library only. The real SDK
  * does not have them; tests use them (directly in C++, via ctypes in Python)

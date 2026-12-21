@@ -20,8 +20,8 @@
 
 | 本儲存庫 | 你的儲存庫（例子：一部「Foo」激光） |
 |---|---|
-| 儲存庫／pixi workspace `mm-zwo-asi` | `mm-foo-laser` |
-| CMake 專案 `mm_zwo_asi`，選項前綴 `ZWO_` | `mm_foo_laser`、`FOO_` |
+| 儲存庫／pixi workspace `zwo-asi-microscopy` | `mm-foo-laser` |
+| CMake 專案 `zwo_asi_microscopy`，選項前綴 `ZWO_` | `mm_foo_laser`、`FOO_` |
 | C++ 命名空間 `zwo`，目標 `zwo::core`、`zwo::mock_sdk`、`zwo::asisdk`、`zwo::mm_adapter` | `foo`、`foo::core`、... |
 | MM 模組 `ZWOASI`（`ZWO_MM_MODULE_NAME`），裝置 `ZWOASI-Camera` | `FooLaser`、`FooLaser-Laser` |
 | 廠商程式庫 `ASICamera2`，標頭檔 `ASICamera2.h` | 廠商的程式庫及標頭檔 |

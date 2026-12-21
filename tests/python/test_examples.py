@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: BSD-3-Clause
-# Copyright (c) 2026, the mm-zwo-asi contributors
+# Copyright (c) 2026, the zwo-asi-microscopy contributors
 """Every lesson example runs on the mock SDK and prints what its page says."""
 
 from __future__ import annotations

@@ -9,7 +9,7 @@ pixi run -e test python examples/quickstart.py "C:\Program Files\Micro-Manager-2
 
 The folder must hold `mmgr_dal_ZWOASI` and `ASICamera2` from the release zip
 ([Install](install-windows.md)). Without a camera, pass the mock build
-instead: `build/win-mock/adapter` after `pixi run build`.
+instead: run `pixi run build`, then `pixi run example py-00` uses it for you.
 
 ```python title="examples/quickstart.py"
 --8<-- "examples/quickstart.py:quickstart"

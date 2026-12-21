@@ -90,7 +90,7 @@ flowchart TD
 pixi 無法安裝 MSVC。請從 `.vsconfig` 安裝一次：
 
 ```
-winget install --id Microsoft.VisualStudio.2022.BuildTools --exact --override "--quiet --wait --norestart --config D:\path\to\mm-zwo-asi\.vsconfig"
+winget install --id Microsoft.VisualStudio.2022.BuildTools --exact --override "--quiet --wait --norestart --config D:\path\to\zwo-asi-microscopy\.vsconfig"
 ```
 
 之後 `vs2022_win-64` 會在 pixi 內啟用該安裝。它的啟用腳本

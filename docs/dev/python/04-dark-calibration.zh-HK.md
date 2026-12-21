@@ -16,7 +16,7 @@
 ```
 
 完整檔案另外加上參數解析及寫出結果：
-[`examples/python/04_dark_calibration.py`](https://github.com/Oxford-Zeiss-Centre-of-Excellence/mm-zwo-asi/blob/main/examples/python/04_dark_calibration.py)。
+[`examples/python/04_dark_calibration.py`](https://github.com/Oxford-Zeiss-Centre-of-Excellence/zwo-asi-microscopy/blob/main/examples/python/04_dark_calibration.py)。
 
 ## 執行 {#run-it}
 

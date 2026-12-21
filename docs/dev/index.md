@@ -7,8 +7,8 @@
 ## 1. Build and test on the mock SDK
 
 ```
-git clone https://github.com/Oxford-Zeiss-Centre-of-Excellence/mm-zwo-asi.git
-cd mm-zwo-asi
+git clone https://github.com/Oxford-Zeiss-Centre-of-Excellence/zwo-asi-microscopy.git
+cd zwo-asi-microscopy
 pixi run ci
 ```
 

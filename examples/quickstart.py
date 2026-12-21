@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: BSD-3-Clause
-# Copyright (c) 2026, the mm-zwo-asi contributors
+# Copyright (c) 2026, the zwo-asi-microscopy contributors
 """Quickstart: snap, a short sequence and the cooler through pymmcore-plus.
 
     pixi run -e test python examples/quickstart.py "C:\\Program Files\\Micro-Manager-2.0"

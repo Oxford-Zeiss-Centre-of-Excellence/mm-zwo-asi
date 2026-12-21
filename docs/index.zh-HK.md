@@ -1,7 +1,7 @@
-# mm-zwo-asi
+# ZWO 顯微鏡相機
 
 一個可跨平台使用的 Micro-Manager 裝置轉接器（device adapter），用於 [ZWO ASI 相機](https://www.zwoastro.com/product-category/cameras/)；
-同時也是一個完整範例，示範如何為 Micro-Manager 及 pymmcore-plus 加入新裝置。
+同時也是一個[完整範例](dev/template.md)，示範如何為 Micro-Manager 及 pymmcore-plus 加入新裝置。
 
 按需要閱讀即可；每一層都會連結到下一層。
 

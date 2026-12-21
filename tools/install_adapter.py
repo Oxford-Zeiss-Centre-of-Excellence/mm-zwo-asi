@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: BSD-3-Clause
-# Copyright (c) 2026, the mm-zwo-asi contributors
+# Copyright (c) 2026, the zwo-asi-microscopy contributors
 """Copy the built adapter and the ZWO runtime into a Micro-Manager folder.
 
     pixi run build-release                         # once: real-SDK build

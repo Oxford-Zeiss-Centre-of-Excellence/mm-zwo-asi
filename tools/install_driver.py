@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: BSD-3-Clause
-# Copyright (c) 2026, the mm-zwo-asi contributors
+# Copyright (c) 2026, the zwo-asi-microscopy contributors
 """Set up the operating system for a ZWO ASI camera.
 
     pixi run install-driver          # picks the right sub-command for this OS
@@ -153,7 +153,7 @@ def win_obtain_installer(from_file: Path | None = None) -> Path:
     if not exe.is_file():
         CACHE.mkdir(parents=True, exist_ok=True)
         say(f"downloading ZWO camera driver {WIN_DRIVER['version']} ...")
-        req = urllib.request.Request(WIN_DRIVER["url"], headers={"User-Agent": "mm-zwo-asi-install-driver"})
+        req = urllib.request.Request(WIN_DRIVER["url"], headers={"User-Agent": "zwo-asi-microscopy-install-driver"})
         tmp = exe.with_suffix(".part")
         with urllib.request.urlopen(req, timeout=300) as r, tmp.open("wb") as f:
             shutil.copyfileobj(r, f, 1 << 20)

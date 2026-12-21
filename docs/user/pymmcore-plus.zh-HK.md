@@ -7,8 +7,8 @@ pixi run -e test python examples/quickstart.py "C:\Program Files\Micro-Manager-2
 ```
 
 該資料夾必須有發佈壓縮檔中的 `mmgr_dal_ZWOASI` 及 `ASICamera2`
-（[安裝](install-windows.md)）。沒有相機時，改為傳入模擬編譯：
-執行 `pixi run build` 後的 `build/win-mock/adapter`。
+（[安裝](install-windows.md)）。沒有相機時，改用模擬編譯：
+先執行 `pixi run build`，之後 `pixi run example py-00` 會自動使用它。
 
 ```python title="examples/quickstart.py"
 --8<-- "examples/quickstart.py:quickstart"

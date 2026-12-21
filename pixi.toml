@@ -5,10 +5,10 @@
 # See docs/dev/build-system.md.
 
 [workspace]
-name = "mm-zwo-asi"
+name = "zwo-asi-microscopy"
 version = "0.1.0"
 description = "Portable Micro-Manager device adapter for ZWO ASI cameras"
-authors = ["the mm-zwo-asi contributors"]
+authors = ["the zwo-asi-microscopy contributors"]
 channels = ["conda-forge"]
 platforms = ["win-64", "linux-64", "osx-arm64"]
 license = "BSD-3-Clause"
@@ -119,7 +119,7 @@ mkdocs-static-i18n = ">=1.2,<2"  # not on conda-forge
 [feature.docs.tasks]
 docs-serve = { cmd = "mkdocs serve", description = "Live preview of the docs" }
 docs-build = { cmd = "mkdocs build --strict", description = "Build the docs into site/" }
-docs-figures = { cmd = "python tools/docs_figures.py", description = "Redraw the measured-data plots in docs/assets/img/plots/ (EN + zh-HK)" }
+docs-figures = { cmd = "python tools/docs_figures.py", description = "Redraw the measured-data plots in docs/assets/img/plots/ (English only, used on every language)" }
 
 
 # Minimal viewer (zwo_viewer): composed only from pymmcore-widgets.

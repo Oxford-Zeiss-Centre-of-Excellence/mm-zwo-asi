@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
-// Copyright (c) 2026, the mm-zwo-asi contributors
+// Copyright (c) 2026, the zwo-asi-microscopy contributors
 //
 // A mock ASICamera2 library: the same C API as ZWO's SDK (ASICamera2.h),
 // synthetic frames, a simulated TEC, and *strict* enforcement of the SDK rules

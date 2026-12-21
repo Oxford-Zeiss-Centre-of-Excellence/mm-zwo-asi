@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: BSD-3-Clause
-// Copyright (c) 2026, the mm-zwo-asi contributors
+// Copyright (c) 2026, the zwo-asi-microscopy contributors
 //
 // zwo::Camera against the mock SDK. ctest runs this executable twice:
 //   ZWO_MOCK_MODEL=asi6200mm   (16-bit, cooled, no trigger)

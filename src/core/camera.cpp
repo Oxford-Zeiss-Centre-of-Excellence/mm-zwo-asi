@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 // Copyright (c) 2023, ZWO Development Team
-// Copyright (c) 2026, the mm-zwo-asi contributors
+// Copyright (c) 2026, the zwo-asi-microscopy contributors
 //
 // Ported from MyASICam2.cpp / SequenceThread.cpp of the official Micro-Manager
 // ZWO adapter. Changes from the original:

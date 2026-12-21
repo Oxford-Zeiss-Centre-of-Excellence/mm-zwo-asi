@@ -42,7 +42,7 @@ macOS zip。請人手檢查 macOS job。
     mkdir -p .cache/mirror
     cp .cache/zwo/1.42-ASI_Camera_SDK.zip .cache/mirror/ASI_Camera_SDK.zip
     gh release create deps-asi-sdk-1.42 .cache/mirror/ASI_Camera_SDK.zip \
-        --title "Dependency: ZWO ASI Camera SDK 1.42" --notes "Unmodified ZWO SDK (MIT), mirrored for reproducible CI builds. Not a release of mm-zwo-asi." --latest=false
+        --title "Dependency: ZWO ASI Camera SDK 1.42" --notes "Unmodified ZWO SDK (MIT), mirrored for reproducible CI builds. Not a release of zwo-asi-microscopy." --latest=false
     ```
 
     資產的**名稱**必須正是 `ASI_Camera_SDK.zip`（`fetch_sdk.py`
@@ -63,7 +63,7 @@ macOS zip。請人手檢查 macOS job。
 2. **Pages。** Settings → Pages → Source：*GitHub Actions*。
 3. **機構 URL。** `mkdocs.yml` 中的 `site_url`/`repo_url`、`README.md` 中的
    徽章、`docs/_links.md` 及 `CMakeLists.txt` 中的 `HOMEPAGE_URL` 都指向
-   `github.com/Oxford-Zeiss-Centre-of-Excellence/mm-zwo-asi`。如果儲存庫搬遷，
+   `github.com/Oxford-Zeiss-Centre-of-Excellence/zwo-asi-microscopy`。如果儲存庫搬遷，
    請全部更改；`tests/python/test_docs_snippets.py` 會檢查它們是否一致。
 
 ## 製作發佈 {#making-a-release}
@@ -72,6 +72,6 @@ macOS zip。請人手檢查 macOS job。
 2. 把 `CHANGELOG.md` 中 `Unreleased` 的條目移到新版本之下。
 3. 提交，然後 `git tag vX.Y.Z && git push origin vX.Y.Z`。
 4. `release.yml` 檢查壓縮檔名稱與標籤相符，然後發佈
-   `mm-zwo-asi-X.Y.Z-di75-{win-64,linux-64,osx-arm64}.zip`。
+   `zwo-asi-microscopy-X.Y.Z-di75-{win-64,linux-64,osx-arm64}.zip`。
 
 下一步：[版本編號](versioning.md)

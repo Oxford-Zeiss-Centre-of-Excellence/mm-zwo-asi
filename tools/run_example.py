@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: BSD-3-Clause
-# Copyright (c) 2026, the mm-zwo-asi contributors
+# Copyright (c) 2026, the zwo-asi-microscopy contributors
 """Run a lesson example: `pixi run example py-00` ... `py-04`, `cpp-00` ...
 
     pixi run example py-02                       # on the mock SDK build

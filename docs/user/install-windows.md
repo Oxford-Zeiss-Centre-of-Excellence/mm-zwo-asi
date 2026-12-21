@@ -71,7 +71,7 @@ the check below. Building needs the Visual Studio 2022 Build Tools.
 
 === "Release zip"
 
-    1. Download [`mm-zwo-asi-<version>-di75-win-64.zip`][releases page] from the [releases page].
+    1. Download [`zwo-asi-microscopy-<version>-di75-win-64.zip`][releases page] from the [releases page].
     2. Check that **di75** matches your Micro-Manager: *Help → About* shows
        the device interface version; pymmcore 12.5.1.75 is interface 75.
     3. Close Micro-Manager. Unzip, then copy `mmgr_dal_ZWOASI.dll` **and**
@@ -88,8 +88,8 @@ the check below. Building needs the Visual Studio 2022 Build Tools.
     ```
 
     `build-release` downloads the pinned ZWO SDK (hash-checked), builds, runs
-    the tests and writes `build/win-release/adapter/` (the files to
-    install) and `build/win-release/dist/*.zip`. `install-adapter`
+    the tests, and writes the files to install and a release zip into the
+    build folder. `install-adapter`
     copies the adapter folder into Micro-Manager. Details:
     [Building per OS](../dev/building.md).
 

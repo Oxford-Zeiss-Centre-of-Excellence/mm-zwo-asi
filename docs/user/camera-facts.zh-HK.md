@@ -12,7 +12,7 @@
        [預設方案](presets.md)）。
 
 所有數字均於 2026-12-18 在一部 ASI6200MM Pro 上實測（USB3、SDK 1.42、
-蓋上鏡頭蓋）。原始數據：`tests/fixtures/asi6200mm/`。
+蓋上鏡頭蓋）。[原始數據](https://github.com/Oxford-Zeiss-Centre-of-Excellence/zwo-asi-microscopy/tree/main/tests/fixtures/asi6200mm)。
 
 ## 感光元件 {#sensor}
 
@@ -29,11 +29,11 @@
 
 視頻模式，1 ms 曝光，USB 流量（USB traffic）100：
 
-![各模式幀率的橫向棒形圖：硬件合併像素 3 為 26.6 fps，1000 行 20.2，硬件合併像素 2 為 13.1，硬件合併像素 4 為 12.4，RAW8 加高速模式 6.1，RAW8 3.5，軟件合併像素 1 至 4 約 3.2 至 3.3 fps；RAW16 加高速模式在合併像素 1 及 3 逾時](../assets/img/plots/speed.zh-HK.png){ width="400" }
+![各模式幀率的橫向棒形圖：硬件合併像素 3 為 26.6 fps，1000 行 20.2，硬件合併像素 2 為 13.1，硬件合併像素 4 為 12.4，RAW8 加高速模式 6.1，RAW8 3.5，軟件合併像素 1 至 4 約 3.2 至 3.3 fps；RAW16 加高速模式在合併像素 1 及 3 逾時](../assets/img/plots/speed.png){ width="400" }
 
 *ASI6200MM Pro 實測，2026-12-18，每個模式 15 幀
-（`tests/fixtures/asi6200mm/speed_matrix.json`；硬件合併像素 3 採用轉接器所用的
-3176 像素寬度：`hwbin_quirks.json`）。*
+（[數據](https://github.com/Oxford-Zeiss-Centre-of-Excellence/zwo-asi-microscopy/blob/main/tests/fixtures/asi6200mm/speed_matrix.json)；硬件合併像素 3 採用轉接器所用的
+3176 像素寬度：[數據](https://github.com/Oxford-Zeiss-Centre-of-Excellence/zwo-asi-microscopy/blob/main/tests/fixtures/asi6200mm/hwbin_quirks.json)）。*
 
 
 | 模式 | 幀尺寸 | 幀率 |

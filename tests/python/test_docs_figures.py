@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: BSD-3-Clause
-# Copyright (c) 2026, the mm-zwo-asi contributors
+# Copyright (c) 2026, the zwo-asi-microscopy contributors
 """tools/docs_figures.py draws every committed plot, in both languages."""
 
 from __future__ import annotations
@@ -28,10 +28,11 @@ def _expected(mod) -> set[str]:
 
 def test_docs_figures_draws_every_file(tmp_path: Path) -> None:
     mod = _module()
-    try:
-        mod._cjk_font()
-    except SystemExit as e:  # e.g. a CI image without CJK fonts: say so, don't pass silently
-        pytest.skip(str(e))
+    if any(lang != "en" for lang in mod.LANGS):
+        try:
+            mod._cjk_font()
+        except SystemExit as e:  # e.g. a CI image without CJK fonts: say so, don't pass silently
+            pytest.skip(str(e))
     assert mod.main(["--out", str(tmp_path)]) == 0
     made = {p.name for p in tmp_path.glob("*.png")}
     assert made == _expected(mod)

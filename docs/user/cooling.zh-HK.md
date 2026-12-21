@@ -19,10 +19,10 @@
 | 在冷卻器開啟時關閉相機 | 冷卻器自行關掉，感光元件升溫至 40.7 °C |
 | 由 5 → 20 °C 回溫，每 60 s 升 5 °C | 冷卻器關掉時感光元件為 11.6 °C |
 
-![三幅圖。左：目標 5 °C，感光元件溫度在 300 秒內由約 42 °C 降至 8.1 °C，本轉接器與官方轉接器兩條曲線重疊。中：冷卻器功率升至 89 % 及 85 %。右：分段回溫期間，感光元件溫度在 180 秒內由 7.0 °C 升至 11.6 °C，跟隨目標溫度](../assets/img/plots/cooling.zh-HK.png)
+![三幅圖。左：目標 5 °C，感光元件溫度在 300 秒內由約 42 °C 降至 8.1 °C，本轉接器與官方轉接器兩條曲線重疊。中：冷卻器功率升至 89 % 及 85 %。右：分段回溫期間，感光元件溫度在 180 秒內由 7.0 °C 升至 11.6 °C，跟隨目標溫度](../assets/img/plots/cooling.png)
 
 *ASI6200MM Pro 實測，2026-12-18，蓋上鏡頭蓋，接上 12 V 電源
-（`tests/fixtures/asi6200mm/cooling_curve.json`，數據來自兩份
+（[數據](https://github.com/Oxford-Zeiss-Centre-of-Excellence/zwo-asi-microscopy/blob/main/tests/fixtures/asi6200mm/cooling_curve.json)，來自兩份
 [硬件測試報告](../dev/hw-sessions/index.md)）。*
 
 ## 實際操作 {#practice}

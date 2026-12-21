@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: BSD-3-Clause
-# Copyright (c) 2026, the mm-zwo-asi contributors
+# Copyright (c) 2026, the zwo-asi-microscopy contributors
 """Tests of the helper scripts: no network, no camera, no installer is run.
 
 - third_party/fetch_sdk.py   pins, mirror URL, hash checks (synthetic archives)
@@ -136,9 +136,9 @@ def test_fetch_sdk_mirror_url_is_built_from_the_pin(fake_sdk, monkeypatch):
         return True
 
     monkeypatch.setattr(fetch_sdk, "download", fake_download)
-    monkeypatch.setenv("ZWO_DEPS_REPO", "example-org/mm-zwo-asi")
+    monkeypatch.setenv("ZWO_DEPS_REPO", "example-org/zwo-asi-microscopy")
     path = fetch_sdk.obtain(fake_sdk.pin, None)
-    assert urls == ["https://github.com/example-org/mm-zwo-asi/releases/download/deps-asi-sdk-1.42/ASI_Camera_SDK.zip"]
+    assert urls == ["https://github.com/example-org/zwo-asi-microscopy/releases/download/deps-asi-sdk-1.42/ASI_Camera_SDK.zip"]
     assert path.name == "1.42-ASI_Camera_SDK.zip" and fetch_sdk.sha256_file(path) == fake_sdk.pin["sha256"]
     # second call: served from the cache, no download
     monkeypatch.setattr(fetch_sdk, "download", lambda url, target: pytest.fail("downloaded again"))
@@ -154,7 +154,7 @@ def test_fetch_sdk_falls_back_to_zwo_when_the_mirror_differs(fake_sdk, monkeypat
         return True
 
     monkeypatch.setattr(fetch_sdk, "download", fake_download)
-    monkeypatch.setenv("GITHUB_REPOSITORY", "example-org/mm-zwo-asi")
+    monkeypatch.setenv("GITHUB_REPOSITORY", "example-org/zwo-asi-microscopy")
     fetch_sdk.obtain(fake_sdk.pin, None)
     assert [u.split("/")[2] for u in urls] == ["github.com", "dl.zwoastro.com"]
 

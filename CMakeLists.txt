@@ -1,15 +1,15 @@
 # SPDX-License-Identifier: BSD-3-Clause
-# mm-zwo-asi — portable Micro-Manager device adapter for ZWO ASI cameras.
+# zwo-asi-microscopy — portable Micro-Manager device adapter for ZWO ASI cameras.
 #
 # Configure through CMakePresets.json (`cmake --preset <name>`); the presets
 # are the single source of build configuration. See docs/dev/build-system.md.
 
 cmake_minimum_required(VERSION 3.25)
 
-project(mm_zwo_asi
+project(zwo_asi_microscopy
     VERSION 0.1.0
     DESCRIPTION "Portable Micro-Manager device adapter for ZWO ASI cameras"
-    HOMEPAGE_URL "https://github.com/Oxford-Zeiss-Centre-of-Excellence/mm-zwo-asi"
+    HOMEPAGE_URL "https://github.com/Oxford-Zeiss-Centre-of-Excellence/zwo-asi-microscopy"
     LANGUAGES CXX)
 
 option(ZWO_BUILD_MM_ADAPTER "Build the Micro-Manager adapter (mmgr_dal_ZWOASI)" ON)
@@ -60,5 +60,5 @@ if(ZWO_BUILD_MM_ADAPTER)
     include(Packaging)
 endif()
 
-message(STATUS "mm-zwo-asi ${PROJECT_VERSION}: platform=${ZWO_PLATFORM} mock_sdk=${ZWO_USE_MOCK_SDK} "
+message(STATUS "zwo-asi-microscopy ${PROJECT_VERSION}: platform=${ZWO_PLATFORM} mock_sdk=${ZWO_USE_MOCK_SDK} "
                "adapter=${ZWO_BUILD_MM_ADAPTER} tests=${ZWO_BUILD_TESTS}")

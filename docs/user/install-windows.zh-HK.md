@@ -71,7 +71,7 @@ pixi run -e hw mmcore find        # prints that folder
 
 === "發佈壓縮檔"
 
-    1. 從[發佈頁面][releases page]下載 [`mm-zwo-asi-<version>-di75-win-64.zip`][releases page]。
+    1. 從[發佈頁面][releases page]下載 [`zwo-asi-microscopy-<version>-di75-win-64.zip`][releases page]。
     2. 確認 **di75** 與你的 Micro-Manager 相符：*Help → About* 會顯示
        裝置介面版本；pymmcore 12.5.1.75 即介面 75。
     3. 關閉 Micro-Manager。解壓後，把 `mmgr_dal_ZWOASI.dll` **及**
@@ -88,8 +88,8 @@ pixi run -e hw mmcore find        # prints that folder
     ```
 
     `build-release` 會下載固定版本的 ZWO SDK（核對雜湊值）、編譯、執行
-    測試，並寫出 `build/win-release/adapter/`（要安裝的檔案）
-    及 `build/win-release/dist/*.zip`。`install-adapter`
+    測試，並把要安裝的檔案及發佈壓縮檔寫入 build 資料夾。
+    `install-adapter`
     會把轉接器資料夾複製到 Micro-Manager。詳情：
     [各作業系統的編譯](../dev/building.md)。
 

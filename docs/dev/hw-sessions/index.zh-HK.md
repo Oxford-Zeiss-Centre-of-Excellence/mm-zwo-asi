@@ -8,7 +8,7 @@
 | 日期 | 相機 | 轉接器 | 報告 |
 |---|---|---|---|
 | 2026-12-18 | ASI6200MM Pro | 官方 `ZWO`（基線，Phase 0） | [官方轉接器基線](20261218-asi6200mm-official-baseline.md) |
-| 2026-12-18 | ASI6200MM Pro | mm-zwo-asi 0.1.0（15/15 項硬件測試） | [轉接器在真實相機上](20261218-asi6200mm-adapter.md) |
+| 2026-12-18 | ASI6200MM Pro | zwo-asi-microscopy 0.1.0（15/15 項硬件測試） | [轉接器在真實相機上](20261218-asi6200mm-adapter.md) |
 
 ## 撰寫報告 {#writing-a-report}
 

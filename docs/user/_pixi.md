@@ -28,8 +28,8 @@ Close and reopen the terminal (or source your shell profile), then:
 <!-- --8<-- [start:common] -->
 ```
 pixi --version
-git clone https://github.com/Oxford-Zeiss-Centre-of-Excellence/mm-zwo-asi.git
-cd mm-zwo-asi
+git clone https://github.com/Oxford-Zeiss-Centre-of-Excellence/zwo-asi-microscopy.git
+cd zwo-asi-microscopy
 pixi install
 ```
 
@@ -43,7 +43,7 @@ Every later step is a `pixi run <task>`; `pixi task list` shows them all.
 
 !!! tip "Without pixi"
     You only need the release zip
-    (`mm-zwo-asi-<version>-di75-<platform>.zip`) from the [releases page] and,
+    (`zwo-asi-microscopy-<version>-di75-<platform>.zip`) from the [releases page] and,
     on Windows, ZWO's camera driver from
     <https://www.zwoastro.com/software/camera-driver/>. Copy the files by
     hand as described below.

@@ -1,7 +1,7 @@
-# mm-zwo-asi
+# ZWO Cameras for Microscopy
 
-A portable Micro-Manager device adapter for [ZWO ASI cameras](https://www.zwoastro.com/product-category/cameras/), and a worked
-template for adding new devices to Micro-Manager and pymmcore-plus.
+A portable Micro-Manager device adapter for [ZWO ASI cameras](https://www.zwoastro.com/product-category/cameras/), and a [worked
+template](dev/template.md) for adding new devices to Micro-Manager and pymmcore-plus.
 
 Read only as far as you need; each layer links to the next.
 

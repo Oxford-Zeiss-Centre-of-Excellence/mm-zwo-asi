@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: BSD-3-Clause
-# Copyright (c) 2026, the mm-zwo-asi contributors
+# Copyright (c) 2026, the zwo-asi-microscopy contributors
 """Install a pinned Micro-Manager build for hardware comparisons (Windows).
 
     pixi run -e hw mm-setup-official            # official ZWO adapter ready to use

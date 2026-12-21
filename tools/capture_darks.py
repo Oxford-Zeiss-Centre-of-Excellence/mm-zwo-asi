@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: BSD-3-Clause
-# Copyright (c) 2026, the mm-zwo-asi contributors
+# Copyright (c) 2026, the zwo-asi-microscopy contributors
 """Capture real dark frames for the Presets and Calibration pages (lens cap on).
 
     pixi run -e hw capture-darks                  # build/<os>-release/adapter, cap on, cooler off

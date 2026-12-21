@@ -28,8 +28,8 @@ curl -fsSL https://pixi.sh/install.sh | sh
 <!-- --8<-- [start:common] -->
 ```
 pixi --version
-git clone https://github.com/Oxford-Zeiss-Centre-of-Excellence/mm-zwo-asi.git
-cd mm-zwo-asi
+git clone https://github.com/Oxford-Zeiss-Centre-of-Excellence/zwo-asi-microscopy.git
+cd zwo-asi-microscopy
 pixi install
 ```
 
@@ -43,7 +43,7 @@ Python、CMake、Ninja、編譯器套件）。其他環境
 
 !!! tip "不使用 pixi"
     你只需要[發佈頁面][releases page]上的發佈壓縮檔
-    （`mm-zwo-asi-<version>-di75-<platform>.zip`），以及
+    （`zwo-asi-microscopy-<version>-di75-<platform>.zip`），以及
     （Windows 上）ZWO 的相機驅動程式：
     <https://www.zwoastro.com/software/camera-driver/>。然後按下文
     所述手動複製檔案。

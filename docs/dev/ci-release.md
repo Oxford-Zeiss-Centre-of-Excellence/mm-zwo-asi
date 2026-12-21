@@ -42,7 +42,7 @@ macOS zip if its build fails. Check the macOS jobs by hand.
     mkdir -p .cache/mirror
     cp .cache/zwo/1.42-ASI_Camera_SDK.zip .cache/mirror/ASI_Camera_SDK.zip
     gh release create deps-asi-sdk-1.42 .cache/mirror/ASI_Camera_SDK.zip \
-        --title "Dependency: ZWO ASI Camera SDK 1.42" --notes "Unmodified ZWO SDK (MIT), mirrored for reproducible CI builds. Not a release of mm-zwo-asi." --latest=false
+        --title "Dependency: ZWO ASI Camera SDK 1.42" --notes "Unmodified ZWO SDK (MIT), mirrored for reproducible CI builds. Not a release of zwo-asi-microscopy." --latest=false
     ```
 
     The asset **name** must be exactly `ASI_Camera_SDK.zip` (`fetch_sdk.py`
@@ -63,7 +63,7 @@ macOS zip if its build fails. Check the macOS jobs by hand.
 2. **Pages.** Settings → Pages → Source: *GitHub Actions*.
 3. **Organisation URLs.** `site_url`/`repo_url` in `mkdocs.yml`, the badge in
    `README.md`, `docs/_links.md` and `HOMEPAGE_URL` in `CMakeLists.txt` point at
-   `github.com/Oxford-Zeiss-Centre-of-Excellence/mm-zwo-asi`. Change all of them
+   `github.com/Oxford-Zeiss-Centre-of-Excellence/zwo-asi-microscopy`. Change all of them
    if the repository moves; `tests/python/test_docs_snippets.py` checks they agree.
 
 ## Making a release
@@ -72,6 +72,6 @@ macOS zip if its build fails. Check the macOS jobs by hand.
 2. Move the `Unreleased` notes in `CHANGELOG.md` under the new version.
 3. Commit, then `git tag vX.Y.Z && git push origin vX.Y.Z`.
 4. `release.yml` checks that the zip name matches the tag, then publishes
-   `mm-zwo-asi-X.Y.Z-di75-{win-64,linux-64,osx-arm64}.zip`.
+   `zwo-asi-microscopy-X.Y.Z-di75-{win-64,linux-64,osx-arm64}.zip`.
 
 Next: [Versioning](versioning.md)

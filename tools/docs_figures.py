@@ -1,14 +1,15 @@
 # SPDX-License-Identifier: BSD-3-Clause
-# Copyright (c) 2026, the mm-zwo-asi contributors
-"""Draw the measured-data plots used in the user guide (English and zh-HK).
+# Copyright (c) 2026, the zwo-asi-microscopy contributors
+"""Draw the measured-data plots used in the user guide.
 
     pixi run -e docs docs-figures                 # into docs/assets/img/plots/
     pixi run -e docs python tools/docs_figures.py --out <dir>
 
 Every number comes from a committed fixture in tests/fixtures/asi6200mm/;
 nothing is simulated. Each panel is 4 x 4 inches; a figure with n panels is
-(4n, 4). The zh-HK labels need a CJK font (Microsoft JhengHei, or Noto Sans
-CJK TC / Noto Sans TC); without one the script stops instead of drawing tofu.
+(4n, 4). The plots are English only, on every language's pages (like the
+formulas). The zh-HK labels below are kept for reference; drawing them again
+(add "zh-HK" to LANGS) needs a CJK font (Microsoft JhengHei, or Noto Sans TC).
 """
 
 from __future__ import annotations
@@ -37,7 +38,7 @@ CLIP = "#ec4647"  # zero-value pixels in dark-frame images
 INK, INK2 = "#191919", "#666666"
 GRID = "#e6e6e6"
 
-LANGS = ("en", "zh-HK")
+LANGS = ("en",)  # English only: zh-HK pages show the English plots
 
 # Labels. zh-HK terms follow tools/i18n/glossary-zh-HK.md.
 T = {
@@ -414,7 +415,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--only", nargs="*", choices=sorted(FIGURES), help="draw only these figures")
     args = ap.parse_args(argv)
     args.out.mkdir(parents=True, exist_ok=True)
-    cjk = _cjk_font()
+    cjk = _cjk_font() if any(lang != "en" for lang in LANGS) else None
     for name, fn in FIGURES.items():
         if args.only and name not in args.only:
             continue

@@ -38,8 +38,7 @@ is ZWO's HighestDR offset, to show what clipping looks like.
 
 ![Dark frames for four presets. Top row: whole frame (8 x 8 block mean) on one shared grey scale, so the offset steps show: gain 0 offset 20 at 203 ADU, gain 100 offset 50 at 503, gain 300 offset 50 at 510 with 22 552 zero pixels marked red across the frame, gain 0 offset 10 at 103 with one zero pixel. Bottom row: 256 x 256 centre crops at 1:1 with their own contrast; only the gain 300 crop has zero pixels (24)](../assets/img/plots/dark_frames.png)
 
-*Real dark frames, ASI6200MM Pro, 2026-12-18 (`tests/fixtures/asi6200mm/darks/view_*.npz`,
-`dark_views.json`). Top: whole frame, 8 × 8 block mean, one linear grey scale
+*Real dark frames, ASI6200MM Pro, 2026-12-18 ([data](https://github.com/Oxford-Zeiss-Centre-of-Excellence/zwo-asi-microscopy/tree/main/tests/fixtures/asi6200mm/darks)). Top: whole frame, 8 × 8 block mean, one linear grey scale
 for all four. Bottom: centre 256 × 256 at 1:1, each stretched from its 1st to
 99.9th percentile. Red: pixels at 0.*
 
@@ -89,7 +88,7 @@ The SDK reports ElecPerADU = 0.078 e⁻/ADU but not at which gain. Applied to th
 measured read noise it gives 0.3 e⁻ at gain 0, far below ZWO's published
 figures, so treat it as unverified until e⁻/ADU is measured with flats.
 
-The measured values are in `tests/fixtures/asi6200mm/presets.json`.
+The measured values: [data](https://github.com/Oxford-Zeiss-Centre-of-Excellence/zwo-asi-microscopy/blob/main/tests/fixtures/asi6200mm/presets.json).
 
 ## Using a preset
 

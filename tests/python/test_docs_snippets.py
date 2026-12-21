@@ -53,7 +53,7 @@ def test_org_urls_agree():
     releases = re.search(r"^\[releases page\]:\s*(\S+)", links, re.M).group(1)
     assert releases == f"{repo_url}/releases/latest"
     readme = (REPO / "README.md").read_text(encoding="utf-8")
-    for url in re.findall(r"https://github\.com/[\w.-]+/mm-zwo-asi[\w/.-]*", readme):
+    for url in re.findall(r"https://github\.com/[\w.-]+/zwo-asi-microscopy[\w/.-]*", readme):
         assert url.startswith(repo_url), f"README URL {url} does not match repo_url {repo_url}"
 
 

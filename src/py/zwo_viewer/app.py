@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: BSD-3-Clause
-# Copyright (c) 2026, the mm-zwo-asi contributors
+# Copyright (c) 2026, the zwo-asi-microscopy contributors
 """A minimal camera viewer built only from pymmcore-widgets.
 
     pixi run -e gui viewer                                   # Micro-Manager folder from `mmcore find`

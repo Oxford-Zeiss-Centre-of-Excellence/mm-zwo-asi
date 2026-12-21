@@ -6,7 +6,7 @@
     **裝置介面（device interface）**（`di75`），因為它決定哪些 Micro-Manager
     版本可以載入轉接器。
 
-`mm-zwo-asi-0.1.0-di75-win-64.zip`
+`zwo-asi-microscopy-0.1.0-di75-win-64.zip`
 
 | 部分 | 意思 | 來源 |
 |---|---|---|

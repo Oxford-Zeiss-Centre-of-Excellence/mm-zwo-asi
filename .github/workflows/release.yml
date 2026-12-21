@@ -1,6 +1,6 @@
 # On a version tag (v0.1.0, ...): build the release zip on each platform
 # against the pinned SDK and attach them to a GitHub release.
-# Zip name: mm-zwo-asi-<version>-di<DI>-<platform>.zip (cmake/Packaging.cmake).
+# Zip name: zwo-asi-microscopy-<version>-di<DI>-<platform>.zip (cmake/Packaging.cmake).
 name: Release
 
 on:
@@ -50,7 +50,7 @@ jobs:
         shell: bash
         run: |
           ls build/*-release/dist/*.zip
-          ls build/*-release/dist/mm-zwo-asi-${GITHUB_REF_NAME#v}-di*-${{ matrix.platform }}.zip
+          ls build/*-release/dist/zwo-asi-microscopy-${GITHUB_REF_NAME#v}-di*-${{ matrix.platform }}.zip
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: release-${{ matrix.platform }}

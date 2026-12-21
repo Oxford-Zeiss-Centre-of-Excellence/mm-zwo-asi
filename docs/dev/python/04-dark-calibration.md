@@ -16,7 +16,7 @@
 ```
 
 The whole file adds argument parsing and writes the results:
-[`examples/python/04_dark_calibration.py`](https://github.com/Oxford-Zeiss-Centre-of-Excellence/mm-zwo-asi/blob/main/examples/python/04_dark_calibration.py).
+[`examples/python/04_dark_calibration.py`](https://github.com/Oxford-Zeiss-Centre-of-Excellence/zwo-asi-microscopy/blob/main/examples/python/04_dark_calibration.py).
 
 ## Run it
 

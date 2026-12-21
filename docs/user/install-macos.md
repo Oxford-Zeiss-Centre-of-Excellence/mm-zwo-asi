@@ -46,7 +46,7 @@ pixi run -e hw mmcore install                  # Micro-Manager build for pymmcor
 
 === "Release zip"
 
-    1. Download [`mm-zwo-asi-<version>-di75-osx-arm64.zip`][releases page] from the [releases page].
+    1. Download [`zwo-asi-microscopy-<version>-di75-osx-arm64.zip`][releases page] from the [releases page].
     2. Unzip, then copy `libmmgr_dal_ZWOASI` (no extension) and
        `libASICamera2.dylib` into the folder `pixi run -e hw mmcore find`
        prints. If macOS blocks them, run
@@ -61,8 +61,8 @@ pixi run -e hw mmcore install                  # Micro-Manager build for pymmcor
     ```
 
     `build-release` downloads the pinned ZWO SDK (hash-checked), builds, runs
-    the tests and writes `build/macos-release/adapter/` (the files to
-    install) and `build/macos-release/dist/*.zip`. `install-adapter`
+    the tests, and writes the files to install and a release zip into the
+    build folder. `install-adapter`
     copies the adapter folder into Micro-Manager. Details:
     [Building per OS](../dev/building.md).
 

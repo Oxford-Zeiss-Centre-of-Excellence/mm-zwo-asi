@@ -6,7 +6,7 @@
     **device interface** (`di75`), because that decides which Micro-Manager
     builds can load it.
 
-`mm-zwo-asi-0.1.0-di75-win-64.zip`
+`zwo-asi-microscopy-0.1.0-di75-win-64.zip`
 
 | Part | Meaning | Source |
 |---|---|---|

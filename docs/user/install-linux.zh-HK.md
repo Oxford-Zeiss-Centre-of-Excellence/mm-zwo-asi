@@ -46,8 +46,8 @@ sudo udevadm trigger --subsystem-match=usb --attr-match=idVendor=03c3
 sudo sh -c 'echo 200 > /sys/module/usbcore/parameters/usbfs_memory_mb'
 ```
 
-不使用 pixi 的話，發佈壓縮檔內有 `linux/asi.rules`；用該檔案執行
-相同的指令。
+不使用 pixi 的話，改用發佈壓縮檔 `linux` 資料夾內的 udev 規則檔
+`asi.rules`，執行相同的指令。
 
 `usbfs_memory_mb` 預設為 **16** MB。這時一幀 122 MB 的 ASI6200 影像會
 逾時或丟失。ZWO 的規則每次接上相機都會把它提高到 200，所以
@@ -72,11 +72,11 @@ Micro-Manager 需從原始碼編譯（見 micro-manager.org），而轉接器
 
 === "發佈壓縮檔"
 
-    1. 從[發佈頁面][releases page]下載 [`mm-zwo-asi-<version>-di75-linux-64.zip`][releases page]。
+    1. 從[發佈頁面][releases page]下載 [`zwo-asi-microscopy-<version>-di75-linux-64.zip`][releases page]。
     2. 解壓後，把 `libmmgr_dal_ZWOASI.so.0`、`libASICamera2.so.1.42`
        及 `libASICamera2.so` 連結複製到 Micro-Manager 載入
        轉接器的資料夾。轉接器會在自身旁邊尋找 SDK
-       （`RPATH=$ORIGIN`）。`linux/asi.rules` 就是第 2 步的 udev 規則。
+       （`RPATH=$ORIGIN`）。壓縮檔內的 `asi.rules` 就是第 2 步的 udev 規則。
 
 
 === "從原始碼編譯"
@@ -87,8 +87,8 @@ Micro-Manager 需從原始碼編譯（見 micro-manager.org），而轉接器
     ```
 
     `build-release` 會下載固定版本的 ZWO SDK（核對雜湊值）、編譯、執行
-    測試，並寫出 `build/linux-release/adapter/`（要安裝的檔案）
-    及 `build/linux-release/dist/*.zip`。`install-adapter`
+    測試，並把要安裝的檔案及發佈壓縮檔寫入 build 資料夾。
+    `install-adapter`
     會把轉接器資料夾複製到 Micro-Manager。詳情：
     [各作業系統的編譯](../dev/building.md)。
 

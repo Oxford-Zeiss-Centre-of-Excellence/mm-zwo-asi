@@ -1,15 +1,15 @@
-# The mm-zwo-asi guide, in the Oxford-ZEISS Centre of Excellence house style
+# The zwo-asi-microscopy guide, in the Oxford-ZEISS Centre of Excellence house style
 # (theme, overrides/ and stylesheets/extra.css copied from pySRX, as Wavu and pyHisto).
 #   pixi run -e docs docs-serve   # live preview
 #   pixi run -e docs docs-build   # what CI runs: strict build -> site/
 #   (.github/workflows/docs.yml deploys site/ to GitHub Pages from main)
-# site_url / repo_url: github.com/Oxford-Zeiss-Centre-of-Excellence/mm-zwo-asi (moving it: docs/dev/ci-release.md).
-site_name: mm-zwo-asi
+# site_url / repo_url: github.com/Oxford-Zeiss-Centre-of-Excellence/zwo-asi-microscopy (moving it: docs/dev/ci-release.md).
+site_name: ZWO Cameras for Microscopy
 site_description: Portable Micro-Manager adapter for ZWO ASI cameras, and a template for new devices (Oxford-ZEISS Centre of Excellence)
 site_author: Oxford-ZEISS Centre of Excellence
-site_url: https://oxford-zeiss-centre-of-excellence.github.io/mm-zwo-asi/
-repo_url: https://github.com/Oxford-Zeiss-Centre-of-Excellence/mm-zwo-asi
-repo_name: mm-zwo-asi
+site_url: https://oxford-zeiss-centre-of-excellence.github.io/zwo-asi-microscopy/
+repo_url: https://github.com/Oxford-Zeiss-Centre-of-Excellence/zwo-asi-microscopy
+repo_name: zwo-asi-microscopy
 edit_uri: edit/main/docs/
 copyright: Oxford-ZEISS Centre of Excellence · BSD-3-Clause
 # Relative links only: the site also works opened from disk.
@@ -48,10 +48,17 @@ theme:
 extra:
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/Oxford-Zeiss-Centre-of-Excellence/mm-zwo-asi
+      link: https://github.com/Oxford-Zeiss-Centre-of-Excellence/zwo-asi-microscopy
 
 extra_css:
   - stylesheets/extra.css
+  - https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css
+
+extra_javascript:
+  - javascripts/home-title.js
+  - javascripts/katex.js
+  - https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js
+  - https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js
 
 exclude_docs: |
   assets/img/logos/README.md
@@ -77,6 +84,8 @@ markdown_extensions:
           class: mermaid
           format: !!python/name:pymdownx.superfences.fence_code_format
   - pymdownx.details
+  - pymdownx.arithmatex:
+      generic: true
   - pymdownx.tasklist:
       custom_checkbox: true
   - pymdownx.tabbed:
@@ -107,6 +116,7 @@ plugins:
           # Material has no zh-HK UI strings; use its Traditional Chinese set.
           theme:
             language: zh-Hant
+          site_name: ZWO 顯微鏡相機
           site_description: ZWO ASI 相機的跨平台 Micro-Manager 裝置轉接器，以及新增裝置的範本。
           nav_translations:
             Home: 首頁
