@@ -1,15 +1,17 @@
 # 預設方案（ASI6200MM Pro） {#presets-asi6200mm-pro}
 
-!!! summary "請先閱讀"
+!!! summary "建議設定"
     | 用途 | Gain | Offset |
     |---|---|---|
     | 最高動態範圍 | 0 | **20** |
     | 低讀出噪聲（HCG） | 100 | 50 |
 
-    ZWO 自己的建議值會把暗像素**截斷（clip）**為 0：HighestDR（gain 0 /
-    offset 10）每幀幾個，LowestRN（gain 300 / offset 50）每幀約
-    22 000 個。請改用上面兩行。沒有「unity gain」預設方案（preset）：
-    e⁻/ADU 尚未實測（需要平場，見[相機校準](calibration.md)）。
+    **甚麼是 Offset（偏置）？** 它是加在整張影像上的一個小底值，讓背景雜訊保持在 0 以上。
+    如果 Offset 太低，極暗的像素會被**截斷（clip）**成純黑（0），永久失去微弱訊號的細節。
+
+    ZWO 官方建議的數值會造成截斷：HighestDR（gain 0 / offset 10）每幀會截斷幾個像素，
+    LowestRN（gain 300 / offset 50）每幀更會截斷約 22 000 個像素。請改用上表兩組建議值。
+    目前未提供「unity gain」預設方案，因為 e⁻/ADU 仍待以平場影像實測（見[相機校準](calibration.md)）。
 
 ## 偏置值如何選定 {#how-the-offsets-were-chosen}
 

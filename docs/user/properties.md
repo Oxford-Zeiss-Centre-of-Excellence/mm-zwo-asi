@@ -11,7 +11,7 @@ an experiment:
 | faster frames | `Hardware Bin` `on` with `Binning` 2–4, or fewer rows (ROI); `High Speed Mode` only with `PixelType` `RAW8` | [Camera facts](camera-facts.md#speed) |
 | 8 or 16 bits | `PixelType` `RAW16` (default) or `RAW8` | |
 | cooling | `Target Temperature`, then `Cooler Switch` `on`; `Anti-dew Switch` `on` below the dew point | [Cooling](cooling.md) |
-| closing gently | `Cooler warm-up on close (s)`: 180 by default, 0 switches the cooler off at once | [Cooling](cooling.md) |
+| safe shutdown (warm-up) | `Cooler warm-up on close (s)`: 180 s by default; set to 0 to switch the cooler off immediately | [Cooling](cooling.md) |
 | orientation | `Flip`: `none`, `horz`, `vert`, `both`; the ROI follows the flipped image | |
 | several cameras | `Camera` (only in the Hardware Configuration Wizard): which one to open; `SerialNumber` tells identical models apart | [Micro-Manager GUI](micro-manager.md#3-choose-which-camera) |
 

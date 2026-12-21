@@ -1,79 +1,61 @@
 # 在 macOS（arm64）安裝 — 盡力支援 {#install-on-macos-arm64-best-effort}
 
-!!! warning "未以相機測試"
-    macOS 版本已在 CI 中編譯並檢查依賴項，但
-    還沒有人在 Mac 上連接相機實際使用過。歡迎回報結果。
+!!! warning "尚未以實體相機測試"
+    macOS 版本已在 CI 中完成編譯及依賴項檢查，但尚未在 Mac 上連接實體相機測試。歡迎回報測試結果！
 
-!!! summary "請先閱讀"
-    1. 安裝 pixi 並取得本儲存庫（repository）。
-    2. 不需要驅動程式：`pixi run install-driver` 只會檢查能否看到相機。
-    3. 把轉接器及 `libASICamera2.dylib` 複製到你的 Micro-Manager /
-       pymmcore-plus 資料夾。
-    4. 載入 **ZWOASI → ZWOASI-Camera**。
+!!! summary "安裝步驟一覽"
+    1. macOS 不需要安裝驅動程式（SDK 使用 `libusb`）。
+    2. 下載發佈壓縮檔，把 `libmmgr_dal_ZWOASI`（無副檔名）及 `libASICamera2.dylib` 複製到 Micro-Manager / `pymmcore-plus` 資料夾。
+    3. 如 macOS 封鎖這些檔案，請移除隔離標記（`xattr -d com.apple.quarantine ...`）。
+    4. 在 Micro-Manager 中載入 **ZWOASI → ZWOASI-Camera**。
 
-    詳情：
+## 1. 安裝或尋找 Micro-Manager {#1-install-or-locate-micro-manager}
 
-    - 不需要驅動程式。SDK 使用 libusb，它要麼內置於 ZWO 的 dylib，要麼
-      來自你的系統（CI 會以 `otool -L` 印出是哪一個）。
-    - 從壓縮檔把 `libmmgr_dal_ZWOASI`（沒有副檔名）及 `libASICamera2.dylib`
-      複製到你的 Micro-Manager / pymmcore-plus 轉接器資料夾。
-    - 如果 macOS 封鎖這些程式庫（「無法打開，因為無法驗證開發者」），
-      請移除隔離標記（quarantine flag）：
-      `xattr -d com.apple.quarantine libmmgr_dal_ZWOASI libASICamera2.dylib`。
-
-## 1. Pixi 及儲存庫 {#1-pixi-and-the-repository}
-
---8<-- "docs/user/_pixi.zh-HK.md:intro"
-
---8<-- "docs/user/_pixi.zh-HK.md:unix"
-
---8<-- "docs/user/_pixi.zh-HK.md:common"
-
-## 2. 驅動程式檢查 {#2-driver-check}
-
-在 macOS 上，`pixi run install-driver` 只會檢查能否看到相機
-（`system_profiler SPUSBDataType`）。
-
-由於 arm64 macOS 會拒絕執行經修改而未簽署的程式碼，SDK 程式庫在編譯時
-會被設定 `@rpath` install name 並進行 ad-hoc 簽署。轉接器會在
-自身旁邊尋找它（`@loader_path`）。
-
-## 3. Micro-Manager 及轉接器 {#3-micro-manager-and-the-adapter}
+如使用 Python（`pymmcore-plus`），可透過 `pixi` 安裝 Micro-Manager：
 
 ```bash
-pixi run -e hw mmcore install                  # Micro-Manager build for pymmcore-plus
+pixi run -e hw mmcore install     # latest compatible build
+pixi run -e hw mmcore find        # prints the folder path
 ```
 
-=== "發佈壓縮檔"
+## 2. 安裝 ZWOASI 轉接器 {#2-install-the-zwoasi-adapter}
+
+=== "發佈壓縮檔（推薦）"
 
     1. 從[發佈頁面][releases page]下載 [`zwo-asi-microscopy-<version>-di75-osx-arm64.zip`][releases page]。
-    2. 解壓後，把 `libmmgr_dal_ZWOASI`（沒有副檔名）及
-       `libASICamera2.dylib` 複製到 `pixi run -e hw mmcore find`
-       印出的資料夾。如果 macOS 封鎖它們，請執行
-       `xattr -d com.apple.quarantine libmmgr_dal_ZWOASI libASICamera2.dylib`。
+    2. 解壓後，把 `libmmgr_dal_ZWOASI`（無副檔名）及 `libASICamera2.dylib` 複製到 Micro-Manager / `pymmcore-plus` 的轉接器資料夾（即 `mmcore find` 印出的路徑）。
+    3. 如 macOS 顯示「無法打開，因為無法驗證開發者」，請在終端機執行以下指令移除隔離標記：
 
+       ```bash
+       xattr -d com.apple.quarantine libmmgr_dal_ZWOASI libASICamera2.dylib
+       ```
 
-=== "從原始碼編譯"
+=== "從原始碼編譯（開發者）"
 
-    ```
+    --8<-- "docs/user/_pixi.zh-HK.md:intro"
+
+    --8<-- "docs/user/_pixi.zh-HK.md:unix"
+
+    --8<-- "docs/user/_pixi.zh-HK.md:common"
+
+    ```bash
     pixi run build-release                       # fetch-sdk + cmake --workflow --preset release-macos
     pixi run -e hw install-adapter --mm "$(pixi run -e hw mmcore find)"
     ```
 
-    `build-release` 會下載固定版本的 ZWO SDK（核對雜湊值）、編譯、執行
-    測試，並把要安裝的檔案及發佈壓縮檔寫入 build 資料夾。
-    `install-adapter`
-    會把轉接器資料夾複製到 Micro-Manager。詳情：
-    [各作業系統的編譯](../dev/building.md)。
+    編譯時會為 SDK 程式庫設定 `@rpath` 並進行 ad-hoc 簽署，以符合 arm64 macOS 的安全規定。轉接器會在自身旁邊尋找 SDK（`@loader_path`）。詳情：[各作業系統的編譯](../dev/building.md)。
 
-檢查 Micro-Manager 能否看到它（不需要相機）：
+## 3. 檢查相機與轉接器 {#3-check-camera-visibility-installation}
 
-```
+如使用 `pixi`，在 macOS 上執行 `pixi run install-driver` 會透過 `system_profiler SPUSBDataType` 檢查系統能否偵測到相機。
+
+確認 Micro-Manager 能看到轉接器（無需連接相機）：
+
+```bash
 pixi run -e test python -c "import sys; from pymmcore_plus import CMMCorePlus; print(CMMCorePlus(mm_path=sys.argv[1]).getAvailableDevices('ZWOASI'))" "$(pixi run -e hw mmcore find)"
 ```
 
-它會印出 `('ZWOASI-Camera',)`。在 Micro-Manager GUI 中，Hardware
-Configuration Wizard 會列出 **ZWOASI**。
+畫面應印出 `('ZWOASI-Camera',)`。
 
 ## 4. 首次測試 {#4-first-test}
 

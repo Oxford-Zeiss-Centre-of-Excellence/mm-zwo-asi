@@ -2,7 +2,7 @@
 
 !!! info "You'll learn / Needs"
     **You'll learn:** how to build and test the adapter on your machine without a camera, and which track to follow next.
-    **Needs:** git and [pixi](https://pixi.sh) (install steps: [Install on Windows](../user/install-windows.md#1-pixi-and-the-repository)). On Windows, building also needs the Visual Studio 2022 Build Tools.
+    **Needs:** git and [pixi](https://pixi.sh) (install steps: [Install on Windows](../user/install-windows.md#3-install-the-zwoasi-adapter)). On Windows, building also needs the Visual Studio 2022 Build Tools.
 
 ## 1. Build and test on the mock SDK
 

@@ -10,7 +10,7 @@
 | 更快的幀率 | `Hardware Bin` 設為 `on` 並配合 `Binning` 2–4，或減少行數（感興趣區域（ROI））；`High Speed Mode` 只可配合 `PixelType` `RAW8` 使用 | [相機要點](camera-facts.md#speed) |
 | 8 或 16 位元 | `PixelType` `RAW16`（預設）或 `RAW8` | |
 | 冷卻 | 先設 `Target Temperature`，再把 `Cooler Switch` 設為 `on`；低於露點時把 `Anti-dew Switch` 設為 `on` | [冷卻](cooling.md) |
-| 溫和地關閉 | `Cooler warm-up on close (s)`：預設 180，設為 0 則立即關掉冷卻器 | [冷卻](cooling.md) |
+| 安全關閉（自動回溫） | `Cooler warm-up on close (s)`：預設 180 秒，設為 0 則立即關掉冷卻器 | [冷卻](cooling.md) |
 | 方向 | `Flip`：`none`、`horz`、`vert`、`both`；ROI 跟隨翻轉後的影像 | |
 | 多部相機 | `Camera`（只在 Hardware Configuration Wizard 中）：開啟哪一部；`SerialNumber` 可分辨相同型號的相機 | [Micro-Manager GUI](micro-manager.md#3-choose-which-camera) |
 

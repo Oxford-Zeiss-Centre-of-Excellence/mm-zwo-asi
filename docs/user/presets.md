@@ -1,15 +1,19 @@
 # Presets (ASI6200MM Pro)
 
-!!! summary "Read this first"
-    | Use | Gain | Offset |
+!!! summary "Recommended settings"
+    | Goal | Gain | Offset |
     |---|---|---|
     | Highest dynamic range | 0 | **20** |
     | Low read noise (HCG) | 100 | 50 |
 
-    ZWO's own suggestions **clip** dark pixels to 0: HighestDR (gain 0 /
-    offset 10) a few per frame, LowestRN (gain 300 / offset 50) about
-    22 000 per frame. Use the two rows above instead. There is no "unity gain" preset:
-    e⁻/ADU has not been measured yet (that needs flats, see [Calibrate your camera](calibration.md)).
+    **What is Offset?** It is a small baseline added to every pixel so faint background
+    noise stays above zero. If Offset is too low, very dark pixels get **clipped** to
+    pure black (0), permanently losing subtle signal details.
+
+    ZWO's own suggestions clip dark pixels to 0: HighestDR (gain 0 / offset 10) clips
+    a few pixels per frame, and LowestRN (gain 300 / offset 50) clips about 22 000 per
+    frame. Use the two recommended rows above instead. There is no "unity gain" preset
+    yet because e⁻/ADU has not been measured with flat frames (see [Calibrate your camera](calibration.md)).
 
 ## How the offsets were chosen
 

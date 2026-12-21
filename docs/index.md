@@ -1,42 +1,59 @@
 # ZWO Cameras for Microscopy
 
-A portable Micro-Manager device adapter for [ZWO ASI cameras](https://www.zwoastro.com/product-category/cameras/), and a [worked
-template](dev/template.md) for adding new devices to Micro-Manager and pymmcore-plus.
+Use [ZWO ASI cameras](https://www.zwoastro.com/product-category/cameras/) in
+**Micro-Manager** and **Python (`pymmcore-plus`)** on Windows, Linux, and macOS.
+The repository also serves as a [worked template](dev/template.md) for adding new
+devices to Micro-Manager.
 
-Read only as far as you need; each layer links to the next.
+Read only as far as you need—each page links to the next step.
 
 ## Pick your path
 
-| You are… | Start here | In one line |
+| You are… | Start here | What you'll do |
 |---|---|---|
-| A microscope user | Install: [Windows](user/install-windows.md) · [Linux](user/install-linux.md) · [macOS](user/install-macos.md) | Install the driver (Windows) and the adapter zip, then use it from Micro-Manager or Python. |
-| A developer | [Developer guide](dev/index.md) | `pixi run ci` builds and tests everything against a mock camera. |
-| Adding a new device | [Template guide](dev/template.md) | Which files to copy, in which order, and which tests come with them. |
+| A microscope user | Install: [Windows](user/install-windows.md) · [Linux](user/install-linux.md) · [macOS](user/install-macos.md) | Install the camera driver (Windows) and copy the adapter into Micro-Manager, then start imaging. |
+| A developer | [Developer guide](dev/index.md) | Build and test everything against a built-in mock camera (`pixi run ci`). |
+| Adding a new device | [Template guide](dev/template.md) | See which files to copy, in what order, and which tests come with them. |
 
 ## Features
 
-- **Windows, Linux and macOS** from one CMake-presets + pixi build; CI builds and tests all three ([Building](dev/building.md)). macOS is not yet tested with a camera.
-- **Micro-Manager GUI**: device `ZWOASI-Camera`, installs next to the official adapter ([Micro-Manager](user/micro-manager.md)).
-- **pymmcore-plus**: snaps and sequences from Python, sequence length honoured ([pymmcore-plus](user/pymmcore-plus.md)).
-- **Cooling** with a bounded warm-up on close, plus fan speed ([Cooling](user/cooling.md)).
-- **Gain/offset presets** checked on real dark frames ([Presets](user/presets.md)).
-- **Binning and ROI**: software and hardware bin; ROI aligned to the camera's steps and read back ([Camera properties](user/properties.md)).
-- **Explicit speed modes**: `Hardware Bin`, row ROI, High Speed Mode only with RAW8 ([Camera facts](user/camera-facts.md#speed)).
-- **Per-frame metadata**, including the SDK's dropped-frame count ([pymmcore-plus](user/pymmcore-plus.md#sequences-and-the-circular-buffer)).
-- **Tested without hardware**: a mock SDK replays the real camera's measured behaviour ([Mock hardware/SDK](dev/mock-sdk.md)).
-- **Pinned, reproducible dependencies**: `pixi.lock`, CMake presets, hash-checked SDK download ([Build system](dev/build-system.md)).
-- **A template for new devices**: which files to copy and in which order ([Template guide](dev/template.md)).
+### For microscope users
+
+- **Works on Windows, Linux, and macOS**: One adapter for all three desktop platforms ([building details](dev/building.md); macOS is not yet tested on a real camera).
+- **Ready for Micro-Manager GUI**: Shows up as `ZWOASI-Camera` and can be installed alongside the official ZWO adapter without conflicts ([Micro-Manager guide](user/micro-manager.md)).
+- **Scriptable from Python (`pymmcore-plus`)**: Take single snaps or fixed-length image sequences, with per-frame metadata including dropped-frame counts ([pymmcore-plus guide](user/pymmcore-plus.md)).
+- **Safe cooling and warm-up**: Set a target temperature and fan speed; closing the camera gently ramps the temperature up before turning cooling off ([Cooling guide](user/cooling.md)).
+- **Tested gain and offset presets**: Recommended values verified on real dark frames so dark pixels are not clipped to zero ([Presets](user/presets.md)).
+- **Binning, ROI, and speed options**: Software or hardware binning, ROI automatically aligned to the camera's rules, and High Speed Mode (RAW8 only) ([Camera properties](user/properties.md), [Speed comparison](user/camera-facts.md#speed)).
+
+### For developers and maintainers
+
+- **Test without a camera**: A mock SDK replays measured camera behavior so tests run on any machine ([Mock SDK](dev/mock-sdk.md)).
+- **Reproducible builds**: Locked dependencies (`pixi.lock`), CMake presets, and hash-checked SDK downloads across CI platforms ([Build system](dev/build-system.md)).
+- **New-device template**: Clear layout and tests for building your own Micro-Manager adapter ([Template guide](dev/template.md)).
 
 ## Quickstart
 
-Snap a frame from Python (pymmcore-plus):
+First, install the driver (Windows) and copy the release zip into your Micro-Manager folder:
+[Windows](user/install-windows.md) · [Linux](user/install-linux.md) · [macOS](user/install-macos.md).
 
-```python
---8<-- "examples/quickstart.py:snap"
-```
+=== "Micro-Manager GUI"
 
-- Unzip the release into the Micro-Manager folder first (install: [Windows](user/install-windows.md) · [Linux](user/install-linux.md) · [macOS](user/install-macos.md)).
-- Full example: sequence, cooler, closing safely → [pymmcore-plus](user/pymmcore-plus.md).
-- Prefer a GUI? [Micro-Manager GUI](user/micro-manager.md).
+    1. Open Micro-Manager and go to *Devices → Hardware Configuration Wizard*.
+    2. Expand **ZWOASI**, add **ZWOASI-Camera**, choose your camera, and save the `.cfg`.
+    3. Increase *Tools → Options → Sequence buffer size* to **2048–4096 MB** (a full ASI6200 frame is 122 MB).
+    4. Set **Gain = 0** and **Offset = 20** (avoiding clipping in dark regions), then click **Snap**.
+
+    Full step-by-step screenshots → [Micro-Manager GUI](user/micro-manager.md).
+
+=== "Python (pymmcore-plus)"
+
+    Take a single 16-bit frame in Python:
+
+    ```python
+    --8<-- "examples/quickstart.py:snap"
+    ```
+
+    Full demo (sequences, cooling, safe shutdown) → [pymmcore-plus](user/pymmcore-plus.md).
 
 Next: [Install on Windows](user/install-windows.md) / [Linux](user/install-linux.md) / [macOS](user/install-macos.md)

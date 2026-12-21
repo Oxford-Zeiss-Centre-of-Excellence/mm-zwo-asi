@@ -1,18 +1,14 @@
 # Camera facts (ASI6200MM Pro)
 
-!!! summary "Read this first: the five facts that matter most"
-    1. A full frame is **122 MB**: give Micro-Manager a 2–4 GB circular
-       buffer ([Sensor](#sensor), [buffer set-up](pymmcore-plus.md#sequences-and-the-circular-buffer)).
-    2. Software binning does not make the camera faster; `Hardware Bin` or
-       fewer rows do ([Speed](#speed)).
-    3. High Speed Mode only with RAW8 ([Quirks](#quirks-the-adapter-handles)).
-    4. Cooling reaches about ambient − 27 °C; closing the camera switches the
-       cooler off ([Cooling](cooling.md)).
-    5. Use offset ≥ 20 at gain 0 ([Dark level](#dark-level-and-noise-gain-0-10-ms),
-       [Presets](presets.md)).
+!!! summary "Five things worth knowing first"
+    1. **One full-frame image is 122 MB.** Increase Micro-Manager's circular buffer to **2–4 GB** ([Sensor](#sensor), [buffer setup](pymmcore-plus.md#sequences-and-the-circular-buffer)).
+    2. **Want faster frame rates?** Turn on `Hardware Bin` or crop to fewer rows (ROI). Software binning does **not** speed up readout ([Speed](#speed)).
+    3. **High Speed Mode works with RAW8 only** ([Handled camera limits](#quirks-the-adapter-handles)).
+    4. **Cooling reaches about ambient − 27 °C**, and closing the camera turns cooling off ([Cooling](cooling.md)).
+    5. **Use Offset ≥ 20 at Gain 0** so dark pixels are not clipped to pure black ([Dark level](#dark-level-and-noise-gain-0-10-ms), [Presets](presets.md)).
 
-All numbers were measured on an ASI6200MM Pro on 2026-12-18 (USB3, SDK 1.42,
-lens cap on). [Raw data](https://github.com/Oxford-Zeiss-Centre-of-Excellence/zwo-asi-microscopy/tree/main/tests/fixtures/asi6200mm).
+All measurements below were taken on an ASI6200MM Pro on 2026-12-18 (USB3,
+SDK 1.42, lens cap on). [Raw data](https://github.com/Oxford-Zeiss-Centre-of-Excellence/zwo-asi-microscopy/tree/main/tests/fixtures/asi6200mm).
 
 ## Sensor
 
@@ -26,6 +22,10 @@ lens cap on). [Raw data](https://github.com/Oxford-Zeiss-Centre-of-Excellence/zw
 | Trigger | none (not a trigger camera) |
 
 ## Speed
+
+**Takeaway:** Frame rate scales with the number of **rows read from the sensor**.
+Software binning runs *after* reading the whole sensor, so it shrinks file size
+but does not make acquisition faster.
 
 Video mode, 1 ms exposure, USB traffic 100:
 

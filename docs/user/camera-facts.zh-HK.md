@@ -1,18 +1,13 @@
 # 相機要點（ASI6200MM Pro） {#camera-facts-asi6200mm-pro}
 
-!!! summary "請先閱讀：最重要的五項要點"
-    1. 一幅全幅影像為 **122 MB**：請給 Micro-Manager 2–4 GB 的循環
-       緩衝區（circular buffer）（[感光元件](#sensor)、[緩衝區設定](pymmcore-plus.md#sequences-and-the-circular-buffer)）。
-    2. 軟件合併像素（binning）不會令相機變快；`Hardware Bin` 或
-       讀取較少行數才會（[速度](#speed)）。
-    3. High Speed Mode 只限 RAW8（[轉接器處理的特殊行為](#quirks-the-adapter-handles)）。
-    4. 冷卻最多可達約環境溫度 − 27 °C；關閉相機會關掉
-       冷卻器（[冷卻](cooling.md)）。
-    5. gain 0 時請用 offset ≥ 20（[暗場水平](#dark-level-and-noise-gain-0-10-ms)、
-       [預設方案](presets.md)）。
+!!! summary "最重要的五項要點"
+    1. **全幅影像每幀約 122 MB。** 請把 Micro-Manager 的循環緩衝區（circular buffer）調大到 **2–4 GB**（[感光元件](#sensor)、[緩衝區設定](pymmcore-plus.md#sequences-and-the-circular-buffer)）。
+    2. **想拍得更快？** 開啟 `Hardware Bin` 或縮小拍攝行數（ROI）。單用軟件合併像素**不會**加速讀出（[速度](#speed)）。
+    3. **High Speed Mode 僅適用於 RAW8**（[已自動處理的相機限制](#quirks-the-adapter-handles)）。
+    4. **冷卻最多可達環境溫度 − 27 °C**；關閉相機會同時關掉冷卻器（[冷卻](cooling.md)）。
+    5. **Gain 0 時請用 Offset ≥ 20**，避免暗部像素截斷為純黑（[暗場背景值](#dark-level-and-noise-gain-0-10-ms)、[預設方案](presets.md)）。
 
-所有數字均於 2026-12-18 在一部 ASI6200MM Pro 上實測（USB3、SDK 1.42、
-蓋上鏡頭蓋）。[原始數據](https://github.com/Oxford-Zeiss-Centre-of-Excellence/zwo-asi-microscopy/tree/main/tests/fixtures/asi6200mm)。
+以下所有數字均於 2026-12-18 在 ASI6200MM Pro 上實測（USB3、SDK 1.42、蓋上鏡頭蓋）。[原始數據](https://github.com/Oxford-Zeiss-Centre-of-Excellence/zwo-asi-microscopy/tree/main/tests/fixtures/asi6200mm)。
 
 ## 感光元件 {#sensor}
 
@@ -27,7 +22,9 @@
 
 ## 速度 {#speed}
 
-視頻模式，1 ms 曝光，USB 流量（USB traffic）100：
+**重點結論：** 幀率取決於**從感光元件讀取的行數**。軟件合併像素是在整幅影像讀出後才計算，因此只會縮小檔案大小，不會加快拍攝速度。
+
+影片模式（video mode），1 ms 曝光，USB 流量（USB traffic）100：
 
 ![各模式幀率的橫向棒形圖：硬件合併像素 3 為 26.6 fps，1000 行 20.2，硬件合併像素 2 為 13.1，硬件合併像素 4 為 12.4，RAW8 加高速模式 6.1，RAW8 3.5，軟件合併像素 1 至 4 約 3.2 至 3.3 fps；RAW16 加高速模式在合併像素 1 及 3 逾時](../assets/img/plots/speed.png){ width="400" }
 
@@ -74,9 +71,9 @@ NVMe 高速磁碟。
 
 在軟件合併像素下，偏置（offset）每加一級約增加 10 ADU；硬件合併像素下則少得多。
 
-## 轉接器處理的特殊行為 {#quirks-the-adapter-handles}
+## 已自動處理的相機限制 {#quirks-the-adapter-handles}
 
-| 特殊行為（quirk） | 轉接器的處理 |
+| 相機限制／特殊行為（quirk） | 轉接器的自動處理 |
 |---|---|
 | 硬件合併像素 3：合併後第 3184–3191 列出現約 24 600 ADU 的條紋 | 硬件合併像素 3 時把寬度限制為 3176 |
 | SDK 會靜默移動 ROI 起點（硬件合併像素 3 時 1592 → 1589） | 讀回 ROI；`getROI` 顯示實際套用的值 |

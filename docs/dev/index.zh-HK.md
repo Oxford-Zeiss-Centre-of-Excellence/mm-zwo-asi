@@ -2,7 +2,7 @@
 
 !!! info "你會學到／需要"
     **你會學到：** 如何在沒有相機的情況下，在你的電腦上編譯及測試轉接器，以及接下來該走哪條路線。
-    **需要：** git 及 [pixi](https://pixi.sh)（安裝步驟：[在 Windows 安裝](../user/install-windows.md#1-pixi-and-the-repository)）。在 Windows 上編譯還需要 Visual Studio 2022 Build Tools。
+    **需要：** git 及 [pixi](https://pixi.sh)（安裝步驟：[在 Windows 安裝](../user/install-windows.md#3-install-the-zwoasi-adapter)）。在 Windows 上編譯還需要 Visual Studio 2022 Build Tools。
 
 ## 1. 以模擬 SDK 編譯及測試 {#1-build-and-test-on-the-mock-sdk}
 
